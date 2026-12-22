@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 9 – Praktika Lintas Bidang Informatika | Informatika Kelas VII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tik7.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan cara kerja Makey Makey dan rangkaian tertutup.</li>
+      <li>Merakit alat interaktif dengan benda penghantar listrik secara aman.</li>
+      <li>Membuat synthesizer dengan media air dan Scratch.</li>
+      <li>Menemukan strategi permainan dengan berpikir komputasional.</li>
+      <li>Merancang, menguji, dan mempresentasikan proyek lintas bidang bersama tim.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Starter Makey Makey</a></li><li><a href="#b">B. Synthesizer dengan media air</a></li><li><a href="#c">C. Unplugged: bermain strategi</a></li><li><a href="#d">D. Menggabungkan semua ilmu</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+<h2 id="a">A. Starter Makey Makey</h2>
+<p><strong>Praktika Lintas Bidang (PLB)</strong> menggabungkan semua yang sudah kamu pelajari menjadi satu karya. Hasil karyanya disebut <strong>artefak komputasional</strong>: sesuatu yang dibuat dengan bantuan komputasi, misalnya gim, animasi, atau alat interaktif.</p>
+<p><strong>Makey Makey</strong> adalah papan elektronik kecil yang membuat benda sehari-hari berfungsi seperti tombol keyboard. Pisang, daun, plastisin, bahkan air bisa menjadi tombol.</p>
+<ol class="kb-alur"><li><b>Sentuh</b>Kamu menyentuh pisang sambil memegang kabel Earth</li><li><b>Rangkaian tertutup</b>Arus sangat kecil mengalir</li><li><b>Makey Makey</b>Mengirim sinyal tombol</li><li><b>Komputer</b>Menjalankan perintah</li></ol>
+<div class="kb-grid"><div class="kb-kartu"><h3>Konduktor</h3><p>Menghantarkan listrik: logam, air keran, buah, tubuh manusia, coretan pensil tebal.</p></div><div class="kb-kartu"><h3>Isolator</h3><p>Sulit menghantarkan listrik: plastik, karet, kayu kering, kaca.</p></div></div>
+<h3>Mencoba pertama kali</h3>
+<ol><li>Hubungkan Makey Makey ke laptop dengan kabel USB.</li><li>Pasang satu kabel penjepit ke bagian <strong>Earth</strong> dan pegang ujung logamnya.</li><li>Pasang kabel lain ke lubang <strong>Space</strong> dan jepitkan ke buah.</li><li>Buka Scratch dan buat program: ketika tombol spasi ditekan, mainkan suara.</li><li>Sentuh buahnya. Kalau tidak bereaksi, pastikan kamu masih memegang Earth.</li></ol>
+<div class="kb-catatan kuning"><p><strong>Aturan keselamatan:</strong> hubungkan Makey Makey hanya ke port USB laptop. Jangan pernah menyambungkan kabel atau benda apa pun ke stopkontak. Jauhkan air dari laptop dan kabel daya, dan kerjakan bersama guru.</p></div>
+
+<h2 id="b">B. Synthesizer dengan media air</h2>
+<p><strong>Synthesizer</strong> adalah alat yang menghasilkan suara secara elektronik. Setiap nada punya <strong>frekuensi</strong>, yaitu banyaknya getaran per detik dengan satuan hertz (Hz). Makin besar frekuensinya, makin tinggi nadanya.</p>
+<div class="kb-alat" data-alat="tuts"></div>
+<h3>Bahan</h3>
+<p>Makey Makey, laptop dengan Scratch, enam gelas plastik berisi air, tujuh kabel penjepit, sendok logam atau aluminium foil, dan nampan sebagai alas.</p>
+<h3>Merakit</h3>
+<ol><li>Letakkan gelas di atas nampan, jauh dari laptop. Isi air setengah gelas.</li><li>Gantungkan sendok logam di setiap gelas sampai menyentuh air.</li><li>Jepitkan kabel dari tiap sendok ke lubang Makey Makey: empat panah, Space, dan Click.</li><li>Pasang satu kabel ke Earth untuk dipegang pemain.</li><li>Pastikan tangan dan laptop tetap terpisah dari air, lalu celupkan jari ke satu gelas untuk mencoba.</li></ol>
+<div class="kb-tabel"><table><tr><th>Gelas</th><th>Lubang Makey Makey</th><th>Nada</th><th>Nomor nada di Scratch</th></tr><tr><td>1</td><td>Panah kiri</td><td>Do</td><td>60</td></tr><tr><td>2</td><td>Panah atas</td><td>Re</td><td>62</td></tr><tr><td>3</td><td>Panah kanan</td><td>Mi</td><td>64</td></tr><tr><td>4</td><td>Panah bawah</td><td>Fa</td><td>65</td></tr><tr><td>5</td><td>Space</td><td>Sol</td><td>67</td></tr><tr><td>6</td><td>Click</td><td>La</td><td>69</td></tr></table></div>
+<p>Di Scratch, tambahkan ekstensi <strong>Musik</strong>. Buat satu susunan seperti ini untuk setiap gelas, lalu ganti tombol dan nomor nadanya:</p>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika tombol panah kiri ditekan</span></li><li><span class="b-musik">mainkan nada 60 selama 0.5 ketukan</span></li></ul>
+<p>Untuk gelas Click, gunakan blok “ketika sprite ini diklik” dan letakkan penunjuk mouse di atas sprite.</p>
+<div class="kb-catatan"><p><strong>Belum punya Makey Makey?</strong> Program yang sama bisa dimainkan dengan keyboard biasa. Tempelkan hiasan buatanmu di atas tombolnya, atau pakai synthesizer virtual di halaman ini.</p></div>
+
+<h2 id="c">C. Unplugged: bermain strategi</h2>
+<p>Permainan strategi melatih berpikir komputasional: memecah masalah, menemukan pola, dan menyusun algoritma.</p>
+<h3>Permainan 21 korek</h3>
+<ol><li>Letakkan 21 korek, sedotan, atau batu di meja.</li><li>Dua pemain bergantian mengambil 1, 2, atau 3 benda.</li><li>Pemain yang mengambil benda <strong>terakhir</strong> menang.</li></ol>
+<p>Mainkan lima kali dan catat jumlah yang tersisa setiap giliran. Pola apa yang kamu lihat?</p>
+<details class="kb-cek"><summary>Buka strategi menang setelah mencoba</summary><p>Selalu sisakan <strong>kelipatan 4</strong> untuk lawan (20, 16, 12, 8, 4). Pemain pertama mengambil 1 sehingga tersisa 20. Setelah itu, kalau lawan mengambil n, ambillah 4 − n.</p><p>Itulah algoritma: langkah pasti yang selalu berhasil. Coba ubah aturannya, misalnya boleh mengambil 1 sampai 4. Berapa kelipatan yang harus disisakan? (Jawaban: 5.)</p></details>
+
+<h2 id="d">D. Menggabungkan semua ilmu</h2>
+<div class="kb-tabel"><table><tr><th>Elemen</th><th>Perannya dalam proyek</th></tr><tr><td>Berpikir Komputasional (BK)</td><td>Memecah proyek menjadi tugas kecil</td></tr><tr><td>Teknologi Informasi dan Komunikasi (TIK)</td><td>Menulis laporan dan membuat presentasi</td></tr><tr><td>Sistem Komputer (SK)</td><td>Menghubungkan alat input dan output</td></tr><tr><td>Jaringan Komputer dan Internet (JKI)</td><td>Mencari referensi dan berbagi file tim</td></tr><tr><td>Analisis Data (AD)</td><td>Mengolah hasil uji coba dan pendapat pengguna</td></tr><tr><td>Algoritma dan Pemrograman (AP)</td><td>Membuat program di Scratch</td></tr><tr><td>Dampak Sosial Informatika (DSI)</td><td>Memastikan karya aman, sopan, dan bermanfaat</td></tr></table></div>
+<h3>Tahap mengerjakan proyek</h3>
+<ol class="kb-alur"><li><b>Ide</b>Masalah dan pengguna</li><li><b>Rancang</b>Sketsa dan bagi tugas</li><li><b>Buat</b>Rakit dan program</li><li><b>Uji</b>Minta orang mencoba</li><li><b>Pamerkan</b>Presentasi dan refleksi</li></ol>
+<p>Jangan menunggu sempurna untuk menguji. Buat <strong>purwarupa (prototipe)</strong>, yaitu versi awal yang sederhana, lalu perbaiki berdasarkan masukan.</p>
+<div class="kb-tabel"><table><tr><th>Peran tim</th><th>Tugas</th></tr><tr><td>Ketua</td><td>Menjaga jadwal dan pembagian tugas</td></tr><tr><td>Perakit</td><td>Menyusun alat dan memastikan keamanannya</td></tr><tr><td>Programmer</td><td>Membuat dan memperbaiki program</td></tr><tr><td>Dokumentasi</td><td>Mencatat, memotret, dan menyusun presentasi</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol>
+      <li>Uji lima benda di sekitarmu dengan Makey Makey: mana yang konduktor dan mana yang isolator? Catat dalam tabel.</li>
+      <li>Rakit synthesizer air atau versi keyboard, lalu buat programnya di Scratch.</li>
+      <li>Mainkan satu lagu sederhana dan rekam hasilnya.</li>
+      <li>Mainkan 21 korek dengan teman, lalu tulis strategi menangmu sebagai langkah bernomor.</li>
+    </ol>
+
+    <h2 id="proyek">Proyek</h2>
+<p>Pilih satu bersama tim berisi 3–4 orang:</p>
+<ul><li><strong>Synthesizer unik:</strong> alat musik dari bahan daur ulang.</li><li><strong>Instalasi interaktif:</strong> poster yang berbicara saat disentuh, misalnya anatomi komputer dari Bab 4 atau pesan warga digital dari Bab 8.</li><li><strong>Gim dengan pengendali buatan sendiri:</strong> gim Scratch dari Bab 7 yang dimainkan dengan plastisin atau kertas berlapis foil.</li></ul>
+<p>Minta minimal lima orang mencoba dan memberi nilai 1–5, lalu buat grafiknya. Kumpulkan video paling lama dua menit, file .sb3, dan laporan satu halaman berisi tujuan, pembagian tugas, hasil uji, dan perbaikan.</p>
+<h3>Penilaian proyek</h3>
+<div class="kb-tabel"><table><tr><th>Aspek</th><th>Karya yang baik</th></tr><tr><td>Fungsi</td><td>Alat dan program berjalan sesuai tujuan</td></tr><tr><td>Kreativitas</td><td>Ada ide atau perubahan dari tim sendiri</td></tr><tr><td>Kerja sama</td><td>Setiap anggota punya peran dan bisa menjelaskannya</td></tr><tr><td>Uji dan perbaikan</td><td>Ada data masukan dan perubahan yang dilakukan</td></tr><tr><td>Presentasi</td><td>Jelas, runtut, dan mencantumkan sumber</td></tr></table></div>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Makey Makey mengubah benda penghantar listrik menjadi tombol komputer.</li>
+      <li>Tombol bekerja saat rangkaian tertutup, jadi pemain harus terhubung ke Earth.</li>
+      <li>Frekuensi menentukan tinggi rendahnya nada.</li>
+      <li>Strategi permainan ditemukan dengan mencari pola lalu menyusunnya sebagai algoritma.</li>
+      <li>Proyek lintas bidang berjalan lewat ide, rancangan, pembuatan, pengujian, dan presentasi.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <p>Jawab di buku catatanmu:</p>
+    <ul>
+      <li>Elemen Informatika mana yang paling banyak kamu pakai dalam proyek?</li>
+      <li>Kalau proyek diulang, satu hal apa yang akan kamu lakukan berbeda?</li>
+      <li>Apa pencapaianmu yang paling membanggakan selama kelas VII?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 15 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Karya yang dibuat dengan bantuan komputasi, seperti gim atau alat interaktif, disebut …</p>
+      <ol>
+        <li>sistem operasi</li>
+        <li>artefak komputasional</li>
+        <li>jaringan lokal</li>
+        <li>kesenjangan digital</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Artefak komputasional adalah hasil karya dari proses komputasi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. Fungsi utama Makey Makey adalah …</p>
+      <ol>
+        <li>mencetak gambar tiga dimensi</li>
+        <li>menghubungkan laptop ke Wi-Fi</li>
+        <li>membuat benda menjadi tombol komputer</li>
+        <li>menyimpan file berukuran besar</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Komputer mengenali Makey Makey sebagai keyboard.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Benda yang dapat menghantarkan listrik disebut …</p>
+      <ol>
+        <li>isolator</li>
+        <li>konduktor</li>
+        <li>sensor</li>
+        <li>prosesor</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Contohnya logam, buah, dan tubuh manusia.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. Benda yang paling tidak cocok dijadikan tombol Makey Makey adalah …</p>
+      <ol>
+        <li>penggaris plastik</li>
+        <li>sendok logam</li>
+        <li>daun segar</li>
+        <li>pisang</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Plastik adalah isolator sehingga arus tidak mengalir.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>5. Tombol buah tidak bereaksi saat disentuh. Hal pertama yang perlu diperiksa adalah …</p>
+      <ol>
+        <li>ukuran layar laptop</li>
+        <li>volume suara penuh</li>
+        <li>pemain memegang kabel Earth</li>
+        <li>warna buahnya cerah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanpa Earth, rangkaian terbuka dan arus tidak mengalir.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Agar arus mengalir, rangkaian listrik harus dalam keadaan …</p>
+      <ol>
+        <li>terputus</li>
+        <li>basah</li>
+        <li>terbuka</li>
+        <li>tertutup</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Rangkaian tertutup memberi jalur yang lengkap bagi arus.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Tindakan yang aman saat memakai Makey Makey adalah …</p>
+      <ol>
+        <li>menaruh gelas air di atas laptop</li>
+        <li>menghubungkannya ke stopkontak</li>
+        <li>bekerja di dekat kabel terkelupas</li>
+        <li>menghubungkannya ke USB laptop</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Makey Makey hanya memakai daya kecil dari port USB.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. Satuan frekuensi bunyi adalah …</p>
+      <ol>
+        <li>hertz</li>
+        <li>byte</li>
+        <li>meter</li>
+        <li>piksel</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hertz (Hz) berarti banyaknya getaran per detik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>9. Jika frekuensi bunyi makin besar, nadanya akan …</p>
+      <ol>
+        <li>makin tinggi</li>
+        <li>makin lambat</li>
+        <li>makin rendah</li>
+        <li>tetap sama</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Getaran yang lebih cepat menghasilkan nada lebih tinggi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Pada synthesizer air, gelas berisi air berperan sebagai perangkat …</p>
+      <ol>
+        <li>jaringan</li>
+        <li>output</li>
+        <li>input</li>
+        <li>penyimpanan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sentuhan pada air mengirim perintah ke komputer.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Pada permainan 21 korek (ambil 1–3, pengambil terakhir menang), jumlah yang sebaiknya disisakan untuk lawan adalah …</p>
+      <ol>
+        <li>9</li>
+        <li>7</li>
+        <li>8</li>
+        <li>10</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sisakan kelipatan 4 agar kamu selalu bisa melengkapi menjadi 4.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Pada permainan yang sama, tersisa 14 korek dan sekarang giliranmu. Kamu sebaiknya mengambil …</p>
+      <ol>
+        <li>2</li>
+        <li>1</li>
+        <li>3</li>
+        <li>4</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 14 − 2 = 12, yaitu kelipatan 4.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>13. Versi awal yang sederhana untuk diuji disebut …</p>
+      <ol>
+        <li>cadangan</li>
+        <li>purwarupa</li>
+        <li>presentasi</li>
+        <li>laporan akhir</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Purwarupa membantu menemukan masalah lebih awal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>14. Mengolah nilai dari orang yang mencoba karyamu menjadi grafik memakai elemen …</p>
+      <ol>
+        <li>Dampak Sosial</li>
+        <li>Analisis Data</li>
+        <li>Jaringan Komputer</li>
+        <li>Sistem Komputer</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Mengumpulkan, mengolah, dan menyajikan data termasuk Analisis Data.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>15. Urutan tahap proyek yang paling tepat adalah …</p>
+      <ol>
+        <li>buat, pamerkan, ide, uji, rancang</li>
+        <li>pamerkan, rancang, ide, buat, uji</li>
+        <li>uji, ide, pamerkan, buat, rancang</li>
+        <li>ide, rancang, buat, uji, pamerkan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Mulailah dari ide dan rancangan, lalu buat, uji, dan pamerkan.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

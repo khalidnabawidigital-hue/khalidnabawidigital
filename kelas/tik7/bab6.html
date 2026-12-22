@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 6 – Analisis Data | Informatika Kelas VII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tik7.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Membedakan data dan informasi serta satuan ukuran data.</li>
+      <li>Memakai worksheet, Freeze Panes, dan cell reference.</li>
+      <li>Menghitung dengan fungsi dasar dan fungsi statistik.</li>
+      <li>Mengurutkan, menyaring, dan memvalidasi data.</li>
+      <li>Menyajikan data sebagai angka, teks, dan grafik, lalu membagikannya dengan aman.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Mengenal data</a></li><li><a href="#b">B. Worksheet dan cell reference</a></li><li><a href="#c">C. Fungsi dasar dan statistik</a></li><li><a href="#d">D. Sort, filter, dan data validation</a></li><li><a href="#e">E. Menyajikan, membagikan, dan melindungi data</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+<h2 id="a">A. Mengenal data</h2>
+<p><strong>Data</strong> adalah fakta mentah, misalnya angka 3, 7, 6, 7, 2, 5. <strong>Informasi</strong> adalah data yang sudah diolah sehingga bermakna, misalnya “rata-rata siswa membaca 5 buku per semester”.</p>
+<div class="kb-grid"><div class="kb-kartu"><h3>Data kuantitatif</h3><p>Berupa angka yang dapat dihitung: tinggi badan, uang jajan, nilai.</p></div><div class="kb-kartu"><h3>Data kualitatif</h3><p>Berupa kategori atau keterangan: warna kesukaan, hobi, jenis kelamin.</p></div></div>
+<h3>Satuan ukuran data</h3>
+<p>Data digital diukur dalam byte. Di pelajaran ini setiap tingkat bernilai 1.024 kali tingkat di bawahnya.</p>
+<div class="kb-tabel"><table><tr><th>Satuan</th><th>Besarnya</th><th>Kira-kira setara</th></tr><tr><td>1 byte</td><td>8 bit</td><td>Satu huruf</td></tr><tr><td>1 kilobyte (KB)</td><td>1.024 byte</td><td>Catatan teks pendek</td></tr><tr><td>1 megabyte (MB)</td><td>1.024 KB</td><td>Satu foto berukuran kecil</td></tr><tr><td>1 gigabyte (GB)</td><td>1.024 MB</td><td>Satu film</td></tr><tr><td>1 terabyte (TB)</td><td>1.024 GB</td><td>Ratusan film</td></tr></table></div>
+<div class="kb-catatan"><p><strong>Mengapa flashdisk 16 GB terbaca lebih kecil?</strong> Pabrik memakai hitungan 1.000, sedangkan sebagian komputer memakai hitungan 1.024.</p></div>
+<h3>Langkah menganalisis data</h3>
+<ol class="kb-alur"><li><b>Tanya</b>Apa yang ingin diketahui?</li><li><b>Kumpulkan</b>Survei atau pengamatan</li><li><b>Olah</b>Rapikan dan hitung</li><li><b>Sajikan</b>Tabel, grafik, kesimpulan</li></ol>
+
+<h2 id="b">B. Worksheet dan cell reference</h2>
+<p><strong>Spreadsheet</strong> adalah aplikasi pengolah tabel, misalnya Microsoft Excel dan Google Sheets. Satu file (<strong>workbook</strong>) dapat berisi beberapa <strong>worksheet</strong>. Pertemuan kolom dan baris disebut <strong>cell</strong>. Cell di kolom B baris 3 beralamat B3.</p>
+<div class="kb-tabel"><table><tr><th></th><th>A</th><th>B</th><th>C</th></tr><tr><th>1</th><td>Nama</td><td>Buku dibaca</td><td>Poin</td></tr><tr><th>2</th><td>Ani</td><td>3</td><td>=B2*10</td></tr><tr><th>3</th><td>Budi</td><td>7</td><td>=B3*10</td></tr><tr><th>4</th><td>Citra</td><td>6</td><td>=B4*10</td></tr></table></div>
+<p>Rumus selalu diawali tanda <strong>=</strong>. Memakai alamat cell dalam rumus disebut <strong>cell reference</strong>. Kalau isi B2 berubah, hasil di C2 ikut berubah.</p>
+<div class="kb-grid"><div class="kb-kartu"><h3>Relatif: B2</h3><p>Alamat ikut bergeser saat rumus disalin. Disalin satu baris ke bawah, B2 menjadi B3.</p></div><div class="kb-kartu"><h3>Absolut: $B$2</h3><p>Alamat terkunci dan tidak berubah walaupun rumus disalin.</p></div></div>
+<p>Contoh: poin per buku ditulis di E1. Rumus di C2 cukup ditulis <strong>=B2*$E$1</strong>, lalu disalin ke bawah.</p>
+<h3>Freeze Panes</h3>
+<p>Freeze Panes membuat baris judul tetap terlihat saat tabel digulir. Di Excel: View, Freeze Panes, Freeze Top Row. Di Google Sheets: Tampilan, Bekukan, 1 baris.</p>
+
+<h2 id="c">C. Fungsi dasar dan statistik</h2>
+<p>Fungsi adalah rumus siap pakai. Tanda titik dua berarti “sampai dengan”, jadi B2:B7 adalah cell B2 sampai B7. Contoh berikut memakai data 3, 7, 6, 7, 2, 5.</p>
+<div class="kb-tabel"><table><tr><th>Fungsi</th><th>Kegunaan</th><th>Hasil</th></tr><tr><td>=SUM(B2:B7)</td><td>Menjumlahkan</td><td>30</td></tr><tr><td>=COUNT(B2:B7)</td><td>Menghitung banyaknya angka</td><td>6</td></tr><tr><td>=AVERAGE(B2:B7)</td><td>Rata-rata (mean)</td><td>5</td></tr><tr><td>=MAX(B2:B7)</td><td>Nilai terbesar</td><td>7</td></tr><tr><td>=MIN(B2:B7)</td><td>Nilai terkecil</td><td>2</td></tr><tr><td>=MEDIAN(B2:B7)</td><td>Nilai tengah setelah diurutkan</td><td>5,5</td></tr><tr><td>=MODE(B2:B7)</td><td>Nilai yang paling sering muncul</td><td>7</td></tr></table></div>
+<p>Fungsi IF memilih hasil berdasarkan syarat, misalnya =IF(B2&gt;=5;"Rajin";"Ayo membaca").</p>
+<div class="kb-catatan"><p><strong>Rumus ditolak?</strong> Pengaturan bahasa Indonesia memakai titik koma (;) sebagai pemisah, sedangkan pengaturan bahasa Inggris memakai koma (,).</p></div>
+<div class="kb-alat" data-alat="statistik"></div>
+<details class="kb-cek"><summary>Coba pikirkan: kapan rata-rata bisa menipu?</summary><p>Uang jajan lima siswa: 5, 5, 6, 6, dan 78 ribu rupiah. Rata-ratanya 20 ribu, padahal empat dari lima siswa hanya mendapat sekitar 5 ribu.</p><p><strong>Pembahasan:</strong> satu nilai yang sangat besar menarik rata-rata ke atas. Mediannya, 6 ribu, lebih menggambarkan keadaan sebenarnya.</p></details>
+
+<h2 id="d">D. Sort, filter, dan data validation</h2>
+<div class="kb-tabel"><table><tr><th>Fitur</th><th>Kegunaan</th><th>Contoh</th></tr><tr><td>Sort</td><td>Mengurutkan data</td><td>Nilai dari terbesar ke terkecil</td></tr><tr><td>Filter</td><td>Menampilkan data yang memenuhi syarat</td><td>Hanya siswa dengan hobi membaca</td></tr><tr><td>Data Validation</td><td>Membatasi isi yang boleh dimasukkan</td><td>Nilai hanya boleh 0 sampai 100</td></tr></table></div>
+<p>Filter tidak menghapus data; baris lain hanya disembunyikan. Ketiganya ada di menu <strong>Data</strong>.</p>
+<div class="kb-catatan kuning"><p><strong>Pilih seluruh tabel sebelum mengurutkan.</strong> Kalau hanya satu kolom yang diurutkan, nama dan nilainya bisa tertukar.</p></div>
+
+<h2 id="e">E. Menyajikan, membagikan, dan melindungi data</h2>
+<h3>Pilih grafik yang tepat</h3>
+<div class="kb-tabel"><table><tr><th>Tujuan</th><th>Grafik</th></tr><tr><td>Membandingkan antarkategori</td><td>Batang atau kolom</td></tr><tr><td>Melihat perubahan dari waktu ke waktu</td><td>Garis</td></tr><tr><td>Melihat bagian dari keseluruhan</td><td>Lingkaran, maksimal sekitar lima bagian</td></tr></table></div>
+<p>Di Excel, pilih tabel lalu buka Insert, Chart. Di Google Sheets, buka Sisipkan, Diagram. Beri judul, nama sumbu, dan satu kalimat kesimpulan.</p>
+<h3>Bagikan dengan izin yang tepat</h3>
+<ul><li><strong>Pelihat (viewer):</strong> hanya bisa melihat.</li><li><strong>Pengomentar (commenter):</strong> bisa memberi komentar.</li><li><strong>Editor:</strong> bisa mengubah isi.</li></ul>
+<p>Gunakan <strong>Protect Sheet</strong> agar cell rumus tidak terhapus. Sebelum membagikan, hapus data pribadi yang tidak diperlukan, seperti nomor HP dan alamat.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol>
+      <li>Tanyakan kepada minimal 10 teman: berapa menit mereka membaca atau belajar di rumah kemarin? Minta izin dan gunakan inisial.</li>
+      <li>Ketik datanya di spreadsheet dengan kolom No, Inisial, Hobi, dan Menit.</li>
+      <li>Bekukan baris judul dan pasang Data Validation agar kolom Menit hanya menerima 0 sampai 600.</li>
+      <li>Hitung SUM, AVERAGE, MAX, MIN, dan MEDIAN.</li>
+      <li>Urutkan dari terbesar, lalu coba filter berdasarkan hobi.</li>
+      <li>Buat satu grafik batang dan tulis dua kalimat kesimpulan.</li>
+    </ol>
+
+    <h2 id="proyek">Proyek</h2>
+<p><strong>Dashboard grafik sederhana.</strong> Bersama kelompok, pilih satu pertanyaan tentang kelas atau sekolahmu, misalnya jenis sampah di kantin atau cara berangkat ke sekolah. Kumpulkan minimal 20 data, lalu buat satu lembar berisi tabel ringkasan, dua grafik, dan satu saran berdasarkan data.</p>
+<p><strong>Tanpa komputer (unplugged):</strong> gunakan kertas berpetak dan tempelan warna untuk membuat diagram batang di dinding kelas.</p>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Data adalah fakta mentah; informasi adalah data yang sudah diolah dan bermakna.</li>
+      <li>Rumus diawali tanda sama dengan; $B$2 terkunci, sedangkan B2 ikut bergeser.</li>
+      <li>SUM, COUNT, AVERAGE, MAX, MIN, MEDIAN, dan MODE meringkas sekumpulan angka.</li>
+      <li>Sort mengurutkan, filter menyaring, dan data validation mencegah salah isi.</li>
+      <li>Grafik dipilih sesuai tujuan, dan data dibagikan dengan izin yang tepat.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <p>Jawab di buku catatanmu:</p>
+    <ul>
+      <li>Keputusan apa di hidupmu yang akan lebih baik jika memakai data?</li>
+      <li>Apa yang mengejutkan dari hasil survei kelasmu?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 15 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>1. Fakta mentah yang belum diolah disebut …</p>
+      <ol>
+        <li>informasi</li>
+        <li>kesimpulan</li>
+        <li>data</li>
+        <li>grafik</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Data menjadi informasi setelah diolah dan bermakna.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Contoh data kualitatif adalah …</p>
+      <ol>
+        <li>hobi siswa</li>
+        <li>jumlah saudara</li>
+        <li>nilai ujian</li>
+        <li>tinggi badan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hobi berupa kategori, bukan angka hasil hitungan atau pengukuran.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Urutan satuan dari terkecil ke terbesar adalah …</p>
+      <ol>
+        <li>MB, KB, TB, GB</li>
+        <li>GB, MB, KB, TB</li>
+        <li>KB, MB, GB, TB</li>
+        <li>TB, GB, MB, KB</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setiap tingkat lebih besar daripada tingkat sebelumnya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>4. Dalam hitungan 1.024, besar 2 GB sama dengan …</p>
+      <ol>
+        <li>512 MB</li>
+        <li>2.000 KB</li>
+        <li>1.024 MB</li>
+        <li>2.048 MB</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 2 × 1.024 = 2.048 MB.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>5. Alamat cell pada kolom C baris 5 adalah …</p>
+      <ol>
+        <li>C:5</li>
+        <li>5C</li>
+        <li>$5C</li>
+        <li>C5</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Huruf kolom ditulis lebih dulu, lalu nomor baris.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>6. Rumus pada spreadsheet selalu diawali tanda …</p>
+      <ol>
+        <li>+</li>
+        <li>@</li>
+        <li>=</li>
+        <li>#</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanda sama dengan memberi tahu aplikasi bahwa isinya rumus.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Rumus =A2*2 di B2 disalin ke B3. Rumus di B3 menjadi …</p>
+      <ol>
+        <li>=A2*3</li>
+        <li>=A3*2</li>
+        <li>=B2*2</li>
+        <li>=A2*2</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: A2 adalah alamat relatif sehingga bergeser satu baris.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>8. Alamat yang tidak berubah saat rumus disalin adalah …</p>
+      <ol>
+        <li>D1</li>
+        <li>(D1)</li>
+        <li>$D$1</li>
+        <li>D:1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanda $ mengunci kolom dan baris.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Agar baris judul tetap terlihat saat tabel digulir, gunakan …</p>
+      <ol>
+        <li>Filter</li>
+        <li>Freeze Panes</li>
+        <li>Data Validation</li>
+        <li>Protect Sheet</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Freeze Panes membekukan baris atau kolom.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>10. Fungsi untuk menghitung rata-rata adalah …</p>
+      <ol>
+        <li>AVERAGE</li>
+        <li>MAX</li>
+        <li>COUNT</li>
+        <li>SUM</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: AVERAGE menjumlahkan lalu membagi dengan banyaknya data.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Median dari data 4, 9, 5, 7, 6 adalah …</p>
+      <ol>
+        <li>6</li>
+        <li>7</li>
+        <li>9</li>
+        <li>5</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setelah diurutkan menjadi 4, 5, 6, 7, 9, nilai tengahnya 6.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>12. Guru hanya ingin melihat siswa dari rombel 7A tanpa menghapus data lain. Fitur yang tepat adalah …</p>
+      <ol>
+        <li>SUM</li>
+        <li>Sort</li>
+        <li>Freeze Panes</li>
+        <li>Filter</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Filter menyembunyikan data yang tidak memenuhi syarat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>13. Agar kolom nilai hanya bisa diisi 0–100, gunakan …</p>
+      <ol>
+        <li>Sort</li>
+        <li>Data Validation</li>
+        <li>MODE</li>
+        <li>Chart</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Data Validation menolak isi di luar aturan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>14. Grafik terbaik untuk melihat perubahan suhu selama seminggu adalah …</p>
+      <ol>
+        <li>peta</li>
+        <li>grafik garis</li>
+        <li>grafik lingkaran</li>
+        <li>tabel kosong</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Garis menunjukkan perubahan dari waktu ke waktu.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>15. Teman hanya perlu membaca laporanmu. Izin yang tepat diberikan adalah …</p>
+      <ol>
+        <li>pelihat</li>
+        <li>pemilik</li>
+        <li>editor</li>
+        <li>pengomentar</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Berikan izin seperlunya saja. Pelihat tidak bisa mengubah isi.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 7 – Algoritma dan Pemrograman | Informatika Kelas VII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tik7.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan manfaat belajar pemrograman dan bagaimana program bekerja.</li>
+      <li>Mengenal bagian-bagian Scratch dan kelompok bloknya.</li>
+      <li>Membuat program dengan urutan, perulangan, percabangan, dan variabel.</li>
+      <li>Memodifikasi program contoh menjadi karya sendiri.</li>
+      <li>Mencari dan memperbaiki kesalahan program (debugging).</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Mengapa belajar pemrograman?</a></li><li><a href="#b">B. Mengenal Scratch</a></li><li><a href="#c">C. Menjelajahi “universe” Scratch</a></li><li><a href="#d">D. Fungsi dasar pemrograman</a></li><li><a href="#e">E. Robot manual (unplugged coding)</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+<h2 id="a">A. Mengapa belajar pemrograman?</h2>
+<p><strong>Program</strong> adalah kumpulan instruksi yang dijalankan komputer. <strong>Pemrograman</strong> adalah kegiatan menyusun instruksi itu. Lampu lalu lintas, gim, dan aplikasi di HP semuanya berjalan karena program.</p>
+<p>Belajar pemrograman melatihmu berpikir runtut, mencari penyebab kesalahan, dan mewujudkan ide sendiri. Komputer hanya mengikuti instruksi dengan tepat, jadi instruksi harus jelas dan urut.</p>
+<ol class="kb-alur"><li><b>Rencanakan</b>Mau membuat apa?</li><li><b>Susun</b>Tulis langkahnya</li><li><b>Jalankan</b>Coba programnya</li><li><b>Perbaiki</b>Cari yang salah</li></ol>
+<p>Program dapat ditulis dengan teks, seperti Python, atau dengan menyusun blok, seperti <strong>Scratch</strong>. Pemrograman blok cocok untuk belajar karena tidak ada salah ketik.</p>
+
+<h2 id="b">B. Mengenal Scratch</h2>
+<p>Scratch bisa dipakai gratis di <strong>scratch.mit.edu</strong>. Kamu bisa langsung menekan Buat atau Create tanpa akun. Akun diperlukan untuk menyimpan dan membagikan karya secara online.</p>
+<h3>Membuat akun</h3>
+<ol><li>Buka scratch.mit.edu bersama guru atau orang tua, lalu pilih Gabung.</li><li>Buat nama pengguna yang tidak memuat nama asli, sekolah, atau tanggal lahir.</li><li>Buat kata sandi yang kuat.</li><li>Isi data yang diminta. Gunakan email orang tua atau guru bila diminta.</li><li>Buka email tersebut dan konfirmasi akunnya.</li></ol>
+<div class="kb-catatan"><p><strong>Internet lambat?</strong> Pasang aplikasi Scratch di komputer lab dan simpan karyamu sebagai file .sb3. File itu juga bisa dikirim lewat tombol Kumpulkan tugas.</p></div>
+
+<h2 id="c">C. Menjelajahi “universe” Scratch</h2>
+<div class="kb-grid"><div class="kb-kartu"><h3>Panggung (Stage)</h3><p>Tempat hasil program terlihat. Titik tengahnya x = 0 dan y = 0.</p></div><div class="kb-kartu"><h3>Sprite</h3><p>Tokoh atau benda yang diberi perintah, misalnya kucing Scratch.</p></div><div class="kb-kartu"><h3>Palet blok</h3><p>Daftar blok perintah yang dikelompokkan menurut warna.</p></div><div class="kb-kartu"><h3>Area skrip</h3><p>Tempat menyusun blok menjadi program.</p></div></div>
+<p>Posisi x berjalan dari -240 (kiri) sampai 240 (kanan). Posisi y berjalan dari -180 (bawah) sampai 180 (atas).</p>
+<div class="kb-tabel"><table><tr><th>Kelompok blok</th><th>Warna</th><th>Contoh</th></tr><tr><td>Gerakan (Motion)</td><td>Biru</td><td>gerak 10 langkah</td></tr><tr><td>Tampilan (Looks)</td><td>Ungu</td><td>katakan Halo!</td></tr><tr><td>Suara (Sound)</td><td>Merah muda</td><td>mainkan suara Meow</td></tr><tr><td>Kejadian (Events)</td><td>Kuning</td><td>ketika bendera hijau diklik</td></tr><tr><td>Kontrol (Control)</td><td>Oranye</td><td>ulangi 10, jika … maka</td></tr><tr><td>Sensor (Sensing)</td><td>Biru muda</td><td>menyentuh tepi?</td></tr><tr><td>Operator</td><td>Hijau</td><td>penjumlahan, bilangan acak</td></tr><tr><td>Variabel (Variables)</td><td>Oranye tua</td><td>ubah skor sebesar 1</td></tr></table></div>
+<p>Nama blok bisa sedikit berbeda tergantung bahasa dan versi Scratch. Cocokkan dengan warna dan bentuknya.</p>
+
+<h2 id="d">D. Fungsi dasar pemrograman</h2>
+<h3>1. Urutan (sequence)</h3>
+<p>Blok dijalankan dari atas ke bawah. Mengubah urutan bisa mengubah hasil.</p>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika bendera hijau diklik</span></li><li><span class="b-tampil">katakan Halo! selama 2 detik</span></li><li><span class="b-gerak">gerak 50 langkah</span></li><li><span class="b-suara">mainkan suara Meow</span></li></ul>
+<h3>2. Perulangan (loop)</h3>
+<p>Perulangan mempersingkat program. Program ini membuat sprite berjalan membentuk persegi:</p>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika bendera hijau diklik</span></li><li><span>ulangi 4 kali</span><ul><li><span class="b-gerak">gerak 100 langkah</span></li><li><span class="b-gerak">putar kanan 90 derajat</span></li><li><span>tunggu 1 detik</span></li></ul></li></ul>
+<details class="kb-cek"><summary>Modifikasi: bagaimana membuat segitiga sama sisi?</summary><p>Ulangi <strong>3</strong> kali dan putar <strong>120</strong> derajat, karena 360 : 3 = 120. Rumus ini berlaku untuk segi beraturan lain: 360 dibagi banyak sisi.</p></details>
+<h3>3. Percabangan (jika … maka)</h3>
+<p>Percabangan membuat program memilih tindakan berdasarkan syarat.</p>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika bendera hijau diklik</span></li><li><span>selamanya</span><ul><li><span class="b-gerak">gerak 5 langkah</span></li><li><span>jika menyentuh tepi? maka</span><ul><li><span class="b-gerak">putar kanan 180 derajat</span></li></ul></li></ul></li></ul>
+<h3>4. Variabel</h3>
+<p>Variabel adalah wadah bernama untuk menyimpan nilai, misalnya skor. Program gim sederhana “Tangkap kucing”:</p>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika bendera hijau diklik</span></li><li><span class="b-var">atur skor ke 0</span></li><li><span>ulangi 20 kali</span><ul><li><span class="b-gerak">pergi ke posisi acak</span></li><li><span>tunggu 1 detik</span></li></ul></li><li><span class="b-tampil">katakan Selesai!</span></li></ul>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika sprite ini diklik</span></li><li><span class="b-var">ubah skor sebesar 1</span></li><li><span class="b-suara">mainkan suara Meow</span></li></ul>
+<h3>Mencari kesalahan (debugging)</h3>
+<ol><li>Jalankan program dan lihat di langkah mana hasilnya mulai berbeda.</li><li>Periksa urutan blok, angka, dan syaratnya.</li><li>Ubah satu hal saja, lalu coba lagi.</li></ol>
+
+<h2 id="e">E. Robot manual (unplugged coding)</h2>
+<p>Kamu bisa belajar pemrograman tanpa komputer. Dalam permainan robot manual, satu orang menjadi <strong>programmer</strong> dan satu orang menjadi <strong>robot</strong>. Robot hanya boleh melakukan tiga perintah: maju satu kotak, putar kiri, dan putar kanan.</p>
+<p>Coba dulu versinya di layar:</p>
+<div class="kb-alat" data-alat="robot"></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol>
+      <li>Robot manual: buat petak 5 × 5 di lantai dengan selotip atau kapur dan letakkan beberapa benda sebagai rintangan.</li>
+      <li>Programmer menulis semua perintah di kertas sebelum robot mulai berjalan. Robot mengikuti persis yang tertulis.</li>
+      <li>Kalau menabrak, perbaiki tulisannya lalu ulangi dari awal. Setelah berhasil, bertukar peran.</li>
+      <li>Buka Scratch dan susun program persegi pada bagian D.</li>
+      <li>Ubah program itu menjadi segitiga atau segi enam.</li>
+    </ol>
+
+    <h2 id="proyek">Proyek</h2>
+<p>Pilih salah satu:</p>
+<ul><li><strong>Animasi cerita:</strong> minimal dua sprite saling berbicara, satu latar, satu gerakan, dan satu suara.</li><li><strong>Gim sederhana:</strong> kembangkan “Tangkap kucing” dengan batas waktu, tingkat kesulitan, atau sprite jebakan yang mengurangi skor.</li></ul>
+<p>Kumpulkan file .sb3 atau tautan proyek Scratch, disertai dua kalimat tentang bagian yang kamu modifikasi sendiri.</p>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Program adalah kumpulan instruksi yang dijalankan komputer secara tepat dan urut.</li>
+      <li>Scratch terdiri atas panggung, sprite, palet blok, dan area skrip.</li>
+      <li>Urutan, perulangan, percabangan, dan variabel adalah dasar hampir semua program.</li>
+      <li>Debugging adalah mencari dan memperbaiki kesalahan program.</li>
+      <li>Robot manual melatih cara berpikir programmer tanpa komputer.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <p>Jawab di buku catatanmu:</p>
+    <ul>
+      <li>Kesalahan apa yang paling sulit kamu temukan, dan bagaimana kamu memperbaikinya?</li>
+      <li>Kalau bisa membuat satu gim, gim apa yang ingin kamu buat?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 15 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Kumpulan instruksi yang dijalankan komputer disebut …</p>
+      <ol>
+        <li>panggung</li>
+        <li>kostum</li>
+        <li>perangkat keras</li>
+        <li>program</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Program berisi instruksi yang dijalankan komputer.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Tokoh atau benda yang diberi perintah di Scratch disebut …</p>
+      <ol>
+        <li>sprite</li>
+        <li>panggung</li>
+        <li>variabel</li>
+        <li>skrip</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sprite menjalankan skrip di atas panggung.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Tempat hasil program terlihat di Scratch adalah …</p>
+      <ol>
+        <li>tas punggung</li>
+        <li>area skrip</li>
+        <li>panggung</li>
+        <li>palet blok</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Panggung (Stage) menampilkan sprite dan latar.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>4. Blok “gerak 10 langkah” termasuk kelompok …</p>
+      <ol>
+        <li>Suara</li>
+        <li>Kejadian</li>
+        <li>Tampilan</li>
+        <li>Gerakan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Blok biru Gerakan mengatur posisi dan arah sprite.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>5. Blok yang biasanya memulai program berasal dari kelompok …</p>
+      <ol>
+        <li>Sensor</li>
+        <li>Suara</li>
+        <li>Operator</li>
+        <li>Kejadian</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Contohnya “ketika bendera hijau diklik”.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Titik tengah panggung Scratch berada di posisi …</p>
+      <ol>
+        <li>x = 0, y = 0</li>
+        <li>x = 100, y = 100</li>
+        <li>x = 240, y = 180</li>
+        <li>x = 1, y = 1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Titik pusat panggung adalah (0, 0).</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Agar sprite naik ke atas, yang ditambah adalah nilai …</p>
+      <ol>
+        <li>skor</li>
+        <li>y</li>
+        <li>ukuran</li>
+        <li>x</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sumbu y mengatur posisi atas dan bawah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. Menjalankan blok dari atas ke bawah secara berurutan disebut …</p>
+      <ol>
+        <li>percabangan</li>
+        <li>urutan</li>
+        <li>variabel</li>
+        <li>perulangan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Urutan (sequence) adalah dasar setiap program.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>9. Untuk menggambar persegi, sprite mengulangi gerak dan putar 90 derajat sebanyak …</p>
+      <ol>
+        <li>4 kali</li>
+        <li>3 kali</li>
+        <li>9 kali</li>
+        <li>6 kali</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Persegi memiliki empat sisi dan 4 × 90 = 360 derajat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>10. Untuk membentuk segi enam beraturan, setiap putaran sebesar …</p>
+      <ol>
+        <li>120 derajat</li>
+        <li>60 derajat</li>
+        <li>30 derajat</li>
+        <li>90 derajat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 360 : 6 = 60 derajat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Blok “jika menyentuh tepi maka putar 180 derajat” adalah contoh …</p>
+      <ol>
+        <li>percabangan</li>
+        <li>perulangan</li>
+        <li>variabel</li>
+        <li>suara</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tindakan dilakukan hanya bila syaratnya terpenuhi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. Wadah untuk menyimpan skor permainan disebut …</p>
+      <ol>
+        <li>latar</li>
+        <li>sprite</li>
+        <li>variabel</li>
+        <li>kostum</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Variabel menyimpan nilai yang dapat berubah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>13. Skor gim tetap berisi nilai lama saat dimainkan ulang. Blok yang perlu ditambahkan di awal adalah …</p>
+      <ol>
+        <li>tunggu 1 detik</li>
+        <li>sembunyikan sprite</li>
+        <li>atur skor ke 0</li>
+        <li>ubah skor sebesar 1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Skor harus dikembalikan ke 0 setiap permainan dimulai.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>14. Mencari dan memperbaiki kesalahan program disebut …</p>
+      <ol>
+        <li>browsing</li>
+        <li>streaming</li>
+        <li>debugging</li>
+        <li>coding ulang</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kesalahan program disebut bug, memperbaikinya disebut debugging.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>15. Robot menghadap ke kanan lalu menerima perintah “putar kiri”. Sekarang robot menghadap ke …</p>
+      <ol>
+        <li>kiri</li>
+        <li>atas</li>
+        <li>bawah</li>
+        <li>kanan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Berputar 90 derajat ke kiri dari arah kanan berarti menghadap ke atas.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

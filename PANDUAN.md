@@ -111,6 +111,10 @@ Warna dan huruf diatur di bagian atas `assets/css/master.css` (`:root` untuk mod
 
 File `gaya.css` di tiap folder kelas hanya menyesuaikan halaman materi lama dengan desain master. Bab baru dari template tidak memerlukannya.
 
+## Alat interaktif siap pakai
+
+Tambahkan `<div class="kb-alat" data-alat="biner"></div>` di isi materi, lalu `<script src="../../assets/js/alat.js"></script>` tepat sebelum baris `master.js`. Pilihannya: `biner`, `caesar`, `statistik`, `robot`, `privasi`, dan `tuts`. Contohnya ada di Bab 4–9 Informatika kelas VII.
+
 ## Kalau ada yang tidak muncul
 
 - **Kotak merah di atas halaman:** file data salah ketik, biasanya kurang koma atau tanda kutip.
