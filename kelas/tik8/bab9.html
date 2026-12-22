@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 9 – Praktik Lintas Bidang | Informatika Kelas VIII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tik8.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan media interaktif dan unsur-unsurnya.</li>
+      <li>Merancang proyek Scratch dari ide sampai uji coba.</li>
+      <li>Membuat mesin hitung dengan input, percabangan, dan prosedur.</li>
+      <li>Memodifikasi program orang lain dengan etis.</li>
+      <li>Mempresentasikan proyek dengan jelas dan percaya diri.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Media interaktif</a></li><li><a href="#b">B. Merancang proyek Scratch</a></li><li><a href="#c">C. Proyek contoh: mesin hitung</a></li><li><a href="#d">D. Memodifikasi program</a></li><li><a href="#e">E. Presentasi proyek</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+<h2 id="a">A. Media interaktif</h2>
+<p><strong>Media interaktif</strong> adalah media yang menanggapi tindakan penggunanya. Video biasa hanya ditonton. Kuis, gim, dan simulasi berubah sesuai pilihanmu.</p>
+<ol class="kb-alur"><li><b>Aksi</b>Pengguna mengklik atau mengetik</li><li><b>Proses</b>Program mengolah masukan</li><li><b>Tanggapan</b>Gambar, suara, atau skor berubah</li></ol>
+<div class="kb-tabel"><table><tr><th>Unsur</th><th>Pertanyaan perancang</th></tr><tr><td>Teks</td><td>Apakah singkat dan mudah dibaca?</td></tr><tr><td>Gambar dan animasi</td><td>Apakah membantu penjelasan?</td></tr><tr><td>Suara</td><td>Apakah bisa dimatikan?</td></tr><tr><td>Interaksi</td><td>Apakah pengguna tahu apa yang harus ditekan?</td></tr></table></div>
+
+<h2 id="b">B. Merancang proyek Scratch</h2>
+<p>Proyek menggabungkan semua elemen yang sudah kamu pelajari di kelas VIII.</p>
+<div class="kb-tabel"><table><tr><th>Bab</th><th>Perannya dalam proyek</th></tr><tr><td>2. Berpikir Komputasional</td><td>Memecah proyek menjadi bagian kecil</td></tr><tr><td>3. TIK</td><td>Membuat laporan dan presentasi</td></tr><tr><td>4. Sistem Komputer</td><td>Memahami input, proses, dan output</td></tr><tr><td>5. Jaringan</td><td>Berbagi file dan bekerja daring dengan aman</td></tr><tr><td>6. Analisis Data</td><td>Mengolah hasil uji coba</td></tr><tr><td>7. Pemrograman</td><td>Membuat program</td></tr><tr><td>8. Dampak Sosial</td><td>Memakai aset dengan izin dan membuat konten yang sopan</td></tr></table></div>
+<h3>Tahap kerja</h3>
+<ol><li><strong>Tentukan masalah dan pengguna.</strong> Contoh: adik kelas 4 kesulitan menghafal perkalian.</li><li><strong>Tentukan fitur wajib dan fitur tambahan.</strong> Kerjakan yang wajib dulu.</li><li><strong>Buat storyboard.</strong> Gambar setiap layar dan tombolnya di kertas.</li><li><strong>Bagi tugas dan jadwal.</strong></li><li><strong>Buat, uji, perbaiki.</strong> Ulangi sampai berjalan baik.</li></ol>
+<div class="kb-tabel"><table><tr><th>Pertemuan</th><th>Target</th></tr><tr><td>1</td><td>Ide, storyboard, dan pembagian tugas</td></tr><tr><td>2</td><td>Fitur wajib berjalan</td></tr><tr><td>3</td><td>Uji coba kepada teman dan perbaikan</td></tr><tr><td>4</td><td>Presentasi dan refleksi</td></tr></table></div>
+
+<h2 id="c">C. Proyek contoh: mesin hitung</h2>
+<p>Mesin hitung menerima dua bilangan dan satu operasi, lalu menampilkan hasilnya. Mulailah dari algoritmanya:</p>
+<ol><li>Tanyakan bilangan pertama, simpan ke <strong>a</strong>.</li><li>Tanyakan operasinya, simpan ke <strong>operasi</strong>.</li><li>Tanyakan bilangan kedua, simpan ke <strong>b</strong>.</li><li>Jika operasi adalah +, hitung a + b. Lakukan hal serupa untuk -, ×, dan :.</li><li>Tampilkan hasilnya.</li></ol>
+<div class="kb-alat" data-alat="hitung"></div>
+<p>Susunan bloknya di Scratch untuk penjumlahan dan pembagian:</p>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika bendera hijau diklik</span></li><li><span class="b-gerak">tanya Bilangan pertama? dan tunggu</span></li><li><span class="b-var">atur a ke jawaban</span></li><li><span class="b-gerak">tanya Operasi (+ - * /)? dan tunggu</span></li><li><span class="b-var">atur operasi ke jawaban</span></li><li><span class="b-gerak">tanya Bilangan kedua? dan tunggu</span></li><li><span class="b-var">atur b ke jawaban</span></li><li><span class="b-suara">hitung</span></li></ul>
+<ul class="kb-blok"><li><span class="b-suara">definisikan hitung</span></li><li><span>jika operasi = + maka</span><ul><li><span class="b-tampil">katakan a + b</span></li></ul></li><li><span>jika operasi = / maka</span><ul><li><span>jika b = 0 maka</span><ul><li><span class="b-tampil">katakan Tidak bisa dibagi nol</span></li></ul></li><li><span>jika tidak</span><ul><li><span class="b-tampil">katakan a / b</span></li></ul></li></ul></li></ul>
+<p>Lengkapi sendiri bagian pengurangan dan perkalian.</p>
+<h3>Menguji mesin hitung</h3>
+<div class="kb-tabel"><table><tr><th>Masukan</th><th>Hasil yang diharapkan</th><th>Alasan diuji</th></tr><tr><td>12 + 4</td><td>16</td><td>Keadaan biasa</td></tr><tr><td>4 - 12</td><td>-8</td><td>Hasil negatif</td></tr><tr><td>7 : 2</td><td>3,5</td><td>Hasil pecahan</td></tr><tr><td>5 : 0</td><td>Pesan peringatan</td><td>Keadaan khusus</td></tr></table></div>
+
+<h2 id="d">D. Memodifikasi program</h2>
+<p>Memodifikasi karya orang lain adalah cara belajar yang baik. Di Scratch, kegiatan ini disebut <strong>remix</strong>. Proyek yang dibagikan di Scratch boleh di-remix dengan mencantumkan pembuat aslinya.</p>
+<ol><li><strong>Jalankan</strong> program aslinya dan catat yang terjadi.</li><li><strong>Baca</strong> bloknya. Tebak fungsi tiap bagian.</li><li><strong>Ubah satu hal kecil,</strong> misalnya kecepatan, lalu lihat akibatnya.</li><li><strong>Tambahkan fitur</strong> buatanmu.</li><li><strong>Tulis kredit:</strong> pembuat asli dan perubahan yang kamu lakukan.</li></ol>
+<div class="kb-grid"><div class="kb-kartu"><h3>Modifikasi</h3><p>Ada perubahan bermakna, dan sumbernya disebutkan.</p></div><div class="kb-kartu"><h3>Plagiat</h3><p>Karya orang lain diakui sebagai karya sendiri, walaupun warnanya sudah diganti.</p></div></div>
+<p>Ide modifikasi mesin hitung: tambah operasi pangkat, simpan riwayat hitungan di List, atau ubah menjadi kuis yang memberi soal acak.</p>
+
+<h2 id="e">E. Presentasi proyek</h2>
+<ol class="kb-alur"><li><b>Masalah</b>Untuk siapa karya ini?</li><li><b>Demo</b>Tunjukkan cara pakainya</li><li><b>Cara kerja</b>Jelaskan satu bagian program</li><li><b>Belajar</b>Kesulitan dan perbaikan</li></ol>
+<ul><li>Gunakan satu gagasan untuk setiap slide dan tulisan yang bisa dibaca dari belakang kelas.</li><li>Siapkan rekaman layar sebagai cadangan kalau demo gagal.</li><li>Bagi giliran agar setiap anggota berbicara.</li><li>Berlatih dengan pengukur waktu, lalu sediakan waktu untuk pertanyaan.</li></ul>
+<details class="kb-cek"><summary>Coba pikirkan: bagaimana kalau ada pertanyaan yang tidak bisa dijawab?</summary><p>Jujur saja: “Kami belum mencobanya. Dugaan kami … dan kami akan mengujinya.” Jawaban jujur lebih baik daripada mengarang.</p></details>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol>
+      <li>Buat mesin hitung empat operasi di Scratch sesuai algoritma di atas.</li>
+      <li>Uji dengan empat masukan pada tabel. Catat hasil yang diharapkan dan hasil sebenarnya.</li>
+      <li>Tukarkan proyek dengan kelompok lain dan cari satu kesalahan atau hal yang membingungkan.</li>
+      <li>Remix satu proyek sederhana, tambahkan satu fitur, dan tulis kreditnya.</li>
+    </ol>
+
+    <h2 id="proyek">Proyek</h2>
+<p>Bersama tim berisi 3–4 orang, buat satu <strong>media interaktif</strong> dengan Scratch:</p>
+<ul><li><strong>Mesin hitung plus:</strong> mesin hitung dengan minimal dua fitur tambahan.</li><li><strong>Gim belajar:</strong> untuk adik kelas pada satu pelajaran.</li><li><strong>Cerita bercabang:</strong> pilihan pembaca menentukan akhir cerita, misalnya tentang keamanan digital.</li></ul>
+<p>Kumpulkan file .sb3 atau tautan, storyboard, tabel uji, grafik pendapat minimal lima penguji, dan slide presentasi.</p>
+<h3>Penilaian proyek</h3>
+<div class="kb-tabel"><table><tr><th>Aspek</th><th>Karya yang baik</th></tr><tr><td>Fungsi</td><td>Berjalan sesuai rancangan, termasuk keadaan khusus</td></tr><tr><td>Program</td><td>Memakai variabel, percabangan, perulangan, dan prosedur</td></tr><tr><td>Kreativitas</td><td>Ada gagasan tim sendiri dan kredit yang jelas</td></tr><tr><td>Kerja sama</td><td>Tugas terbagi dan setiap anggota memahami karyanya</td></tr><tr><td>Presentasi</td><td>Runtut, tepat waktu, dan menjawab pertanyaan</td></tr></table></div>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Media interaktif menanggapi tindakan penggunanya.</li>
+      <li>Proyek dikerjakan dari masalah, storyboard, pembuatan, pengujian, sampai perbaikan.</li>
+      <li>Mesin hitung memakai input, variabel, percabangan, dan prosedur.</li>
+      <li>Memodifikasi program harus bermakna dan mencantumkan sumber.</li>
+      <li>Presentasi yang baik menunjukkan masalah, demo, cara kerja, dan hal yang dipelajari.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <p>Jawab di buku catatanmu:</p>
+    <ul>
+      <li>Bab mana yang paling banyak membantumu menyelesaikan proyek?</li>
+      <li>Masukan penguji mana yang paling mengubah karyamu?</li>
+      <li>Apa yang ingin kamu kuasai di kelas IX?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 15 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Media yang menanggapi tindakan penggunanya disebut media …</p>
+      <ol>
+        <li>interaktif</li>
+        <li>pasif</li>
+        <li>penyimpanan</li>
+        <li>cetak</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Contohnya kuis, gim, dan simulasi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. Manakah yang termasuk media interaktif?</p>
+      <ol>
+        <li>Video yang hanya ditonton</li>
+        <li>Poster di dinding</li>
+        <li>Kuis yang menampilkan skor</li>
+        <li>Buku cetak</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kuis menanggapi jawaban pengguna.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. Gambar rancangan setiap layar sebelum program dibuat disebut …</p>
+      <ol>
+        <li>storyboard</li>
+        <li>screenshot</li>
+        <li>dashboard</li>
+        <li>spreadsheet</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Storyboard membantu tim menyepakati tampilan dan alur.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Langkah pertama yang tepat dalam merancang proyek adalah …</p>
+      <ol>
+        <li>memilih warna tombol</li>
+        <li>menyusun slide akhir</li>
+        <li>menentukan masalah dan pengguna</li>
+        <li>merekam video demo</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Fitur ditentukan berdasarkan masalah dan pengguna.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Waktu tinggal sedikit. Bagian yang harus didahulukan adalah …</p>
+      <ol>
+        <li>hiasan latar</li>
+        <li>fitur wajib</li>
+        <li>animasi pembuka</li>
+        <li>efek suara tambahan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Karya harus berfungsi dulu, baru diperindah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Pada mesin hitung, variabel a dan b dipakai untuk …</p>
+      <ol>
+        <li>mengatur volume</li>
+        <li>menggambar tombol</li>
+        <li>mengganti kostum</li>
+        <li>menyimpan bilangan masukan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Masukan disimpan agar bisa dihitung kemudian.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Bagian program yang memilih antara +, -, ×, dan : adalah …</p>
+      <ol>
+        <li>animasi</li>
+        <li>kalibrasi</li>
+        <li>perulangan</li>
+        <li>percabangan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Program memeriksa operasi dengan blok jika.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>8. Mengapa mesin hitung perlu memeriksa b = 0 saat pembagian?</p>
+      <ol>
+        <li>Agar program lebih lambat</li>
+        <li>Angka nol tidak bisa diketik</li>
+        <li>Pembagian dengan nol tidak terdefinisi</li>
+        <li>Hasilnya selalu satu</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Keadaan khusus ini harus diberi pesan yang jelas.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Mesin hitung menghasilkan 4 - 12 = 8. Kesimpulannya …</p>
+      <ol>
+        <li>program sudah benar</li>
+        <li>ada kesalahan pada program</li>
+        <li>komputernya mati</li>
+        <li>masukannya terlalu kecil</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hasil seharusnya -8, jadi urutan atau rumusnya perlu diperiksa.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Tabel uji sebaiknya memuat masukan, hasil sebenarnya, dan …</p>
+      <ol>
+        <li>warna latar</li>
+        <li>nama sekolah</li>
+        <li>hasil yang diharapkan</li>
+        <li>jumlah slide</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dengan membandingkan keduanya, kesalahan mudah ditemukan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Memodifikasi proyek orang lain di Scratch disebut …</p>
+      <ol>
+        <li>remix</li>
+        <li>backup</li>
+        <li>ping</li>
+        <li>refresh</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Remix dilakukan dengan mencantumkan pembuat aslinya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>12. Mengganti warna program orang lain lalu mengakuinya sebagai karya sendiri adalah …</p>
+      <ol>
+        <li>uji coba</li>
+        <li>dokumentasi</li>
+        <li>remix yang benar</li>
+        <li>plagiat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Karya orang lain harus diberi kredit.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>13. Cara terbaik memahami program orang lain adalah …</p>
+      <ol>
+        <li>mengubah semuanya sekaligus</li>
+        <li>menjalankan, membaca, lalu mengubah sedikit demi sedikit</li>
+        <li>menghapus semua bloknya</li>
+        <li>langsung mengganti judulnya</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Perubahan kecil membuat akibatnya mudah diamati.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>14. Persiapan yang tepat kalau demo gagal saat presentasi adalah …</p>
+      <ol>
+        <li>rekaman layar</li>
+        <li>menghapus programnya</li>
+        <li>slide tanpa isi</li>
+        <li>membatalkan presentasi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Rekaman layar tetap menunjukkan karya yang berjalan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>15. Lima penguji memberi nilai 4, 5, 3, 4, dan 4. Rata-ratanya adalah …</p>
+      <ol>
+        <li>20</li>
+        <li>4</li>
+        <li>5</li>
+        <li>3</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: (4 + 5 + 3 + 4 + 4) : 5 = 20 : 5 = 4.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

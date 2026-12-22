@@ -113,7 +113,7 @@ File `gaya.css` di tiap folder kelas hanya menyesuaikan halaman materi lama deng
 
 ## Alat interaktif siap pakai
 
-Tambahkan `<div class="kb-alat" data-alat="biner"></div>` di isi materi, lalu `<script src="../../assets/js/alat.js"></script>` tepat sebelum baris `master.js`. Pilihannya: `biner`, `caesar`, `statistik`, `robot`, `privasi`, dan `tuts`. Contohnya ada di Bab 4–9 Informatika kelas VII.
+Tambahkan `<div class="kb-alat" data-alat="biner"></div>` di isi materi, lalu `<script src="../../assets/js/alat.js"></script>` tepat sebelum baris `master.js`. Pilihannya: `biner`, `caesar`, `statistik`, `robot`, `privasi`, `tuts` (contoh di Bab 4–9 kelas VII), `phishing`, `rute`, `pivot`, `lukis`, `hoaks`, dan `hitung` (contoh di Bab 5–9 kelas VIII).
 
 ## Kalau ada yang tidak muncul
 

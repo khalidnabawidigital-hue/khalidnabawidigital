@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 5 – Jaringan Komputer dan Internet | Informatika Kelas VIII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tik8.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan LAN, internet, dan perbedaannya.</li>
+      <li>Menjelaskan bagaimana router memilih jalur data (routing).</li>
+      <li>Membaca konfigurasi jaringan dasar: alamat IP, gateway, dan DNS.</li>
+      <li>Membandingkan data seluler dengan Wi-Fi dan memakai peramban dengan bijak.</li>
+      <li>Mengenali phishing dan menerapkan kebiasaan internet aman.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. LAN dan internet</a></li><li><a href="#b">B. Komunikasi data dan routing</a></li><li><a href="#c">C. Konfigurasi jaringan</a></li><li><a href="#d">D. Data seluler dan peramban</a></li><li><a href="#e">E. Phishing dan internet aman</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+<h2 id="a">A. LAN dan internet</h2>
+<p><strong>LAN (Local Area Network)</strong> menghubungkan perangkat di area terbatas, seperti lab komputer atau rumah. <strong>Internet</strong> menghubungkan jutaan jaringan di seluruh dunia.</p>
+<div class="kb-tabel"><table><tr><th>Jaringan</th><th>Jangkauan</th><th>Contoh</th></tr><tr><td>PAN</td><td>Beberapa meter</td><td>HP dan earphone Bluetooth</td></tr><tr><td>LAN</td><td>Satu ruang atau gedung</td><td>Lab komputer sekolah</td></tr><tr><td>MAN</td><td>Satu kota</td><td>Jaringan antarkantor pemerintah kota</td></tr><tr><td>WAN</td><td>Antarkota sampai antarnegara</td><td>Internet adalah WAN terbesar</td></tr></table></div>
+<h3>Perangkat dalam LAN</h3>
+<div class="kb-grid"><div class="kb-kartu"><h3>Switch</h3><p>Menghubungkan banyak komputer dengan kabel di dalam satu LAN.</p></div><div class="kb-kartu"><h3>Access point</h3><p>Memancarkan Wi-Fi agar perangkat nirkabel bisa masuk ke LAN.</p></div><div class="kb-kartu"><h3>Router</h3><p>Menghubungkan LAN dengan jaringan lain, termasuk internet.</p></div></div>
+<p>Di rumah, ketiganya biasanya sudah menyatu dalam satu kotak yang sering disebut modem Wi-Fi.</p>
+
+<h2 id="b">B. Komunikasi data dan routing</h2>
+<p>Data tidak dikirim sekaligus. Data dipotong menjadi <strong>paket</strong>. Setiap paket membawa alamat pengirim, alamat tujuan, dan nomor urut, seperti surat yang dibagi ke beberapa amplop bernomor.</p>
+<ol class="kb-alur"><li><b>Potong</b>Data dibagi menjadi paket</li><li><b>Kirim</b>Router meneruskan paket</li><li><b>Susun</b>Penerima mengurutkan kembali</li><li><b>Periksa</b>Paket yang hilang diminta ulang</li></ol>
+<p><strong>Routing</strong> adalah proses memilih jalur yang dilalui paket sampai ke tujuan. Router menyimpan <strong>tabel routing</strong>, yaitu daftar arah menuju jaringan lain. Kalau satu jalur putus, router dapat mencari jalur lain. Itulah sebabnya internet tetap berjalan walau sebagian jaringan rusak.</p>
+<div class="kb-alat" data-alat="rute"></div>
+<details class="kb-cek"><summary>Coba pikirkan: apakah jalur dengan router paling sedikit selalu tercepat?</summary><p>Tidak. Pada peta di atas, HP → A → C → Server hanya melewati dua router dengan waktu 10. Rute HP → A → B → D → C → Server melewati empat router, tetapi waktunya hanya 9.</p></details>
+
+<h2 id="c">C. Konfigurasi jaringan</h2>
+<p>Agar bisa berkomunikasi, perangkat memerlukan pengaturan berikut.</p>
+<div class="kb-tabel"><table><tr><th>Pengaturan</th><th>Fungsi</th><th>Contoh</th></tr><tr><td>Alamat IP</td><td>Alamat perangkat di jaringan</td><td>192.168.1.10</td></tr><tr><td>Subnet mask</td><td>Menentukan batas jaringan lokal</td><td>255.255.255.0</td></tr><tr><td>Gateway</td><td>Pintu keluar menuju internet, biasanya router</td><td>192.168.1.1</td></tr><tr><td>DNS</td><td>Menerjemahkan nama situs menjadi alamat IP</td><td>8.8.8.8</td></tr></table></div>
+<p>Biasanya semua itu diisi otomatis oleh <strong>DHCP</strong> yang ada di router. Pada contoh subnet mask di atas, perangkat berada di satu jaringan bila tiga bagian pertama alamat IP-nya sama. Bagian terakhir harus berbeda di setiap perangkat.</p>
+<h3>Memeriksa jaringan di Windows</h3>
+<p>Buka Command Prompt, lalu ketik perintah berikut satu per satu:</p>
+<pre>ipconfig            melihat alamat IP dan gateway
+ping 192.168.1.1    menguji sambungan ke router
+ping google.com     menguji sambungan ke internet</pre>
+<div class="kb-catatan"><p><strong>Cara membaca hasilnya:</strong> kalau ping ke router berhasil tetapi ke google.com gagal, LAN-mu baik. Masalahnya ada di sambungan internet atau DNS.</p></div>
+
+<h2 id="d">D. Data seluler dan peramban</h2>
+<p><strong>Data seluler</strong> menghubungkan HP ke internet lewat menara operator (BTS). HP memerlukan kartu SIM atau eSIM, paket data, dan sinyal.</p>
+<div class="kb-tabel"><table><tr><th></th><th>Data seluler</th><th>Wi-Fi</th></tr><tr><td>Jangkauan</td><td>Luas, mengikuti sinyal operator</td><td>Sekitar router</td></tr><tr><td>Biaya</td><td>Memakai kuota</td><td>Umumnya langganan bulanan</td></tr><tr><td>Cocok untuk</td><td>Di perjalanan</td><td>Unduhan besar di rumah</td></tr></table></div>
+<p>Teknologi seluler berkembang per generasi. 2G untuk telepon dan SMS, 3G untuk internet dasar, 4G untuk video lancar, dan 5G lebih cepat dengan jeda lebih singkat.</p>
+<h3>Peramban (browser)</h3>
+<ul><li><strong>Alamat (URL)</strong> menunjukkan situs yang dibuka. Pada https://belajar.sekolah.example/tugas, nama domainnya adalah sekolah.example.</li><li><strong>Cookie</strong> adalah data kecil yang disimpan situs, misalnya agar kamu tetap masuk ke akun.</li><li><strong>Cache</strong> adalah salinan sementara agar halaman terbuka lebih cepat.</li><li><strong>Mode samaran (incognito)</strong> tidak menyimpan riwayat di perangkat itu. Sekolah, penyedia internet, dan situs tetap bisa mengetahui kunjunganmu.</li></ul>
+
+<h2 id="e">E. Phishing dan internet aman</h2>
+<p><strong>Phishing</strong> adalah penipuan yang menyamar sebagai pihak tepercaya untuk mencuri kata sandi, OTP, atau uang. Cirinya:</p>
+<ul><li>Membuatmu panik, tergesa-gesa, atau tergiur hadiah.</li><li>Meminta kata sandi, PIN, atau OTP.</li><li>Alamat situs mirip tetapi tidak sama, misalnya huruf l diganti angka 1.</li><li>Mengirim file mencurigakan, misalnya undangan berbentuk .apk.</li></ul>
+<div class="kb-alat" data-alat="phishing"></div>
+<div class="kb-catatan kuning"><p><strong>Terlanjur mengisi data?</strong> Segera ganti kata sandi, keluarkan akun dari semua perangkat, aktifkan verifikasi dua langkah, dan beri tahu orang tua atau guru.</p></div>
+<h3>Kebiasaan internet aman</h3>
+<ol><li>Ketik sendiri alamat situs penting, jangan lewat tautan pesan.</li><li>Pakai kata sandi berbeda untuk setiap akun.</li><li>Perbarui sistem operasi dan aplikasi.</li><li>Unduh aplikasi hanya dari toko resmi.</li><li>Keluar dari akun setelah memakai komputer bersama.</li></ol>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol>
+      <li>Di lab, jalankan ipconfig dan catat alamat IP, subnet mask, dan gateway komputermu.</li>
+      <li>Bandingkan dengan dua teman. Bagian mana yang sama dan mana yang berbeda? Jelaskan alasannya.</li>
+      <li>Jalankan ping ke gateway dan ke satu situs. Catat waktunya dalam milidetik (ms).</li>
+      <li>Ukur waktu ping di dekat router dan di tempat yang jauh dengan Wi-Fi. Buat kesimpulan satu kalimat.</li>
+      <li>Kumpulkan dua contoh pesan phishing, tutupi data pribadinya, lalu lingkari ciri-cirinya.</li>
+    </ol>
+
+    <h2 id="proyek">Proyek</h2>
+<p><strong>Panduan jaringan sehat untuk keluarga.</strong> Buat poster, presentasi, atau video singkat yang memuat peta jaringan rumah atau sekolah, arti alamat IP, gateway, dan DNS dengan bahasa sederhana, langkah memeriksa internet yang mati, serta lima ciri phishing. Jangan mencantumkan kata sandi Wi-Fi.</p>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>LAN mencakup area terbatas, sedangkan internet menghubungkan jaringan di seluruh dunia.</li>
+      <li>Data dikirim sebagai paket, dan router memilih jalurnya melalui routing.</li>
+      <li>Perangkat memerlukan alamat IP, gateway, dan DNS; DHCP mengisinya secara otomatis.</li>
+      <li>Data seluler memakai menara operator, sedangkan Wi-Fi memakai router di sekitar kita.</li>
+      <li>Phishing dikenali dari desakan, permintaan data rahasia, dan alamat yang janggal.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <p>Jawab di buku catatanmu:</p>
+    <ul>
+      <li>Saat internet mati, langkah apa yang sekarang bisa kamu periksa sendiri?</li>
+      <li>Siapa di keluargamu yang paling perlu diajari mengenali phishing, dan bagaimana caramu menjelaskannya?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 15 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Perangkat yang menghubungkan LAN dengan internet adalah …</p>
+      <ol>
+        <li>router</li>
+        <li>printer</li>
+        <li>switch</li>
+        <li>monitor</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router meneruskan data antarjaringan. Switch menghubungkan perangkat di dalam satu LAN.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Jaringan antara HP dan earphone Bluetooth termasuk …</p>
+      <ol>
+        <li>PAN</li>
+        <li>LAN</li>
+        <li>MAN</li>
+        <li>WAN</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: PAN menjangkau beberapa meter di sekitar pengguna.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Potongan kecil data yang dikirim melalui jaringan disebut …</p>
+      <ol>
+        <li>piksel</li>
+        <li>cookie</li>
+        <li>paket</li>
+        <li>folder</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Data dibagi menjadi paket, lalu disusun lagi oleh penerima.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. Proses memilih jalur data sampai ke tujuan disebut …</p>
+      <ol>
+        <li>sorting</li>
+        <li>routing</li>
+        <li>caching</li>
+        <li>coding</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Routing dilakukan router berdasarkan tabel routing.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Mengapa paket data diberi nomor urut?</p>
+      <ol>
+        <li>Agar bisa disusun kembali</li>
+        <li>Agar tidak perlu alamat</li>
+        <li>Agar ukurannya lebih kecil</li>
+        <li>Agar bisa dibaca router saja</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Paket bisa tiba tidak berurutan, jadi penerima memerlukan nomor urut.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>6. Satu jalur internet putus, tetapi data tetap sampai karena …</p>
+      <ol>
+        <li>data disimpan di monitor</li>
+        <li>komputer mati otomatis</li>
+        <li>router memilih jalur lain</li>
+        <li>paket tidak memakai alamat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Internet punya banyak jalur, dan router dapat mengalihkan paket.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Jalur A–B–C memerlukan 3 + 4 ms, sedangkan A–D–C memerlukan 5 + 1 ms. Jalur tercepat dari A ke C adalah …</p>
+      <ol>
+        <li>A–B–C, 7 ms</li>
+        <li>A–B–C, 6 ms</li>
+        <li>A–D–C, 6 ms</li>
+        <li>A–D–C, 7 ms</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 5 + 1 = 6 ms lebih kecil daripada 3 + 4 = 7 ms.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Pengaturan yang menerjemahkan nama situs menjadi alamat IP adalah …</p>
+      <ol>
+        <li>USB</li>
+        <li>DHCP</li>
+        <li>SSID</li>
+        <li>DNS</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: DNS bekerja seperti buku telepon internet.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>9. Layanan yang memberi alamat IP secara otomatis adalah …</p>
+      <ol>
+        <li>DHCP</li>
+        <li>HTTPS</li>
+        <li>DNS</li>
+        <li>BTS</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: DHCP membagikan alamat IP, gateway, dan DNS.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Dengan subnet mask 255.255.255.0, alamat yang satu jaringan dengan 192.168.1.10 adalah …</p>
+      <ol>
+        <li>10.168.1.10</li>
+        <li>192.169.1.10</li>
+        <li>192.168.1.25</li>
+        <li>192.168.2.10</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tiga bagian pertamanya harus sama: 192.168.1.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Ping ke router berhasil, tetapi ping ke google.com gagal. Kesimpulan yang tepat adalah …</p>
+      <ol>
+        <li>komputer tidak menyala</li>
+        <li>masalahnya di luar LAN</li>
+        <li>kabel monitor rusak</li>
+        <li>keyboard tidak terhubung</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: LAN berjalan baik. Periksa sambungan internet atau DNS.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>12. HP terhubung ke data seluler melalui …</p>
+      <ol>
+        <li>printer jaringan</li>
+        <li>menara operator</li>
+        <li>kabel LAN</li>
+        <li>switch sekolah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: HP berkomunikasi dengan BTS milik operator.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>13. Pernyataan yang benar tentang mode samaran adalah …</p>
+      <ol>
+        <li>internet menjadi gratis</li>
+        <li>riwayat tidak disimpan di perangkat</li>
+        <li>semua virus terhapus</li>
+        <li>pengguna tidak terlihat oleh siapa pun</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Penyedia internet dan situs tetap dapat mengetahui kunjungan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>14. Nama domain sebenarnya dari https://bank.masuk-aman.example/login adalah …</p>
+      <ol>
+        <li>login</li>
+        <li>bank.com</li>
+        <li>https</li>
+        <li>masuk-aman.example</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Domain dibaca dari kanan, tepat sebelum garis miring pertama. Kata bank hanya subdomain.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>15. Kamu menerima file “Undangan Pernikahan.apk” dari nomor tak dikenal. Sikap yang tepat adalah …</p>
+      <ol>
+        <li>meneruskannya ke grup</li>
+        <li>memasangnya di HP teman</li>
+        <li>mematikan antivirus</li>
+        <li>tidak membukanya</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: File .apk adalah aplikasi dan bisa mencuri data.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

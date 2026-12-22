@@ -58,50 +58,55 @@ DATA_KELAS["tik8"] = {
       judul: "Jaringan Komputer dan Internet",
       ikon: "fa-wifi",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       pertemuan: 5,
       capaian: "Peserta didik memahami jaringan komputer, internet, routing, komunikasi data, dan keamanan internet.",
-      materi: ["LAN", "Internet", "Routing", "Konfigurasi Jaringan", "Data Seluler", "Browser", "Phishing", "Internet Aman"]
+      materi: ["LAN", "Internet", "Routing", "Konfigurasi Jaringan", "Data Seluler", "Browser", "Phishing", "Internet Aman"],
+      proyek: ["Panduan jaringan sehat untuk keluarga"]
     },
     {
       no: 6,
       judul: "Analisis Data",
       ikon: "fa-chart-column",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       pertemuan: 5,
       capaian: "Peserta didik mampu mengolah, mencari, meringkas, memvisualisasikan, dan menyajikan data.",
-      materi: ["Lookup", "Reference", "Visualisasi Data", "Grafik", "Pivot Table", "SUMIFS", "COUNTIFS", "Pengelolaan Data"]
+      materi: ["Lookup", "Reference", "Visualisasi Data", "Grafik", "Pivot Table", "SUMIFS", "COUNTIFS", "Pengelolaan Data"],
+      proyek: ["Laporan data sekolahku"]
     },
     {
       no: 7,
       judul: "Algoritma dan Pemrograman",
       ikon: "fa-code",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       pertemuan: 6,
       capaian: "Peserta didik mampu membuat program menggunakan Scratch dan Blockly serta memahami pemrograman prosedural.",
-      materi: ["Scratch", "Blockly", "Variable", "Input", "Percabangan", "Perulangan", "Custom Block", "Prosedur", "Robot Ozobot"]
+      materi: ["Scratch", "Blockly", "Variable", "Input", "Percabangan", "Perulangan", "Custom Block", "Prosedur", "Robot Ozobot"],
+      proyek: ["Kuis pintar dengan Scratch", "Galeri pola dengan prosedur"]
     },
     {
       no: 8,
       judul: "Dampak Sosial Informatika",
       ikon: "fa-users",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       pertemuan: 4,
       capaian: "Peserta didik memahami dampak media sosial, cyberbullying, literasi digital, serta mampu berpikir kritis terhadap informasi digital.",
-      materi: ["Media Sosial", "Hoaks", "Validasi Informasi", "Cyberbullying", "Etika Digital", "Jejak Digital"]
+      materi: ["Media Sosial", "Hoaks", "Validasi Informasi", "Cyberbullying", "Etika Digital", "Jejak Digital"],
+      proyek: ["Kartu cek fakta", "Poster anti-cyberbullying"]
     },
     {
       no: 9,
       judul: "Praktik Lintas Bidang",
       ikon: "fa-rocket",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       pertemuan: 4,
       capaian: "Peserta didik mampu membuat proyek Informatika dengan menggabungkan seluruh materi yang telah dipelajari.",
-      materi: ["Media Interaktif", "Proyek Scratch", "Mesin Hitung", "Modifikasi Program", "Presentasi Proyek"]
+      materi: ["Media Interaktif", "Proyek Scratch", "Mesin Hitung", "Modifikasi Program", "Presentasi Proyek"],
+      proyek: ["Media interaktif dengan Scratch", "Presentasi proyek"]
     }
   ],
 

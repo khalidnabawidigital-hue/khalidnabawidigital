@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 7 – Algoritma dan Pemrograman | Informatika Kelas VIII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tik8.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Membuat program dengan Scratch dan Blockly.</li>
+      <li>Memakai variabel dan input dari pengguna.</li>
+      <li>Menyusun percabangan dan perulangan, termasuk yang bersarang.</li>
+      <li>Membuat prosedur (custom block) dengan parameter.</li>
+      <li>Menjelaskan cara robot Ozobot menerima perintah.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Scratch dan Blockly</a></li><li><a href="#b">B. Variabel dan input</a></li><li><a href="#c">C. Percabangan</a></li><li><a href="#d">D. Perulangan</a></li><li><a href="#e">E. Prosedur dan custom block</a></li><li><a href="#f">F. Robot Ozobot</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+<h2 id="a">A. Scratch dan Blockly</h2>
+<p>Keduanya menyusun program dari blok, tetapi tujuannya berbeda.</p>
+<div class="kb-tabel"><table><tr><th></th><th>Scratch</th><th>Blockly</th></tr><tr><td>Bentuk</td><td>Aplikasi lengkap dengan sprite dan panggung</td><td>Pustaka blok yang dipasang di berbagai aplikasi</td></tr><tr><td>Hasil</td><td>Animasi, cerita, dan gim</td><td>Dapat diubah menjadi kode teks seperti JavaScript atau Python</td></tr><tr><td>Mulai di</td><td>scratch.mit.edu</td><td>blockly.games</td></tr></table></div>
+<p>Contoh perintah blok “ulangi 3 kali: cetak Halo” di Blockly dapat berubah menjadi kode Python berikut:</p>
+<pre>for hitung in range(3):
+    print("Halo")</pre>
+<p>Logikanya sama, hanya cara menulisnya yang berbeda. Karena itu, yang kamu pelajari lewat blok tetap berguna saat nanti menulis kode teks.</p>
+
+<h2 id="b">B. Variabel dan input</h2>
+<p><strong>Variabel</strong> adalah wadah bernama untuk menyimpan nilai yang bisa berubah. <strong>Input</strong> adalah data yang diberikan pengguna saat program berjalan. Di Scratch, blok “tanya … dan tunggu” menyimpan jawabannya di blok <strong>jawaban</strong>.</p>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika bendera hijau diklik</span></li><li><span class="b-gerak">tanya Siapa namamu? dan tunggu</span></li><li><span class="b-var">atur nama ke jawaban</span></li><li><span class="b-tampil">katakan gabungkan Halo, dan nama</span></li></ul>
+<div class="kb-catatan kuning"><p><strong>Sering keliru:</strong> bertanya dua kali membuat isi blok jawaban tertimpa. Simpan jawaban pertama ke variabel sebelum bertanya lagi.</p></div>
+<p>Beri nama variabel yang jelas, misalnya panjang dan lebar, bukan x1 dan x2.</p>
+
+<h2 id="c">C. Percabangan</h2>
+<p>Percabangan memilih langkah berdasarkan syarat. Bentuk <strong>jika … maka … jika tidak</strong> dipakai saat ada dua kemungkinan.</p>
+<ul class="kb-blok"><li><span class="b-gerak">tanya Berapa nilaimu? dan tunggu</span></li><li><span>jika jawaban &lt; 75 maka</span><ul><li><span class="b-tampil">katakan Ayo ikut perbaikan</span></li></ul></li><li><span>jika tidak</span><ul><li><span class="b-tampil">katakan Selamat, kamu tuntas!</span></li></ul></li></ul>
+<h3>Operator logika</h3>
+<div class="kb-tabel"><table><tr><th>Operator</th><th>Bernilai benar jika</th><th>Contoh</th></tr><tr><td>dan</td><td>Kedua syarat benar</td><td>punya tiket dan usia minimal 12</td></tr><tr><td>atau</td><td>Salah satu syarat benar</td><td>hari Sabtu atau hari Minggu</td></tr><tr><td>bukan</td><td>Syaratnya salah</td><td>bukan menyentuh tepi</td></tr></table></div>
+<details class="kb-cek"><summary>Coba lacak: apa yang muncul untuk nilai 75?</summary><p>Syaratnya jawaban &lt; 75. Angka 75 tidak lebih kecil daripada 75, jadi syarat salah dan bagian “jika tidak” dijalankan: “Selamat, kamu tuntas!”. Nilai batas seperti ini wajib diuji.</p></details>
+
+<h2 id="d">D. Perulangan</h2>
+<div class="kb-tabel"><table><tr><th>Blok</th><th>Dipakai saat</th></tr><tr><td>ulangi 10 kali</td><td>Banyaknya pengulangan sudah diketahui</td></tr><tr><td>ulangi sampai …</td><td>Berhenti ketika syarat terpenuhi</td></tr><tr><td>selamanya</td><td>Terus berjalan sampai program dihentikan</td></tr></table></div>
+<p>Program berikut menghitung 1 + 2 + 3 + 4 + 5:</p>
+<ul class="kb-blok"><li><span class="b-var">atur jumlah ke 0</span></li><li><span class="b-var">atur i ke 1</span></li><li><span>ulangi 5 kali</span><ul><li><span class="b-var">ubah jumlah sebesar i</span></li><li><span class="b-var">ubah i sebesar 1</span></li></ul></li><li><span class="b-tampil">katakan jumlah</span></li></ul>
+<h3>Melacak nilai variabel</h3>
+<div class="kb-tabel"><table><tr><th>Putaran</th><th>jumlah</th><th>i setelahnya</th></tr><tr><td>1</td><td>1</td><td>2</td></tr><tr><td>2</td><td>3</td><td>3</td></tr><tr><td>3</td><td>6</td><td>4</td></tr><tr><td>4</td><td>10</td><td>5</td></tr><tr><td>5</td><td>15</td><td>6</td></tr></table></div>
+<p>Perulangan di dalam perulangan disebut <strong>perulangan bersarang</strong>. Kalau bagian luar berulang 3 kali dan bagian dalam 4 kali, isinya berjalan 3 × 4 = 12 kali.</p>
+
+<h2 id="e">E. Prosedur dan custom block</h2>
+<p><strong>Prosedur</strong> adalah kumpulan perintah yang diberi nama dan bisa dipanggil berkali-kali. Cara menyusun program dari prosedur disebut <strong>pemrograman prosedural</strong>. Manfaatnya: program lebih pendek, mudah dibaca, dan cukup diperbaiki di satu tempat.</p>
+<p>Di Scratch, prosedur dibuat lewat <strong>Blok Saya (My Blocks)</strong>, lalu Buat Blok. Nilai yang dikirim ke prosedur disebut <strong>parameter</strong>.</p>
+<ul class="kb-blok"><li><span class="b-suara">definisikan gambar segi (sisi) (panjang)</span></li><li><span>ulangi sisi kali</span><ul><li><span class="b-gerak">gerak panjang langkah</span></li><li><span class="b-gerak">putar kanan 360 : sisi derajat</span></li></ul></li></ul>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika bendera hijau diklik</span></li><li><span class="b-musik">hapus semua, lalu pena turun</span></li><li><span>ulangi 8 kali</span><ul><li><span class="b-suara">gambar segi (4) (60)</span></li><li><span class="b-gerak">putar kanan 45 derajat</span></li></ul></li></ul>
+<p>Blok pena ada di ekstensi <strong>Pena (Pen)</strong>. Hasil program itu bisa kamu coba di sini:</p>
+<div class="kb-alat" data-alat="lukis"></div>
+
+<h2 id="f">F. Robot Ozobot</h2>
+<p><strong>Ozobot</strong> adalah robot kecil yang mengikuti garis. Di bagian bawahnya ada sensor warna. Ozobot dapat diperintah dengan dua cara:</p>
+<div class="kb-grid"><div class="kb-kartu"><h3>Kode warna di kertas</h3><p>Garis tebal menjadi jalur. Susunan warna merah, biru, hijau, dan hitam pada garis menjadi perintah, misalnya mempercepat atau berbelok.</p></div><div class="kb-kartu"><h3>Program blok</h3><p>Perintah disusun di OzoBlockly, yang berbasis Blockly, lalu dikirim ke robot.</p></div></div>
+<ol class="kb-alur"><li><b>Sensor</b>Membaca garis dan warna</li><li><b>Prosesor</b>Mencocokkan kode</li><li><b>Motor</b>Robot bergerak</li></ol>
+<p>Lihat daftar kode warna resmi Ozobot sebelum menggambar. Lakukan kalibrasi di atas lingkaran hitam agar sensor mengenali kertasmu.</p>
+<div class="kb-catatan"><p><strong>Belum punya Ozobot?</strong> Satu siswa menjadi robot yang berjalan mengikuti pita di lantai. Sepakati arti kartu warna, misalnya merah berarti berhenti dan hijau berarti belok kanan.</p></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol>
+      <li>Buka blockly.games dan selesaikan permainan Labirin (Maze). Catat tingkat terakhir yang kamu capai.</li>
+      <li>Di Scratch, buat program yang menanyakan panjang dan lebar, lalu menampilkan luas persegi panjang.</li>
+      <li>Tambahkan percabangan: jika panjang sama dengan lebar, tampilkan “Ini persegi”.</li>
+      <li>Buat prosedur “gambar segi” dengan parameter, lalu panggil untuk segitiga, persegi, dan segi enam.</li>
+      <li>Uji programmu dengan minimal tiga masukan berbeda, termasuk nilai batas.</li>
+    </ol>
+
+    <h2 id="proyek">Proyek</h2>
+<p><strong>Kuis pintar atau galeri pola.</strong> Pilih salah satu:</p>
+<ul><li><strong>Kuis:</strong> minimal lima pertanyaan, memakai input, variabel skor, percabangan, dan prosedur untuk menampilkan hasil.</li><li><strong>Galeri pola:</strong> tiga gambar berbeda yang memakai prosedur berparameter dan perulangan bersarang.</li></ul>
+<p>Kumpulkan file .sb3 atau tautan proyek, disertai tabel hasil uji: masukan, hasil yang diharapkan, dan hasil sebenarnya.</p>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Scratch cocok untuk membuat animasi dan gim; Blockly dapat menghasilkan kode teks.</li>
+      <li>Jawaban pengguna perlu disimpan ke variabel agar tidak tertimpa.</li>
+      <li>Percabangan memilih langkah, dan perulangan mempersingkat langkah yang sama.</li>
+      <li>Prosedur diberi nama, dapat menerima parameter, dan dapat dipanggil berkali-kali.</li>
+      <li>Ozobot membaca garis dan kode warna dengan sensor, atau menerima program blok.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <p>Jawab di buku catatanmu:</p>
+    <ul>
+      <li>Bagian program mana yang paling banyak berulang dan bisa dijadikan prosedur?</li>
+      <li>Kesalahan apa yang baru kamu temukan setelah menguji nilai batas?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 15 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Ciri khas Blockly adalah …</p>
+      <ol>
+        <li>bloknya dapat diubah menjadi kode teks</li>
+        <li>harus memakai robot</li>
+        <li>tidak memiliki perulangan</li>
+        <li>hanya bisa membuat musik</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Blockly dapat menghasilkan kode seperti JavaScript dan Python.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Wadah bernama untuk menyimpan nilai yang bisa berubah disebut …</p>
+      <ol>
+        <li>sensor</li>
+        <li>variabel</li>
+        <li>sprite</li>
+        <li>panggung</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Contohnya variabel skor atau nama.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Di Scratch, isian pengguna dari blok “tanya dan tunggu” disimpan di …</p>
+      <ol>
+        <li>kostum</li>
+        <li>panggung</li>
+        <li>jawaban</li>
+        <li>bendera hijau</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Blok jawaban berisi isian terakhir.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Program bertanya panjang lalu lebar, tetapi luasnya selalu lebar × lebar. Penyebabnya adalah …</p>
+      <ol>
+        <li>angka tidak bisa dikalikan</li>
+        <li>bendera hijau rusak</li>
+        <li>jawaban pertama tidak disimpan</li>
+        <li>sprite terlalu kecil</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pertanyaan kedua menimpa isi blok jawaban. Simpan dulu ke variabel.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>5. Program: jika nilai < 75 tampilkan “Perbaikan”, jika tidak tampilkan “Tuntas”. Untuk nilai 75 muncul …</p>
+      <ol>
+        <li>keduanya</li>
+        <li>Perbaikan</li>
+        <li>Tuntas</li>
+        <li>tidak ada</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 75 tidak kurang dari 75, jadi bagian “jika tidak” dijalankan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Syarat “A dan B” bernilai benar jika …</p>
+      <ol>
+        <li>keduanya benar</li>
+        <li>A saja yang benar</li>
+        <li>salah satunya benar</li>
+        <li>keduanya salah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Operator dan menuntut kedua syarat benar.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Blok yang tepat untuk berjalan terus sampai menyentuh tembok adalah …</p>
+      <ol>
+        <li>ulangi 10 kali</li>
+        <li>tunggu 1 detik</li>
+        <li>jika maka</li>
+        <li>ulangi sampai</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Ulangi sampai berhenti ketika syaratnya terpenuhi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. jumlah = 0, lalu ulangi 4 kali: ubah jumlah sebesar 3. Nilai akhir jumlah adalah …</p>
+      <ol>
+        <li>7</li>
+        <li>12</li>
+        <li>4</li>
+        <li>3</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 4 × 3 = 12.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Perulangan luar 5 kali berisi perulangan dalam 2 kali. Isi bagian dalam dijalankan …</p>
+      <ol>
+        <li>7 kali</li>
+        <li>10 kali</li>
+        <li>2 kali</li>
+        <li>5 kali</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 5 × 2 = 10.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>10. Kumpulan perintah bernama yang bisa dipanggil berkali-kali disebut …</p>
+      <ol>
+        <li>prosedur</li>
+        <li>kalibrasi</li>
+        <li>operator</li>
+        <li>input</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Di Scratch, prosedur dibuat lewat Blok Saya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Nilai yang dikirim ke prosedur, misalnya sisi dan panjang, disebut …</p>
+      <ol>
+        <li>kostum</li>
+        <li>parameter</li>
+        <li>kejadian</li>
+        <li>sprite</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Parameter membuat satu prosedur dapat dipakai untuk banyak keadaan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Keuntungan memakai prosedur adalah …</p>
+      <ol>
+        <li>perbaikan cukup di satu tempat</li>
+        <li>program pasti tanpa kesalahan</li>
+        <li>komputer menjadi baru</li>
+        <li>tidak perlu diuji</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Perubahan pada definisi berlaku di semua pemanggilan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>13. Agar “gambar segi” membentuk segi lima, setiap putaran sebesar …</p>
+      <ol>
+        <li>108 derajat</li>
+        <li>90 derajat</li>
+        <li>60 derajat</li>
+        <li>72 derajat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 360 : 5 = 72 derajat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>14. Bagian Ozobot yang membaca garis dan warna adalah …</p>
+      <ol>
+        <li>roda</li>
+        <li>baterai</li>
+        <li>motor</li>
+        <li>sensor</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sensor di bagian bawah membaca garis, lalu motor menggerakkan robot.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>15. Ozobot tidak mengenali warna di kertas. Langkah pertama yang tepat adalah …</p>
+      <ol>
+        <li>menambah suara</li>
+        <li>mengganti nama robot</li>
+        <li>melakukan kalibrasi</li>
+        <li>menghapus semua garis</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kalibrasi menyesuaikan sensor dengan kertas dan cahaya di sekitar.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

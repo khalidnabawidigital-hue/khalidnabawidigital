@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 6 – Analisis Data | Informatika Kelas VIII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tik8.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Mengelola data dalam tabel yang rapi.</li>
+      <li>Mencari data dengan fungsi lookup dan reference.</li>
+      <li>Meringkas data dengan COUNTIFS, SUMIFS, dan Pivot Table.</li>
+      <li>Memilih dan membuat grafik yang sesuai.</li>
+      <li>Menyajikan kesimpulan berdasarkan data.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Pengelolaan data</a></li><li><a href="#b">B. Lookup dan reference</a></li><li><a href="#c">C. COUNTIFS dan SUMIFS</a></li><li><a href="#d">D. Pivot Table</a></li><li><a href="#e">E. Visualisasi dan grafik</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+<h2 id="a">A. Pengelolaan data</h2>
+<p>Analisis yang baik dimulai dari tabel yang rapi. Aturannya:</p>
+<ul><li>Satu baris untuk satu catatan, misalnya satu transaksi.</li><li>Satu kolom untuk satu jenis data, misalnya Barang atau Jumlah.</li><li>Baris pertama berisi judul kolom.</li><li>Penulisan konsisten. “Roti” dan “roti tawar” dianggap berbeda.</li><li>Tidak ada baris kosong atau cell yang digabung (merge) di tengah tabel.</li></ul>
+<p>Tabel penjualan kantin berikut dipakai sepanjang bab ini. Baris judul berada di baris 1, dan data ada di baris 2 sampai 9.</p>
+<div class="kb-tabel"><table><tr><th></th><th>A: Hari</th><th>B: Barang</th><th>C: Kategori</th><th>D: Jumlah</th><th>E: Total</th></tr><tr><th>2</th><td>Senin</td><td>Roti</td><td>Makanan</td><td>10</td><td>20000</td></tr><tr><th>3</th><td>Senin</td><td>Teh</td><td>Minuman</td><td>8</td><td>24000</td></tr><tr><th>4</th><td>Selasa</td><td>Roti</td><td>Makanan</td><td>6</td><td>12000</td></tr><tr><th>5</th><td>Selasa</td><td>Susu</td><td>Minuman</td><td>5</td><td>25000</td></tr><tr><th>6</th><td>Rabu</td><td>Teh</td><td>Minuman</td><td>10</td><td>30000</td></tr><tr><th>7</th><td>Rabu</td><td>Nasi</td><td>Makanan</td><td>7</td><td>56000</td></tr><tr><th>8</th><td>Kamis</td><td>Roti</td><td>Makanan</td><td>12</td><td>24000</td></tr><tr><th>9</th><td>Kamis</td><td>Susu</td><td>Minuman</td><td>4</td><td>20000</td></tr></table></div>
+<div class="kb-catatan"><p><strong>Titik koma atau koma?</strong> Contoh di sini memakai titik koma (;) seperti pengaturan bahasa Indonesia. Kalau rumus ditolak, ganti dengan koma (,).</p></div>
+
+<h2 id="b">B. Lookup dan reference</h2>
+<p><strong>Lookup</strong> berarti mencari suatu nilai di tabel lalu mengambil data lain di baris yang sama, seperti mencari harga di daftar menu. Misalkan daftar harga ada di kolom G dan H:</p>
+<div class="kb-tabel"><table><tr><th></th><th>G: Barang</th><th>H: Harga</th></tr><tr><th>2</th><td>Roti</td><td>2000</td></tr><tr><th>3</th><td>Teh</td><td>3000</td></tr><tr><th>4</th><td>Susu</td><td>5000</td></tr><tr><th>5</th><td>Nasi</td><td>8000</td></tr></table></div>
+<h3>VLOOKUP</h3>
+<pre>=VLOOKUP("Susu";$G$2:$H$5;2;FALSE)     hasilnya 5000</pre>
+<ol><li><strong>“Susu”</strong>: nilai yang dicari. Nilai ini harus berada di kolom pertama tabel.</li><li><strong>$G$2:$H$5</strong>: tabel tempat mencari. Tanda $ mengunci alamat saat rumus disalin.</li><li><strong>2</strong>: kolom kedua dari tabel itu yang diambil.</li><li><strong>FALSE</strong>: harus sama persis.</li></ol>
+<p><strong>HLOOKUP</strong> bekerja sama, tetapi mencari ke samping pada baris pertama.</p>
+<h3>INDEX dan MATCH</h3>
+<p>MATCH mencari posisi, lalu INDEX mengambil isi pada posisi itu. Gabungan ini dapat mencari ke arah mana pun.</p>
+<pre>=MATCH("Susu";G2:G5;0)                 hasilnya 3
+=INDEX(H2:H5;3)                        hasilnya 5000
+=INDEX(H2:H5;MATCH("Susu";G2:G5;0))    hasilnya 5000</pre>
+<div class="kb-catatan kuning"><p><strong>Muncul #N/A?</strong> Artinya data yang dicari tidak ditemukan. Periksa ejaan dan spasi di belakang kata.</p></div>
+
+<h2 id="c">C. COUNTIFS dan SUMIFS</h2>
+<p>COUNTIFS menghitung <strong>banyaknya</strong> baris yang memenuhi syarat. SUMIFS <strong>menjumlahkan</strong> nilai pada baris yang memenuhi syarat.</p>
+<div class="kb-tabel"><table><tr><th>Pertanyaan</th><th>Rumus</th><th>Hasil</th></tr><tr><td>Berapa kali roti tercatat?</td><td>=COUNTIFS(B2:B9;"Roti")</td><td>3</td></tr><tr><td>Berapa transaksi makanan dengan jumlah minimal 10?</td><td>=COUNTIFS(C2:C9;"Makanan"; D2:D9;"&gt;=10")</td><td>2</td></tr><tr><td>Berapa total penjualan minuman?</td><td>=SUMIFS(E2:E9; C2:C9;"Minuman")</td><td>99000</td></tr><tr><td>Berapa penjualan makanan hari Rabu?</td><td>=SUMIFS(E2:E9; C2:C9;"Makanan"; A2:A9;"Rabu")</td><td>56000</td></tr></table></div>
+<p>Pada SUMIFS, kolom yang dijumlahkan ditulis paling depan. Setelah itu tulis pasangan kolom dan syaratnya.</p>
+
+<h2 id="d">D. Pivot Table</h2>
+<p><strong>Pivot Table</strong> meringkas tabel panjang tanpa mengetik rumus. Data aslinya tidak berubah.</p>
+<ol><li>Klik salah satu cell dalam tabel.</li><li>Di Excel pilih Insert, PivotTable. Di Google Sheets pilih Sisipkan, Tabel pivot.</li><li>Tarik Kategori ke <strong>Rows</strong> dan Total ke <strong>Values</strong>.</li><li>Pastikan ringkasannya SUM. Pilih COUNT kalau ingin menghitung banyaknya transaksi.</li></ol>
+<div class="kb-alat" data-alat="pivot"></div>
+<div class="kb-catatan"><p><strong>Data berubah?</strong> Di Excel, klik kanan Pivot Table lalu pilih Refresh. Di Google Sheets, hasilnya diperbarui otomatis.</p></div>
+
+<h2 id="e">E. Visualisasi dan grafik</h2>
+<p><strong>Visualisasi data</strong> mengubah angka menjadi gambar agar pola lebih mudah terlihat.</p>
+<div class="kb-tabel"><table><tr><th>Pertanyaan</th><th>Grafik</th><th>Contoh</th></tr><tr><td>Mana yang terbesar?</td><td>Batang atau kolom</td><td>Penjualan per barang</td></tr><tr><td>Bagaimana perubahannya?</td><td>Garis</td><td>Penjualan per hari</td></tr><tr><td>Berapa bagiannya?</td><td>Lingkaran</td><td>Makanan dibanding minuman</td></tr><tr><td>Adakah hubungannya?</td><td>Sebar (scatter)</td><td>Suhu dan penjualan es</td></tr></table></div>
+<h3>Grafik yang jujur dan jelas</h3>
+<ul><li>Judul menyebutkan isi grafik.</li><li>Sumbu diberi nama dan satuan.</li><li>Sumbu grafik batang dimulai dari 0.</li><li>Warna dipakai seperlunya dan sumber data dicantumkan.</li></ul>
+<details class="kb-cek"><summary>Coba pikirkan: mengapa grafik ini menipu?</summary><p>Penjualan toko A 98 dan toko B 100. Sumbu grafik batang dimulai dari 97, sehingga batang B tampak tiga kali batang A.</p><p><strong>Pembahasan:</strong> bedanya hanya sekitar 2 persen. Sumbu yang tidak dimulai dari 0 membuat perbedaan terlihat jauh lebih besar.</p></details>
+<h3>Menulis kesimpulan</h3>
+<p>Kesimpulan yang baik menyebutkan temuan, angka, dan saran. Contoh: “Penjualan makanan Rp112.000, lebih tinggi daripada minuman Rp99.000. Nasi hanya dijual hari Rabu tetapi menghasilkan Rp56.000, jadi nasi layak dicoba di hari lain.”</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol>
+      <li>Salin tabel penjualan kantin ke spreadsheet, dimulai dari cell A1.</li>
+      <li>Buat daftar harga di G1:H5, lalu gunakan VLOOKUP untuk mengambil harga setiap barang.</li>
+      <li>Hitung dengan rumus: banyak transaksi susu, total penjualan hari Senin, dan total penjualan roti.</li>
+      <li>Buat Pivot Table dengan baris Barang dan nilai Total. Cocokkan dengan hasil rumusmu.</li>
+      <li>Buat grafik batang dari Pivot Table itu, lalu tulis kesimpulan dua kalimat.</li>
+    </ol>
+
+    <h2 id="proyek">Proyek</h2>
+<p><strong>Laporan data sekolahku.</strong> Bersama kelompok, kumpulkan minimal 30 baris data dengan tiga kolom kategori atau lebih, misalnya peminjaman buku atau sampah harian. Kerjakan tabel rapi, dua rumus COUNTIFS atau SUMIFS, satu Pivot Table, dua grafik, dan tiga kalimat kesimpulan dengan saran. Gunakan kode atau inisial, bukan nama lengkap.</p>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Tabel yang rapi berisi satu catatan per baris dan satu jenis data per kolom.</li>
+      <li>VLOOKUP serta INDEX dan MATCH mengambil data berdasarkan nilai yang dicari.</li>
+      <li>COUNTIFS menghitung banyaknya baris; SUMIFS menjumlahkan nilai sesuai syarat.</li>
+      <li>Pivot Table meringkas data tanpa mengubah tabel aslinya.</li>
+      <li>Grafik dipilih sesuai pertanyaan dan dibuat jujur serta jelas.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <p>Jawab di buku catatanmu:</p>
+    <ul>
+      <li>Kapan kamu memilih rumus, dan kapan memilih Pivot Table?</li>
+      <li>Pernahkah kamu melihat grafik yang menipu? Apa yang membuatnya menipu?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 15 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Dalam tabel yang rapi, satu baris berisi …</p>
+      <ol>
+        <li>satu jenis data</li>
+        <li>satu grafik</li>
+        <li>semua judul</li>
+        <li>satu catatan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setiap baris mewakili satu catatan, misalnya satu transaksi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>2. Fungsi untuk mencari nilai di kolom pertama tabel lalu mengambil data di kolom lain adalah …</p>
+      <ol>
+        <li>COUNTIFS</li>
+        <li>AVERAGE</li>
+        <li>SUMIFS</li>
+        <li>VLOOKUP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: VLOOKUP mencari ke bawah pada kolom pertama.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Pada =VLOOKUP("Teh";$G$2:$H$5;2;FALSE), angka 2 berarti …</p>
+      <ol>
+        <li>membulatkan dua angka</li>
+        <li>mengambil baris kedua</li>
+        <li>mengambil kolom kedua tabel</li>
+        <li>mencari dua kali</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Angka itu adalah nomor kolom dalam tabel G:H, yaitu Harga.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. FALSE pada VLOOKUP berarti pencarian harus …</p>
+      <ol>
+        <li>diurutkan dulu</li>
+        <li>sama persis</li>
+        <li>dilakukan ke samping</li>
+        <li>mendekati saja</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: FALSE meminta kecocokan yang tepat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>5. Hasil =MATCH("Teh";G2:G5;0) untuk daftar Roti, Teh, Susu, Nasi adalah …</p>
+      <ol>
+        <li>1</li>
+        <li>3000</li>
+        <li>3</li>
+        <li>2</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Teh berada di posisi kedua. MATCH memberi posisi, bukan harga.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>6. Rumus menampilkan #N/A. Penyebab yang paling mungkin adalah …</p>
+      <ol>
+        <li>grafik belum dibuat</li>
+        <li>kolom terlalu sempit</li>
+        <li>data yang dicari tidak ada</li>
+        <li>angka dibagi nol</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: #N/A berarti nilai tidak ditemukan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Untuk menghitung banyaknya siswa yang memilih ekskul Pramuka, gunakan …</p>
+      <ol>
+        <li>MAX</li>
+        <li>SUMIFS</li>
+        <li>COUNTIFS</li>
+        <li>HLOOKUP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: COUNTIFS menghitung banyaknya baris yang memenuhi syarat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. Pada SUMIFS, yang ditulis paling depan adalah …</p>
+      <ol>
+        <li>kolom yang dijumlahkan</li>
+        <li>kolom syarat</li>
+        <li>judul tabel</li>
+        <li>syaratnya</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Urutannya: kolom dijumlahkan, kolom syarat, syarat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Pada tabel kantin di bab ini, hasil =SUMIFS(E2:E9;B2:B9;"Susu") adalah …</p>
+      <ol>
+        <li>54000</li>
+        <li>45000</li>
+        <li>20000</li>
+        <li>25000</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 25.000 + 20.000 = 45.000.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>10. Pada tabel kantin, hasil =COUNTIFS(A2:A9;"Senin";C2:C9;"Minuman") adalah …</p>
+      <ol>
+        <li>2</li>
+        <li>1</li>
+        <li>0</li>
+        <li>4</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pada hari Senin hanya ada satu transaksi minuman, yaitu teh.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Keunggulan utama Pivot Table adalah …</p>
+      <ol>
+        <li>menghapus data ganda otomatis</li>
+        <li>meringkas data tanpa mengubah aslinya</li>
+        <li>mengunci komputer</li>
+        <li>mengirim data lewat email</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pivot Table membuat ringkasan terpisah dari tabel sumber.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Untuk melihat total penjualan setiap kategori, Kategori diletakkan di …</p>
+      <ol>
+        <li>Rows</li>
+        <li>Chart</li>
+        <li>Values</li>
+        <li>Refresh</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Rows menentukan pengelompokan, Values menentukan nilai yang dihitung.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>13. Grafik yang tepat untuk perubahan jumlah pengunjung selama enam bulan adalah …</p>
+      <ol>
+        <li>garis</li>
+        <li>sebar</li>
+        <li>peta</li>
+        <li>lingkaran</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Grafik garis menunjukkan perubahan dari waktu ke waktu.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>14. Agar perbandingan pada grafik batang tidak menipu, sumbu nilainya sebaiknya …</p>
+      <ol>
+        <li>dimulai dari nilai terkecil</li>
+        <li>dibuat terbalik</li>
+        <li>dimulai dari 0</li>
+        <li>dihapus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Panjang batang baru sebanding dengan nilainya bila dimulai dari 0.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>15. Kesimpulan data yang paling baik adalah …</p>
+      <ol>
+        <li>“Roti terjual 28, terbanyak; tambah stoknya.”</li>
+        <li>“Datanya bagus sekali.”</li>
+        <li>“Grafiknya berwarna biru.”</li>
+        <li>“Semua barang laku.”</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kesimpulan yang baik memuat temuan, angka, dan saran.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>
