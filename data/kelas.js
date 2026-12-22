@@ -19,4 +19,4 @@ var KELAS = [
 
 /* Alamat Aplikasi Web Google Apps Script penerima nilai dan tugas (berakhiran /exec).
    Kosong = tombol "Kirim ke guru" dan "Kumpulkan tugas" disembunyikan. Cara memasang: PANDUAN.md */
-var LAYANAN = { url: "" };
+var LAYANAN = { url: "https://script.google.com/macros/s/AKfycbzWx_Z3xKO0BHP2_jHdqBR4Cqj_XzIPYxdJKS0CEboLcsGGr1Oi77KpSb-AP_9-vqEx/exec" };
