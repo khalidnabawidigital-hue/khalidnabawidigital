@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 7 – IP Address dan Subnetting | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menentukan network ID, broadcast, dan rentang host.</li>
+      <li>Membaca notasi CIDR dan mengubahnya menjadi subnet mask.</li>
+      <li>Membagi jaringan menjadi subnet yang sama besar.</li>
+      <li>Menyusun VLSM dasar sesuai kebutuhan setiap ruang.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Bagian-bagian alamat</a></li><li><a href="#b">B. CIDR dan subnet mask</a></li><li><a href="#c">C. Menghitung subnet</a></li><li><a href="#d">D. VLSM dasar</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>Subnetting</strong> adalah membagi satu jaringan menjadi beberapa jaringan kecil. Tujuannya mengurangi lalu lintas broadcast, memisahkan bagian demi keamanan, dan menghemat alamat IP.</p>
+    <h2 id="a">A. Bagian-bagian alamat</h2>
+    <p>Untuk jaringan 192.168.10.0/24:</p>
+    <div class="kb-tabel"><table><tr><th>Istilah</th><th>Nilai</th><th>Keterangan</th></tr><tr><td>Network ID</td><td>192.168.10.0</td><td>Alamat pertama, nama jaringan</td></tr><tr><td>Host pertama</td><td>192.168.10.1</td><td>Sering dipakai gateway</td></tr><tr><td>Host terakhir</td><td>192.168.10.254</td><td>Satu sebelum broadcast</td></tr><tr><td>Broadcast</td><td>192.168.10.255</td><td>Alamat terakhir, dikirim ke semua host</td></tr></table></div>
+    <p>Network ID dan broadcast <strong>tidak boleh</strong> dipasang pada komputer. Karena itu jumlah host selalu dikurangi 2.</p>
+    <h2 id="b">B. CIDR dan subnet mask</h2>
+    <p>Angka setelah garis miring menunjukkan banyaknya bit jaringan. /26 berarti 26 bit untuk jaringan dan 32 − 26 = 6 bit untuk host.</p>
+    <div class="kb-tabel"><table><tr><th>CIDR</th><th>Oktet terakhir mask</th><th>Jumlah alamat</th><th>Host</th></tr><tr><td>/24</td><td>0</td><td>256</td><td>254</td></tr><tr><td>/25</td><td>128</td><td>128</td><td>126</td></tr><tr><td>/26</td><td>192</td><td>64</td><td>62</td></tr><tr><td>/27</td><td>224</td><td>32</td><td>30</td></tr><tr><td>/28</td><td>240</td><td>16</td><td>14</td></tr><tr><td>/29</td><td>248</td><td>8</td><td>6</td></tr><tr><td>/30</td><td>252</td><td>4</td><td>2</td></tr></table></div>
+    <p>Rumusnya: <strong>jumlah alamat = 2 pangkat bit host</strong>, dan <strong>host = jumlah alamat − 2</strong>.</p>
+    <div class="kb-catatan"><p><strong>Trik cepat:</strong> jumlah alamat pada satu subnet sama dengan 256 dikurangi oktet mask. Untuk mask 192: 256 − 192 = 64. Angka ini disebut ukuran blok.</p></div>
+    <h2 id="c">C. Menghitung subnet</h2>
+    <p>Contoh: berapa network ID dan broadcast dari <strong>192.168.10.70/26</strong>?</p>
+    <ol><li>Ukuran blok: 256 − 192 = 64.</li><li>Daftar awal subnet: 0, 64, 128, 192.</li><li>Angka 70 berada di antara 64 dan 128, jadi network ID-nya 192.168.10.64.</li><li>Broadcast adalah satu sebelum subnet berikutnya: 192.168.10.127.</li><li>Host yang bisa dipakai: 192.168.10.65 sampai 192.168.10.126.</li></ol>
+    <div class="kb-alat" data-alat="subnet"></div>
+    <h3>Membagi menjadi beberapa subnet</h3>
+    <p>Untuk membagi /24 menjadi 4 subnet, pinjam 2 bit karena 2 pangkat 2 = 4. Prefix menjadi /26.</p>
+    <div class="kb-tabel"><table><tr><th>Subnet</th><th>Network ID</th><th>Rentang host</th><th>Broadcast</th></tr><tr><td>1</td><td>192.168.10.0</td><td>.1 – .62</td><td>192.168.10.63</td></tr><tr><td>2</td><td>192.168.10.64</td><td>.65 – .126</td><td>192.168.10.127</td></tr><tr><td>3</td><td>192.168.10.128</td><td>.129 – .190</td><td>192.168.10.191</td></tr><tr><td>4</td><td>192.168.10.192</td><td>.193 – .254</td><td>192.168.10.255</td></tr></table></div>
+    <h2 id="d">D. VLSM dasar</h2>
+    <p><strong>VLSM (Variable Length Subnet Mask)</strong> memakai ukuran subnet yang berbeda sesuai kebutuhan. Aturannya: <strong>urutkan dari kebutuhan terbesar</strong>.</p>
+    <p>Kasus: jaringan 192.168.10.0/24 untuk Lab (50 host), Tata Usaha (20 host), Ruang Guru (10 host), dan sambungan antar-router (2 host).</p>
+    <div class="kb-tabel"><table><tr><th>Bagian</th><th>Butuh</th><th>Prefix</th><th>Network ID</th><th>Broadcast</th></tr><tr><td>Lab</td><td>50</td><td>/26 (62 host)</td><td>192.168.10.0</td><td>192.168.10.63</td></tr><tr><td>Tata Usaha</td><td>20</td><td>/27 (30 host)</td><td>192.168.10.64</td><td>192.168.10.95</td></tr><tr><td>Ruang Guru</td><td>10</td><td>/28 (14 host)</td><td>192.168.10.96</td><td>192.168.10.111</td></tr><tr><td>Antar-router</td><td>2</td><td>/30 (2 host)</td><td>192.168.10.112</td><td>192.168.10.115</td></tr></table></div>
+    <p>Alamat .116 sampai .255 masih kosong untuk pengembangan. Kalau semua bagian memakai /26, tidak ada sisa sama sekali.</p>
+    <details class="kb-cek"><summary>Coba pikirkan: Lab memiliki 30 PC. Cukupkah /27?</summary><p>/27 menyediakan 30 host. Kelihatannya pas, tetapi gateway juga memerlukan satu alamat, jadi butuh 31. <strong>Pilih /26.</strong> Selalu hitung gateway, printer, access point, dan cadangan.</p></details>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Hitung di kertas: network ID, broadcast, rentang host, dan jumlah host untuk 192.168.1.130/25, 172.16.5.40/27, dan 10.10.10.99/28.</li><li>Bagi 192.168.20.0/24 menjadi 8 subnet yang sama besar. Buat tabelnya.</li><li>Susun VLSM dari 192.168.30.0/24 untuk Lab 60 host, Perpustakaan 25 host, dan TU 12 host.</li><li>Cocokkan semua jawaban dengan kalkulator subnet di halaman ini. Perbaiki langkah yang keliru.</li><li>Terapkan dua subnet dari soal 3 di Packet Tracer. Buktikan bahwa PC beda subnet tidak bisa saling ping tanpa router.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Network ID adalah alamat pertama dan broadcast adalah alamat terakhir subnet.</li>
+      <li>Jumlah host = 2 pangkat bit host dikurangi 2.</li>
+      <li>Ukuran blok = 256 dikurangi oktet mask.</li>
+      <li>VLSM disusun dari kebutuhan host terbesar.</li>
+      <li>Gateway dan perangkat jaringan lain ikut dihitung sebagai host.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Langkah perhitungan mana yang paling sering membuatmu keliru?</li>
+      <li>Mengapa jaringan sekolah sebaiknya memisahkan TU dan siswa?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>1. Subnet mask dari /26 adalah …</p>
+      <ol>
+        <li>255.255.255.128</li>
+        <li>255.255.255.224</li>
+        <li>255.255.255.192</li>
+        <li>255.255.255.240</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 26 bit jaringan membuat oktet terakhir 11000000 = 192.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Jumlah host yang dapat dipakai pada /27 adalah …</p>
+      <ol>
+        <li>32</li>
+        <li>30</li>
+        <li>62</li>
+        <li>14</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 2 pangkat 5 − 2 = 30.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>3. Network ID dari 192.168.10.70/26 adalah …</p>
+      <ol>
+        <li>192.168.10.70</li>
+        <li>192.168.10.128</li>
+        <li>192.168.10.0</li>
+        <li>192.168.10.64</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Blok 64: 0, 64, 128. Angka 70 ada di blok 64.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. Broadcast dari 192.168.5.33/28 adalah …</p>
+      <ol>
+        <li>192.168.5.47</li>
+        <li>192.168.5.32</li>
+        <li>192.168.5.63</li>
+        <li>192.168.5.48</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Blok 16: subnet 32 sampai 47.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>5. Membagi /24 menjadi 4 subnet sama besar menghasilkan prefix …</p>
+      <ol>
+        <li>/27</li>
+        <li>/28</li>
+        <li>/26</li>
+        <li>/25</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Diperlukan 2 bit tambahan: 24 + 2 = 26.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>6. Alamat yang tidak boleh dipasang pada PC di jaringan 10.0.0.0/24 adalah …</p>
+      <ol>
+        <li>10.0.0.100</li>
+        <li>10.0.0.255</li>
+        <li>10.0.0.254</li>
+        <li>10.0.0.1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 10.0.0.255 adalah alamat broadcast.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Prefix paling hemat untuk sambungan dua router dengan 2 host adalah …</p>
+      <ol>
+        <li>/29</li>
+        <li>/24</li>
+        <li>/28</li>
+        <li>/30</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: /30 menyediakan tepat 2 host.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Prefix terkecil yang cukup untuk 40 PC dan 1 gateway adalah …</p>
+      <ol>
+        <li>/28</li>
+        <li>/27</li>
+        <li>/29</li>
+        <li>/26</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: /27 hanya 30 host, /26 menyediakan 62 host.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Pada VLSM, subnet yang dibuat lebih dahulu adalah …</p>
+      <ol>
+        <li>kebutuhan host terkecil</li>
+        <li>milik kepala sekolah</li>
+        <li>kebutuhan host terbesar</li>
+        <li>sambungan antar-router</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Urutan dari terbesar mencegah tumpang tindih dan pemborosan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>10. Dua alamat yang berada dalam satu subnet /26 adalah …</p>
+      <ol>
+        <li>192.168.1.60 dan 192.168.1.70</li>
+        <li>192.168.1.65 dan 192.168.1.120</li>
+        <li>192.168.1.1 dan 192.168.1.100</li>
+        <li>192.168.1.126 dan 192.168.1.130</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 65 dan 120 sama-sama di blok 64–127.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Banyaknya bit host pada /28 adalah …</p>
+      <ol>
+        <li>4</li>
+        <li>8</li>
+        <li>16</li>
+        <li>28</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 32 − 28 = 4 bit.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Manfaat subnetting adalah …</p>
+      <ol>
+        <li>mengurangi lalu lintas broadcast</li>
+        <li>mengganti kabel UTP</li>
+        <li>menambah kecepatan prosesor</li>
+        <li>menghilangkan kebutuhan router</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Broadcast hanya beredar di dalam subnetnya.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

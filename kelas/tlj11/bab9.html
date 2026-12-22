@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 9 – Switch Dasar | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan cara switch mempelajari alamat MAC.</li>
+      <li>Mengenal mode dan perintah dasar Cisco IOS.</li>
+      <li>Mengatur hostname, kata sandi, dan IP manajemen switch.</li>
+      <li>Memeriksa port dan tabel MAC, lalu menyimpan konfigurasi.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Cara kerja switch</a></li><li><a href="#b">B. Mode Cisco IOS</a></li><li><a href="#c">C. Konfigurasi dasar</a></li><li><a href="#d">D. Memeriksa dan mengatur port</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <h2 id="a">A. Cara kerja switch</h2>
+    <p>Switch meneruskan <strong>frame</strong> berdasarkan alamat MAC tujuan. <strong>Alamat MAC</strong> terdiri atas 48 bit dan ditulis dalam heksadesimal, misalnya 00:1A:2B:3C:4D:5E. Tiga byte pertama menunjukkan pembuatnya.</p>
+    <ol class="kb-alur"><li><b>Belajar</b>Mencatat MAC pengirim dan port asalnya</li><li><b>Mencari</b>Memeriksa MAC tujuan di tabel</li><li><b>Meneruskan</b>Dikenal: kirim ke satu port</li><li><b>Flooding</b>Belum dikenal: kirim ke semua port lain</li></ol>
+    <div class="kb-alat" data-alat="mac"></div>
+    <p>Karena itu switch lebih baik daripada hub. Hub selalu mengirim ke semua port, sedangkan switch hanya mengirim ke tujuan setelah mengenalnya.</p>
+    <h3>Switch managed dan unmanaged</h3>
+    <ul><li><strong>Unmanaged</strong>: langsung pakai, tidak bisa diatur.</li><li><strong>Managed</strong>: bisa diatur, dipantau, dan mendukung VLAN. Contohnya Cisco Catalyst 2960.</li></ul>
+    <h2 id="b">B. Mode Cisco IOS</h2>
+    <div class="kb-tabel"><table><tr><th>Mode</th><th>Tanda</th><th>Masuk dengan</th></tr><tr><td>User EXEC</td><td><code>Switch&gt;</code></td><td>Saat pertama terhubung</td></tr><tr><td>Privileged EXEC</td><td><code>Switch#</code></td><td><code>enable</code></td></tr><tr><td>Global Configuration</td><td><code>Switch(config)#</code></td><td><code>configure terminal</code></td></tr><tr><td>Interface Configuration</td><td><code>Switch(config-if)#</code></td><td><code>interface fa0/1</code></td></tr></table></div>
+    <p>Perintah <code>exit</code> mundur satu tingkat dan <code>end</code> kembali ke Privileged EXEC. Tekan <strong>Tab</strong> untuk melengkapi perintah dan <strong>?</strong> untuk bantuan.</p>
+    <h3>Terhubung ke switch</h3>
+    <p>Pertama kali, gunakan <strong>kabel console</strong> dari PC ke port Console, lalu buka PuTTY dengan jenis Serial dan kecepatan 9600. Di Packet Tracer, klik switch lalu buka tab CLI.</p>
+    <h2 id="c">C. Konfigurasi dasar</h2>
+<pre>Switch&gt; enable
+Switch# configure terminal
+Switch(config)# hostname SW-LAB
+SW-LAB(config)# enable secret RahasiaLab1
+SW-LAB(config)# line console 0
+SW-LAB(config-line)# password KonsolLab1
+SW-LAB(config-line)# login
+SW-LAB(config-line)# exit
+SW-LAB(config)# service password-encryption
+SW-LAB(config)# interface vlan 1
+SW-LAB(config-if)# ip address 192.168.10.2 255.255.255.0
+SW-LAB(config-if)# no shutdown
+SW-LAB(config-if)# exit
+SW-LAB(config)# ip default-gateway 192.168.10.1
+SW-LAB(config)# end
+SW-LAB# copy running-config startup-config</pre>
+    <p>Alamat IP pada <strong>interface vlan 1</strong> hanya untuk mengelola switch dari jauh. PC tetap bisa berkomunikasi walaupun switch tidak punya IP.</p>
+    <div class="kb-catatan"><p><strong>running-config</strong> ada di RAM dan hilang saat listrik mati. <strong>startup-config</strong> ada di NVRAM dan dibaca saat menyala. Karena itu konfigurasi harus disimpan.</p></div>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan konfigurasi switch", "pengantar": "Ketik perintah lengkapnya. Singkatan umum seperti en dan conf t juga diterima.", "langkah": [{"p": "Switch>", "t": "Masuk ke mode Privileged EXEC.", "j": ["enable", "en"], "h": ""}, {"p": "Switch#", "t": "Masuk ke mode konfigurasi global.", "j": ["configure terminal", "conf t", "config t"], "h": "Enter configuration commands, one per line. End with CNTL/Z."}, {"p": "Switch(config)#", "t": "Ganti nama switch menjadi SW-LAB.", "j": ["hostname SW-LAB"], "h": ""}, {"p": "SW-LAB(config)#", "t": "Masuk ke interface VLAN 1.", "j": ["interface vlan 1", "interface vlan1", "int vlan 1", "int vlan1"], "h": ""}, {"p": "SW-LAB(config-if)#", "t": "Beri alamat 192.168.10.2 dengan mask 255.255.255.0.", "j": ["ip address 192.168.10.2 255.255.255.0", "ip add 192.168.10.2 255.255.255.0"], "h": ""}, {"p": "SW-LAB(config-if)#", "t": "Nyalakan interface.", "j": ["no shutdown", "no shut"], "h": "%LINK-5-CHANGED: Interface Vlan1, changed state to up"}, {"p": "SW-LAB(config-if)#", "t": "Kembali langsung ke mode Privileged EXEC.", "j": ["end"], "h": ""}, {"p": "SW-LAB#", "t": "Tampilkan tabel alamat MAC.", "j": ["show mac address-table", "sh mac address-table", "show mac-address-table"], "h": "Vlan    Mac Address       Type        Ports\n   1    0001.42a3.1b01    DYNAMIC     Fa0/1\n   1    0060.2f55.7c02    DYNAMIC     Fa0/2"}, {"p": "SW-LAB#", "t": "Simpan konfigurasi agar tidak hilang.", "j": ["copy running-config startup-config", "copy run start", "write memory", "wr"], "h": "Building configuration...\n[OK]"}], "kecil": true}</script></div>
+    <h2 id="d">D. Memeriksa dan mengatur port</h2>
+    <div class="kb-tabel"><table><tr><th>Perintah</th><th>Kegunaan</th></tr><tr><td><code>show ip interface brief</code></td><td>Ringkasan interface dan statusnya</td></tr><tr><td><code>show interfaces status</code></td><td>Port, kecepatan, dan VLAN</td></tr><tr><td><code>show mac address-table</code></td><td>Alamat MAC dan portnya</td></tr><tr><td><code>show running-config</code></td><td>Konfigurasi yang sedang berjalan</td></tr></table></div>
+    <p>Beri keterangan pada port yang dipakai dan matikan port yang kosong:</p>
+<pre>SW-LAB(config)# interface fa0/1
+SW-LAB(config-if)# description PC-Guru
+SW-LAB(config-if)# exit
+SW-LAB(config)# interface range fa0/20 - 24
+SW-LAB(config-if-range)# shutdown</pre>
+    <p>Mematikan port kosong mencegah orang asing menancapkan laptop ke jaringan.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Di Packet Tracer, letakkan satu switch 2960 dan empat PC, lalu beri IP 192.168.10.11 sampai .14.</li><li>Terapkan konfigurasi dasar: hostname, enable secret, kata sandi console, dan IP manajemen.</li><li>Lihat tabel MAC sebelum dan sesudah PC saling ping. Jelaskan perbedaannya.</li><li>Beri description pada empat port dan matikan port yang tidak dipakai.</li><li>Simpan konfigurasi, jalankan <code>reload</code>, lalu buktikan pengaturannya masih ada. Kumpulkan file .pkt.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Switch belajar dari MAC pengirim dan meneruskan berdasarkan MAC tujuan.</li>
+      <li>Tujuan yang belum dikenal dikirim ke semua port lain, disebut flooding.</li>
+      <li>Mode IOS bertingkat: User, Privileged, Global, lalu Interface.</li>
+      <li>IP pada VLAN 1 dipakai untuk mengelola switch.</li>
+      <li>Simpan konfigurasi dengan copy running-config startup-config.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Kesalahan mode apa yang paling sering kamu lakukan saat mengetik perintah?</li>
+      <li>Mengapa port kosong sebaiknya dimatikan?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Switch meneruskan frame berdasarkan …</p>
+      <ol>
+        <li>nama domain</li>
+        <li>nomor port TCP</li>
+        <li>alamat IP tujuan</li>
+        <li>alamat MAC tujuan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Switch lapisan 2 membaca alamat MAC.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. Switch mengisi tabel MAC dari alamat …</p>
+      <ol>
+        <li>DNS</li>
+        <li>tujuan</li>
+        <li>pengirim</li>
+        <li>gateway</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: MAC pengirim dicatat bersama port asal frame.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. Tujuan belum ada di tabel MAC. Switch akan …</p>
+      <ol>
+        <li>mengirim ke semua port lain</li>
+        <li>membuang frame</li>
+        <li>mematikan port</li>
+        <li>mengirim ke router saja</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Proses ini disebut flooding.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. Tanda prompt mode Privileged EXEC adalah …</p>
+      <ol>
+        <li>Switch(config-if)#</li>
+        <li>Switch#</li>
+        <li>Switch(config)#</li>
+        <li>Switch&gt;</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanda pagar menunjukkan Privileged EXEC.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>5. Perintah masuk ke mode konfigurasi global adalah …</p>
+      <ol>
+        <li>enable</li>
+        <li>interface vlan 1</li>
+        <li>configure terminal</li>
+        <li>show run</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dijalankan dari mode Privileged EXEC.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>6. Fungsi alamat IP pada interface vlan 1 adalah …</p>
+      <ol>
+        <li>mempercepat port</li>
+        <li>mengelola switch dari jauh</li>
+        <li>mengganti alamat MAC</li>
+        <li>memberi internet ke PC</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: PC tetap terhubung walaupun switch tidak punya IP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Perintah untuk menyalakan interface adalah …</p>
+      <ol>
+        <li>shutdown</li>
+        <li>enable port</li>
+        <li>start</li>
+        <li>no shutdown</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Bentuk no membatalkan perintah shutdown.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. Konfigurasi hilang setelah listrik padam karena …</p>
+      <ol>
+        <li>hostname terlalu pendek</li>
+        <li>belum disalin ke startup-config</li>
+        <li>PC belum diberi IP</li>
+        <li>kabel console dilepas</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: running-config tersimpan di RAM.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>9. Panjang alamat MAC adalah …</p>
+      <ol>
+        <li>48 bit</li>
+        <li>24 bit</li>
+        <li>128 bit</li>
+        <li>32 bit</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Ditulis sebagai 12 digit heksadesimal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Kata sandi mode Privileged yang tersimpan dalam bentuk hash dibuat dengan …</p>
+      <ol>
+        <li>enable password</li>
+        <li>line console</li>
+        <li>login</li>
+        <li>enable secret</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: enable secret lebih aman daripada enable password.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Kabel untuk konfigurasi awal switch adalah …</p>
+      <ol>
+        <li>fiber optic</li>
+        <li>HDMI</li>
+        <li>console</li>
+        <li>coaxial</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kabel console menghubungkan PC ke port Console.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Alasan mematikan port switch yang kosong adalah …</p>
+      <ol>
+        <li>mencegah akses tanpa izin</li>
+        <li>menambah jumlah IP</li>
+        <li>mempercepat DNS</li>
+        <li>menghapus tabel routing</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Orang asing tidak bisa langsung tersambung.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

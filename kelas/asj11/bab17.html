@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 17 – Firewall Dasar | ASJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/asj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan fungsi firewall dan kebijakan bawaan.</li>
+      <li>Mengatur UFW dengan aturan allow dan deny.</li>
+      <li>Menentukan port yang dibuka untuk setiap layanan.</li>
+      <li>Mengenal iptables dan menguji hasil aturan.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Port layanan server sekolah</a></li><li><a href="#b">B. UFW</a></li><li><a href="#c">C. Mengenal iptables</a></li><li><a href="#d">D. Menguji</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>Firewall</strong> menyaring lalu lintas berdasarkan arah, alamat, protokol, dan port. Prinsip utamanya: <strong>tolak semua yang masuk, lalu buka hanya yang diperlukan</strong>.</p>
+    <h2 id="a">A. Port layanan server sekolah</h2>
+    <div class="kb-tabel"><table><tr><th>Layanan</th><th>Port</th><th>Dibuka untuk</th></tr><tr><td>SSH</td><td>22/tcp</td><td>Komputer administrator</td></tr><tr><td>DNS</td><td>53/tcp dan 53/udp</td><td>LAN</td></tr><tr><td>DHCP</td><td>67/udp</td><td>LAN</td></tr><tr><td>HTTP</td><td>80/tcp</td><td>Semua</td></tr><tr><td>HTTPS</td><td>443/tcp</td><td>Semua</td></tr><tr><td>FTP</td><td>21/tcp dan 40000–40100/tcp</td><td>LAN</td></tr><tr><td>Samba</td><td>445/tcp dan 139/tcp, 137–138/udp</td><td>LAN</td></tr><tr><td>MariaDB</td><td>3306/tcp</td><td>Tidak dibuka</td></tr></table></div>
+    <p>MariaDB tidak perlu dibuka karena PHP mengaksesnya dari server yang sama.</p>
+    <p>Lihat port yang benar-benar dipakai dengan <code>sudo ss -tulpn</code>.</p>
+    <h2 id="b">B. UFW</h2>
+    <p><strong>UFW (Uncomplicated Firewall)</strong> adalah alat sederhana untuk mengatur firewall Linux.</p>
+    <div class="kb-catatan kuning"><p><strong>Izinkan SSH sebelum menyalakan firewall.</strong> Kalau lupa, sesi remote bisa terputus dan kamu harus masuk lewat konsol VM.</p></div>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan mengamankan server web", "pengantar": "Kamu mengelola server lewat SSH. Susun aturannya dengan aman.", "langkah": [{"p": "khalid@asj-server01:~$", "t": "Tolak semua koneksi masuk secara bawaan.", "j": ["sudo ufw default deny incoming", "sudo ufw default deny"], "h": "Default incoming policy changed to 'deny'\n(be sure to update your rules accordingly)"}, {"p": "khalid@asj-server01:~$", "t": "Izinkan semua koneksi keluar secara bawaan.", "j": ["sudo ufw default allow outgoing"], "h": "Default outgoing policy changed to 'allow'\n(be sure to update your rules accordingly)"}, {"p": "khalid@asj-server01:~$", "t": "Izinkan SSH memakai profil OpenSSH.", "j": ["sudo ufw allow OpenSSH", "sudo ufw allow 22/tcp", "sudo ufw allow ssh", "sudo ufw allow 22"], "h": "Rules updated"}, {"p": "khalid@asj-server01:~$", "t": "Izinkan HTTP pada TCP port 80.", "j": ["sudo ufw allow 80/tcp", "sudo ufw allow http", "sudo ufw allow 80"], "h": "Rules updated"}, {"p": "khalid@asj-server01:~$", "t": "Nyalakan firewall.", "j": ["sudo ufw enable"], "h": "Command may disrupt existing ssh connections. Proceed with operation (y|n)? y\nFirewall is active and enabled on system startup"}, {"p": "khalid@asj-server01:~$", "t": "Tampilkan aturan beserta nomornya.", "j": ["sudo ufw status numbered"], "h": "Status: active\n     To                         Action      From\n     --                         ------      ----\n[ 1] OpenSSH                    ALLOW IN    Anywhere\n[ 2] 80/tcp                     ALLOW IN    Anywhere"}]}</script></div>
+    <h3>Aturan untuk LAN saja</h3>
+<pre>sudo ufw allow from 192.168.10.0/24 to any port 53
+sudo ufw allow in on enp0s8 to any port 67 proto udp
+sudo ufw allow from 192.168.10.0/24 to any app Samba
+sudo ufw allow from 192.168.10.0/24 to any port 21 proto tcp
+sudo ufw allow from 192.168.10.0/24 to any port 40000:40100 proto tcp</pre>
+    <h3>Menolak dan menghapus</h3>
+<pre>sudo ufw deny from 192.168.10.77
+sudo ufw status numbered
+sudo ufw delete 3</pre>
+    <p>Aturan dibaca <strong>dari atas ke bawah</strong> dan aturan pertama yang cocok langsung berlaku. Untuk memblokir satu alamat yang sudah diizinkan aturan sebelumnya, letakkan di atas: <code>sudo ufw insert 1 deny from 192.168.10.77</code>.</p>
+    <div class="kb-tabel"><table><tr><th>Tindakan</th><th>Hasil bagi pengirim</th></tr><tr><td>allow</td><td>Koneksi diterima</td></tr><tr><td>deny</td><td>Dibuang tanpa jawaban</td></tr><tr><td>reject</td><td>Ditolak dengan pemberitahuan</td></tr><tr><td>limit</td><td>Diterima, tetapi dibatasi bila terlalu sering</td></tr></table></div>
+    <p><code>sudo ufw limit OpenSSH</code> membatasi percobaan menebak kata sandi SSH.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Boleh atau tolak?", "pengantar": "Aturan server: default deny incoming, allow OpenSSH, allow 80/tcp, Samba hanya dari 192.168.10.0/24.", "pilihan": ["Diterima", "Ditolak"], "soal": [["HP membuka http://192.168.10.1", 0, "Port 80 dibuka untuk semua."], ["Laptop dari internet membuka Samba", 1, "Samba hanya untuk 192.168.10.0/24."], ["PC 192.168.10.25 membuka Samba", 0, "Alamatnya berada di jaringan yang diizinkan."], ["Orang luar mencoba MariaDB port 3306", 1, "Tidak ada aturan, jadi kebijakan bawaan berlaku."], ["Peramban membuka https://192.168.10.1", 1, "Port 443 belum dibuka."], ["Server mengunduh pembaruan apt", 0, "Koneksi keluar diizinkan."]]}</script></div>
+    <h2 id="c">C. Mengenal iptables</h2>
+    <p>UFW menyusun aturan firewall kernel. <strong>iptables</strong> menulis aturan itu secara langsung.</p>
+    <div class="kb-tabel"><table><tr><th>Chain</th><th>Lalu lintas</th></tr><tr><td>INPUT</td><td>Menuju server</td></tr><tr><td>OUTPUT</td><td>Dari server</td></tr><tr><td>FORWARD</td><td>Melewati server, saat server menjadi router</td></tr></table></div>
+<pre>sudo iptables -L INPUT -n --line-numbers
+sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 23 -j DROP</pre>
+    <p>Bagian <code>-A</code> menambah aturan, <code>-p</code> memilih protokol, <code>--dport</code> port tujuan, dan <code>-j</code> tindakannya. Pilih salah satu alat saja: kalau sudah memakai UFW, jangan mencampur aturan iptables manual.</p>
+    <h2 id="d">D. Menguji</h2>
+    <div class="kb-tabel"><table><tr><th>Uji dari client</th><th>Hasil yang diharapkan</th></tr><tr><td><code>ssh khalid@192.168.10.1</code></td><td>Berhasil</td></tr><tr><td>Buka http://192.168.10.1</td><td>Berhasil</td></tr><tr><td><code>Test-NetConnection 192.168.10.1 -Port 3306</code> di PowerShell</td><td>TcpTestSucceeded : False</td></tr></table></div>
+    <p>Uji yang <strong>harus gagal</strong> sama pentingnya dengan yang harus berhasil. Lakukan hanya pada server sendiri atau yang sudah diizinkan.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Tulis tabel layanan, port, dan siapa yang boleh mengakses sebelum membuat aturan.</li><li>Buat snapshot, izinkan SSH, lalu nyalakan UFW.</li><li>Buka port layanan sesuai tabel. Batasi DNS, FTP, dan Samba untuk LAN.</li><li>Tolak satu IP client dengan <code>insert 1</code>, uji, lalu hapus aturannya.</li><li>Kumpulkan <code>sudo ufw status numbered</code> dan tabel uji berhasil serta uji gagal.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Kebijakan bawaan yang aman: tolak masuk, izinkan keluar.</li>
+      <li>Izinkan SSH sebelum menyalakan UFW.</li>
+      <li>Buka port seperlunya dan batasi untuk LAN bila memungkinkan.</li>
+      <li>Aturan pertama yang cocok langsung berlaku.</li>
+      <li>Uji koneksi yang boleh dan yang harus ditolak.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Port mana di servermu yang ternyata tidak perlu dibuka?</li>
+      <li>Mengapa firewall tidak cukup jika kata sandinya lemah?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Kebijakan bawaan yang aman untuk server adalah …</p>
+      <ol>
+        <li>matikan semua layanan</li>
+        <li>tolak masuk, izinkan keluar</li>
+        <li>tolak keluar, izinkan masuk</li>
+        <li>izinkan semua</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Buka hanya yang diperlukan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Sebelum menjalankan ufw enable lewat SSH, kamu harus …</p>
+      <ol>
+        <li>mengizinkan SSH</li>
+        <li>mematikan DNS</li>
+        <li>mengganti hostname</li>
+        <li>menghapus Apache</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanpa izin SSH, administrator bisa terkunci.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>3. Perintah untuk mengizinkan HTTP adalah …</p>
+      <ol>
+        <li>sudo ufw deny 80/tcp</li>
+        <li>sudo ufw allow 22/tcp</li>
+        <li>sudo ufw delete 80</li>
+        <li>sudo ufw allow 80/tcp</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: HTTP memakai TCP port 80.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Port MariaDB tidak dibuka karena …</p>
+      <ol>
+        <li>UFW tidak mendukungnya</li>
+        <li>port itu milik SSH</li>
+        <li>PHP mengaksesnya dari server yang sama</li>
+        <li>MariaDB tidak punya port</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Membukanya hanya menambah risiko.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Perintah melihat aturan dengan nomornya adalah …</p>
+      <ol>
+        <li>sudo ufw reset</li>
+        <li>sudo ufw status numbered</li>
+        <li>sudo ss</li>
+        <li>sudo ufw enable</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Nomor dipakai untuk menghapus aturan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Perbedaan deny dan reject adalah …</p>
+      <ol>
+        <li>keduanya sama</li>
+        <li>deny menerima koneksi</li>
+        <li>reject menghapus paket apt</li>
+        <li>reject memberi tahu pengirim</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Deny membuang tanpa jawaban.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Samba hanya untuk LAN. Aturan yang tepat adalah …</p>
+      <ol>
+        <li>ufw deny Samba</li>
+        <li>ufw allow from 192.168.10.0/24 to any app Samba</li>
+        <li>ufw allow Samba</li>
+        <li>ufw allow 80</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sumbernya dibatasi ke jaringan lokal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>8. Aturan 1 mengizinkan 192.168.10.0/24, aturan 2 menolak 192.168.10.77. Alamat .77 …</p>
+      <ol>
+        <li>ditolak</li>
+        <li>dihapus</li>
+        <li>diterima</li>
+        <li>dibatasi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Aturan pertama yang cocok langsung berlaku.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>9. Chain iptables untuk lalu lintas menuju server adalah …</p>
+      <ol>
+        <li>INPUT</li>
+        <li>FORWARD</li>
+        <li>OUTPUT</li>
+        <li>NAT</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: OUTPUT untuk lalu lintas dari server.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Bagian iptables -j DROP berarti …</p>
+      <ol>
+        <li>menerima paket</li>
+        <li>mencatat pengguna</li>
+        <li>membuang paket</li>
+        <li>membuka port</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: DROP tidak memberi jawaban.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>11. Port untuk DNS adalah …</p>
+      <ol>
+        <li>67 UDP</li>
+        <li>21 TCP</li>
+        <li>80 TCP</li>
+        <li>53 TCP dan UDP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pertanyaan biasa memakai UDP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Perintah melihat port yang sedang dipakai server adalah …</p>
+      <ol>
+        <li>sudo ss -tulpn</li>
+        <li>sudo apt list</li>
+        <li>sudo df -h</li>
+        <li>sudo ufw default</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hasilnya menampilkan program dan portnya.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

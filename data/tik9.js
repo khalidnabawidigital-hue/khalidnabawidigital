@@ -25,7 +25,7 @@ DATA_KELAS["tik9"] = {
       pertemuan: 1,
       jp: 2,
       tingkat: "Mudah",
-      deskripsi: "Mengingat kembali & memetakan keterhubungan 9 elemen Informatika yang dipelajari sejak kelas VII–VIII, sebagai pijakan belajar kelas IX.",
+      deskripsi: "Mengingat kembali & memetakan keterhubungan 8 elemen Informatika yang dipelajari sejak kelas VII–VIII, sebagai pijakan belajar kelas IX.",
       capaian: "Siswa mampu menjelaskan hakikat Informatika dan menyusun peta konsep keterhubungan elemen-elemen Informatika.",
       manfaat: "Agar siswa memiliki gambaran utuh keterkaitan antarelemen Informatika sebelum mendalami materi kelas IX.",
       materi: ["Apa itu Informatika", "Informatika & Profil Pelajar Pancasila", "Elemen Informatika SMP", "Rencana Pembelajaran Kelas IX"],

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 16 – Simulasi | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menganalisis kebutuhan jaringan sekolah.</li>
+      <li>Merancang topologi dan pembagian alamat IP empat ruang.</li>
+      <li>Membangun simulasi di Cisco Packet Tracer.</li>
+      <li>Menguji dan memperbaiki hasil simulasi.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Kebutuhan</a></li><li><a href="#b">B. Rancangan alamat</a></li><li><a href="#c">C. Membangun simulasi</a></li><li><a href="#d">D. Pengujian</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Bab ini menggabungkan topologi, subnetting, switch, router, DHCP, dan Wi-Fi menjadi satu rancangan jaringan sekolah.</p>
+    <h2 id="a">A. Kebutuhan</h2>
+    <div class="kb-tabel"><table><tr><th>Ruang</th><th>Perangkat</th><th>Kebutuhan khusus</th></tr><tr><td>Lab Komputer</td><td>40 PC</td><td>DHCP</td></tr><tr><td>Perpustakaan</td><td>20 perangkat</td><td>Wi-Fi untuk siswa</td></tr><tr><td>Ruang Guru</td><td>12 PC, 1 printer</td><td>Terpisah dari siswa</td></tr><tr><td>Tata Usaha</td><td>6 PC, 1 printer</td><td>Data penting, akses terbatas</td></tr></table></div>
+    <p>Di simulasi, cukup letakkan 2–3 PC per ruang sebagai contoh. Perhitungan alamat tetap memakai jumlah sebenarnya.</p>
+    <h2 id="b">B. Rancangan alamat</h2>
+    <p>Gunakan 192.168.10.0/24 dengan VLSM. Setiap ruang ditambah satu alamat gateway.</p>
+    <div class="kb-tabel"><table><tr><th>Ruang</th><th>Network</th><th>Gateway</th><th>Rentang host</th><th>Broadcast</th></tr><tr><td>Lab</td><td>192.168.10.0/26</td><td>.1</td><td>.1 – .62</td><td>.63</td></tr><tr><td>Perpustakaan</td><td>192.168.10.64/27</td><td>.65</td><td>.65 – .94</td><td>.95</td></tr><tr><td>Ruang Guru</td><td>192.168.10.96/28</td><td>.97</td><td>.97 – .110</td><td>.111</td></tr><tr><td>Tata Usaha</td><td>192.168.10.112/28</td><td>.113</td><td>.113 – .126</td><td>.127</td></tr></table></div>
+    <details class="kb-cek"><summary>Ruang Guru memerlukan 14 alamat. Apa risikonya?</summary><p>12 PC + 1 printer + 1 gateway = 14, persis sama dengan kapasitas /28. Tidak ada ruang untuk laptop tambahan. Untuk sekolah nyata, pilih /27. Karena alamat .128 ke atas masih kosong, Ruang Guru dapat dipindah ke 192.168.10.128/27.</p></details>
+    <div class="kb-alat" data-alat="subnet"></div>
+    <h2 id="c">C. Membangun simulasi</h2>
+    <p>Router 2911 memiliki tiga port Gigabit. Agar empat ruang bisa terhubung, tambahkan modul <strong>HWIC</strong> atau gunakan dua router. Cara termudah: pakai dua router 2911 yang dihubungkan jaringan 10.0.0.0/30.</p>
+    <div class="kb-tabel"><table><tr><th>Router</th><th>Interface</th><th>Alamat</th><th>Menuju</th></tr><tr><td>R1</td><td>G0/0</td><td>192.168.10.1/26</td><td>Lab</td></tr><tr><td>R1</td><td>G0/1</td><td>192.168.10.65/27</td><td>Perpustakaan</td></tr><tr><td>R1</td><td>G0/2</td><td>10.0.0.1/30</td><td>R2</td></tr><tr><td>R2</td><td>G0/0</td><td>192.168.10.97/28</td><td>Ruang Guru</td></tr><tr><td>R2</td><td>G0/1</td><td>192.168.10.113/28</td><td>Tata Usaha</td></tr><tr><td>R2</td><td>G0/2</td><td>10.0.0.2/30</td><td>R1</td></tr></table></div>
+    <h3>Langkah kerja</h3>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun langkah membangun simulasi", "isi": ["Meletakkan perangkat dan memasang kabel", "Memberi nama dan label", "Mengatur IP interface router", "Menambahkan rute statis di kedua router", "Mengatur DHCP setiap jaringan", "Mengatur AP di perpustakaan", "Menguji ping antarruang"]}</script></div>
+    <p>Contoh konfigurasi R1:</p>
+<pre>R1(config)# interface g0/0
+R1(config-if)# ip address 192.168.10.1 255.255.255.192
+R1(config-if)# no shutdown
+R1(config-if)# interface g0/1
+R1(config-if)# ip address 192.168.10.65 255.255.255.224
+R1(config-if)# no shutdown
+R1(config-if)# interface g0/2
+R1(config-if)# ip address 10.0.0.1 255.255.255.252
+R1(config-if)# no shutdown
+R1(config-if)# exit
+R1(config)# ip route 192.168.10.96 255.255.255.240 10.0.0.2
+R1(config)# ip route 192.168.10.112 255.255.255.240 10.0.0.2
+R1(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.5
+R1(config)# ip dhcp pool LAB
+R1(dhcp-config)# network 192.168.10.0 255.255.255.192
+R1(dhcp-config)# default-router 192.168.10.1</pre>
+    <p>Di R2, buat rute sebaliknya menuju 192.168.10.0/26 dan 192.168.10.64/27 melalui 10.0.0.1.</p>
+    <h3>Membatasi akses ke Tata Usaha</h3>
+    <p>Daftar akses (<strong>ACL</strong>) berikut mencegah Lab membuka jaringan TU, tetapi mengizinkan yang lain:</p>
+<pre>R2(config)# access-list 10 deny 192.168.10.0 0.0.0.63
+R2(config)# access-list 10 permit any
+R2(config)# interface g0/1
+R2(config-if)# ip access-group 10 out</pre>
+    <p>Angka 0.0.0.63 adalah <strong>wildcard mask</strong>, yaitu 255.255.255.255 dikurangi 255.255.255.192.</p>
+    <h2 id="d">D. Pengujian</h2>
+    <div class="kb-tabel"><table><tr><th>Uji</th><th>Hasil yang benar</th></tr><tr><td>PC Lab mendapat IP otomatis</td><td>Alamat .6 sampai .62</td></tr><tr><td>Ping Lab ke Ruang Guru</td><td>Berhasil</td></tr><tr><td>Ping Lab ke TU</td><td>Gagal karena ACL</td></tr><tr><td>Ping Ruang Guru ke TU</td><td>Berhasil</td></tr><tr><td>Laptop Wi-Fi ke gateway .65</td><td>Berhasil</td></tr></table></div>
+    <div class="kb-catatan"><p>Ping pertama di Packet Tracer sering gagal satu kali karena proses ARP. Ulangi sebelum menyimpulkan ada kesalahan.</p></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Gambar rancangan di kertas, lalu minta persetujuan guru.</li><li>Bangun simulasi empat ruang sesuai tabel. Simpan bertahap dengan nama versi berbeda.</li><li>Atur alamat, rute, DHCP, dan AP dengan WPA2.</li><li>Terapkan ACL untuk melindungi jaringan TU.</li><li>Jalankan semua uji pada bagian D. Kumpulkan file .pkt, tabel IP, dan tabel hasil uji beserta perbaikannya.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Rancangan dimulai dari kebutuhan, bukan dari perangkat.</li>
+      <li>VLSM memberi ukuran subnet yang sesuai untuk setiap ruang.</li>
+      <li>Rute statis harus ada di kedua router.</li>
+      <li>ACL membatasi akses ke jaringan penting.</li>
+      <li>Setiap pengujian memiliki hasil yang diharapkan, termasuk yang memang harus gagal.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Bagian mana yang paling lama kamu perbaiki? Apa penyebab sebenarnya?</li>
+      <li>Apa yang akan kamu ubah jika sekolah menambah satu lab baru?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Langkah pertama merancang jaringan sekolah adalah …</p>
+      <ol>
+        <li>mengatur DNS</li>
+        <li>memasang kabel</li>
+        <li>membeli router termahal</li>
+        <li>menganalisis kebutuhan tiap ruang</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kebutuhan menentukan perangkat dan alamat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Lab memiliki 40 PC dan satu gateway. Prefix yang cukup dan hemat adalah …</p>
+      <ol>
+        <li>/27</li>
+        <li>/26</li>
+        <li>/28</li>
+        <li>/25</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: /26 menyediakan 62 host.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. Network setelah 192.168.10.0/26 dimulai dari …</p>
+      <ol>
+        <li>192.168.10.64</li>
+        <li>192.168.10.128</li>
+        <li>192.168.10.63</li>
+        <li>192.168.10.65</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Blok /26 berukuran 64 alamat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. Subnet mask untuk /28 adalah …</p>
+      <ol>
+        <li>255.255.255.224</li>
+        <li>255.255.255.240</li>
+        <li>255.255.255.248</li>
+        <li>255.255.255.192</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 256 − 16 = 240.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>5. Broadcast jaringan 192.168.10.96/28 adalah …</p>
+      <ol>
+        <li>192.168.10.127</li>
+        <li>192.168.10.112</li>
+        <li>192.168.10.111</li>
+        <li>192.168.10.110</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Blok 16: 96 sampai 111.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>6. Router 2911 hanya memiliki tiga port Gigabit, sedangkan jaringannya lebih banyak. Solusinya …</p>
+      <ol>
+        <li>memakai hub</li>
+        <li>menambah modul atau router kedua</li>
+        <li>memakai IP yang sama</li>
+        <li>menghapus gateway</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setiap jaringan memerlukan interface router sendiri.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>7. R1 perlu rute statis menuju Ruang Guru karena …</p>
+      <ol>
+        <li>jaringan itu tidak terhubung langsung ke R1</li>
+        <li>switch rusak</li>
+        <li>R1 tidak punya IP</li>
+        <li>DHCP mati</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Jaringan itu berada di belakang R2.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>8. Fungsi ACL pada rancangan ini adalah …</p>
+      <ol>
+        <li>menambah channel Wi-Fi</li>
+        <li>membagikan IP</li>
+        <li>membatasi akses Lab ke TU</li>
+        <li>mempercepat switch</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: ACL mengizinkan atau menolak lalu lintas.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. Wildcard mask untuk 255.255.255.192 adalah …</p>
+      <ol>
+        <li>0.0.0.192</li>
+        <li>0.0.0.64</li>
+        <li>255.255.255.63</li>
+        <li>0.0.0.63</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 255 − 192 = 63.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. ACL hanya berisi satu baris deny tanpa permit any. Akibatnya …</p>
+      <ol>
+        <li>DHCP bertambah</li>
+        <li>router mati</li>
+        <li>semua lalu lintas ditolak</li>
+        <li>semua diizinkan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Di akhir ACL terdapat deny otomatis.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Ping dari Lab ke TU gagal setelah ACL dipasang. Artinya …</p>
+      <ol>
+        <li>sesuai harapan</li>
+        <li>IP conflict</li>
+        <li>DNS error</li>
+        <li>kabel putus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pengujian ini memang harus gagal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>12. Ping pertama gagal satu kali lalu berhasil biasanya karena …</p>
+      <ol>
+        <li>kabel terbalik</li>
+        <li>virus</li>
+        <li>ACL</li>
+        <li>proses ARP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router dan PC sedang mencari alamat MAC.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

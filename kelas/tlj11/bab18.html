@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 18 – Presentasi | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Mempresentasikan desain jaringan secara jelas.</li>
+      <li>Mendemonstrasikan konfigurasi dan hasil pengujian.</li>
+      <li>Menjawab pertanyaan teknis dengan alasan.</li>
+      <li>Memperbaiki gangguan secara langsung di depan penguji.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Susunan presentasi</a></li><li><a href="#b">B. Demo konfigurasi</a></li><li><a href="#c">C. Tanya jawab</a></li><li><a href="#d">D. Live troubleshooting</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Presentasi menunjukkan bahwa kelompok bukan hanya bisa membuat jaringan berjalan, tetapi juga <strong>memahami alasannya</strong>.</p>
+    <h2 id="a">A. Susunan presentasi</h2>
+    <div class="kb-tabel"><table><tr><th>Bagian</th><th>Waktu</th><th>Isi</th></tr><tr><td>Pembukaan</td><td>1 menit</td><td>Nama kelompok dan kebutuhan pengguna</td></tr><tr><td>Desain</td><td>4 menit</td><td>Topologi, tabel IP, dan alasannya</td></tr><tr><td>Demo</td><td>5 menit</td><td>DHCP, ping, internet, dan Wi-Fi</td></tr><tr><td>Kendala</td><td>2 menit</td><td>Satu masalah dan cara menyelesaikannya</td></tr><tr><td>Tanya jawab</td><td>5 menit</td><td>Semua anggota ikut menjawab</td></tr><tr><td>Live troubleshooting</td><td>5 menit</td><td>Memperbaiki gangguan dari guru</td></tr></table></div>
+    <h3>Slide yang baik</h3>
+    <ul><li>Satu slide untuk satu gagasan.</li><li>Diagram besar dan terbaca dari bangku belakang.</li><li>Tabel IP seperlunya, bukan seluruh konfigurasi.</li><li>Jangan menampilkan kata sandi.</li></ul>
+    <h2 id="b">B. Demo konfigurasi</h2>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun alur demo", "isi": ["Menunjukkan diagram dan perangkat fisiknya", "Memperlihatkan konfigurasi IP dan DHCP di router", "Menghubungkan PC dan memperlihatkan IP yang diterima", "Ping gateway lalu internet", "Menghubungkan HP lewat Wi-Fi"]}</script></div>
+    <p>Siapkan cadangan: tangkapan layar, video singkat, dan berkas konfigurasi. Kalau demo gagal, jelaskan dugaanmu dengan tenang, lalu periksa secara berurutan.</p>
+    <details class="kb-cek"><summary>Demo gagal: internet sekolah mati saat presentasi. Apa yang kamu lakukan?</summary><p>Buktikan bagian yang menjadi tanggung jawabmu: PC mendapat IP, ping gateway berhasil, dan perangkat LAN saling terhubung. Tunjukkan bahwa router tidak menerima internet dari sisi WAN, lalu putar video cadangan.</p></details>
+    <h2 id="c">C. Tanya jawab</h2>
+    <p>Gunakan pola <strong>jawab, alasan, bukti</strong>. Contoh: “Kami memakai star, karena satu kabel putus tidak mengganggu PC lain. Buktinya, saat kabel PC 2 dicabut, PC 1 tetap terhubung.”</p>
+    <h3>Pertanyaan latihan</h3>
+    <ol><li>Mengapa memakai /24, bukan /30?</li><li>Apa bedanya switch dan router pada jaringanmu?</li><li>Apa yang terjadi kalau DHCP di AP ikut menyala?</li><li>Mengapa PC memerlukan NAT untuk internet?</li><li>Apa kelemahan rancanganmu?</li></ol>
+    <p>Kalau belum tahu, katakan dengan jujur dan jelaskan cara mencarinya. Jangan mengarang jawaban.</p>
+    <h2 id="d">D. Live troubleshooting</h2>
+    <p>Guru membuat satu gangguan. Kelompok menyebutkan <strong>gejala, dugaan, pengujian, lalu solusi</strong> dengan suara jelas.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Latihan cepat sebelum ujian", "pengantar": "Tentukan pemeriksaan pertama yang paling tepat.", "pilihan": ["Kabel dan port", "IP dan DHCP", "Router dan gateway", "DNS"], "soal": [["Lampu port PC mati", 0, "Mulai dari lapisan fisik."], ["Hanya satu PC memakai 169.254.3.9", 1, "PC itu tidak menerima alamat."], ["Semua PC bisa saling ping, tetapi tidak satu pun bisa ping gateway", 2, "Gangguan ada di router atau kabel menuju router."], ["Ping 8.8.8.8 berhasil dari semua PC, situs tidak terbuka", 3, "Terjemahan nama bermasalah."], ["Dua PC menampilkan peringatan konflik", 1, "Alamat IP harus dibuat berbeda."]]}</script></div>
+    <h3>Rubrik ujian praktik</h3>
+    <div class="kb-tabel"><table><tr><th>Aspek</th><th>Sangat baik</th><th>Cukup</th><th>Perlu perbaikan</th></tr><tr><td>Desain</td><td>Tepat dan beralasan</td><td>Tepat, alasan kurang</td><td>Alamat atau topologi keliru</td></tr><tr><td>Demo</td><td>Semua uji berhasil</td><td>Sebagian berhasil</td><td>Tidak berjalan</td></tr><tr><td>Penjelasan</td><td>Semua anggota paham</td><td>Sebagian anggota</td><td>Hanya membaca slide</td></tr><tr><td>Troubleshooting</td><td>Sistematis dan selesai</td><td>Selesai dengan bantuan</td><td>Menebak-nebak</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Susun slide maksimal delapan halaman dari proyek Bab 17.</li><li>Latihan presentasi di depan kelompok lain dengan pencatat waktu.</li><li>Lakukan demo dan rekam video cadangan.</li><li>Ikuti tanya jawab dan live troubleshooting dengan guru.</li><li>Kumpulkan slide, video cadangan, dan catatan masukan beserta perbaikannya.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Presentasi menjelaskan alasan, bukan hanya langkah.</li>
+      <li>Demo berurutan dari diagram sampai internet.</li>
+      <li>Jawaban yang kuat berisi jawaban, alasan, dan bukti.</li>
+      <li>Troubleshooting disampaikan sebagai gejala, dugaan, pengujian, dan solusi.</li>
+      <li>Selalu siapkan cadangan untuk demo.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Pertanyaan mana yang paling sulit kamu jawab? Apa yang perlu dipelajari lagi?</li>
+      <li>Keterampilan jaringan apa yang paling meningkat selama kelas XI?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>1. Bagian desain dalam presentasi sebaiknya menjelaskan …</p>
+      <ol>
+        <li>harga jajanan</li>
+        <li>seluruh isi manual router</li>
+        <li>topologi, tabel IP, dan alasannya</li>
+        <li>kata sandi admin</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Alasan menunjukkan pemahaman.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Pola jawaban yang kuat saat tanya jawab adalah …</p>
+      <ol>
+        <li>minta maaf saja</li>
+        <li>jawab, alasan, bukti</li>
+        <li>membaca slide</li>
+        <li>tebak, diam, ulangi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Bukti dapat berupa hasil pengujian.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. Saat tidak tahu jawabannya, sebaiknya …</p>
+      <ol>
+        <li>mengaku dan menjelaskan cara mencarinya</li>
+        <li>menyalahkan teman</li>
+        <li>mengalihkan topik</li>
+        <li>mengarang jawaban</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kejujuran penting dalam pekerjaan teknis.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. Cadangan yang tepat untuk demo adalah …</p>
+      <ol>
+        <li>video dan tangkapan layar</li>
+        <li>kata sandi di slide</li>
+        <li>monitor kedua</li>
+        <li>kabel bekas</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hasil tetap bisa ditunjukkan saat ada gangguan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Urutan live troubleshooting yang baik adalah …</p>
+      <ol>
+        <li>dugaan, solusi, gejala, pengujian</li>
+        <li>gejala, dugaan, pengujian, solusi</li>
+        <li>solusi, gejala, dugaan, pengujian</li>
+        <li>reset, reset, reset</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pengujian membuktikan dugaan sebelum bertindak.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>6. Guru mencabut kabel antara switch dan router. Gejalanya …</p>
+      <ol>
+        <li>satu PC saja yang terputus</li>
+        <li>SSID berubah</li>
+        <li>PC saling terhubung, tetapi tidak bisa internet</li>
+        <li>semua PC mati</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: LAN tetap berjalan lewat switch.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Guru mengubah gateway satu PC. Yang terjadi …</p>
+      <ol>
+        <li>switch looping</li>
+        <li>DHCP mati</li>
+        <li>semua PC terputus</li>
+        <li>hanya PC itu tidak bisa internet</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pengaturan gateway berlaku per komputer.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Bukti bahwa DHCP bekerja adalah …</p>
+      <ol>
+        <li>lampu PC menyala</li>
+        <li>kabel berlabel</li>
+        <li>SSID terlihat</li>
+        <li>PC mendapat IP dari rentang pool</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tunjukkan dengan ipconfig.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Alasan memakai topologi star pada proyek adalah …</p>
+      <ol>
+        <li>tidak memerlukan switch</li>
+        <li>kabelnya paling sedikit</li>
+        <li>satu kabel putus tidak mengganggu PC lain</li>
+        <li>tidak perlu IP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hal ini bisa dibuktikan dengan mencabut satu kabel.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Yang tidak boleh terlihat pada slide adalah …</p>
+      <ol>
+        <li>diagram</li>
+        <li>hasil ping</li>
+        <li>nama kelompok</li>
+        <li>kata sandi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kata sandi harus dirahasiakan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Saat demo internet gagal karena jaringan sekolah mati, kelompok dapat membuktikan …</p>
+      <ol>
+        <li>LAN, DHCP, dan gateway tetap bekerja</li>
+        <li>kecepatan prosesor</li>
+        <li>kesalahan guru</li>
+        <li>bahwa proyek selesai tanpa uji</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tunjukkan bagian yang menjadi tanggung jawab kelompok.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>12. Presentasi yang baik menampilkan diagram yang …</p>
+      <ol>
+        <li>berisi seluruh konfigurasi</li>
+        <li>besar dan mudah dibaca</li>
+        <li>tanpa nama perangkat</li>
+        <li>penuh teks kecil</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Penonton perlu memahami rancangan dengan cepat.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

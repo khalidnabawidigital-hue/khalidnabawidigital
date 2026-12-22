@@ -51,7 +51,7 @@ DATA_KELAS["tlj11"] = {
       judul: "Topologi Jaringan",
       ikon: "fa-diagram-project",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       materi: ["Bus", "Star", "Ring", "Mesh", "Tree"],
       praktik: ["Mendesain topologi menggunakan Cisco Packet Tracer."]
     },
@@ -60,7 +60,7 @@ DATA_KELAS["tlj11"] = {
       judul: "Dasar TCP/IP",
       ikon: "fa-layer-group",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       materi: ["OSI Layer", "TCP/IP", "IPv4", "IPv6 (Pengenalan)"],
       praktik: ["Analisis alur komunikasi data."]
     },
@@ -69,7 +69,7 @@ DATA_KELAS["tlj11"] = {
       judul: "IP Address dan Subnetting",
       ikon: "fa-calculator",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       materi: ["IP Address", "Network ID", "Broadcast", "CIDR", "VLSM Dasar"],
       praktik: ["Menghitung subnetting."]
     },
@@ -78,7 +78,7 @@ DATA_KELAS["tlj11"] = {
       judul: "Konfigurasi Jaringan Dasar",
       ikon: "fa-sliders",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       materi: ["Konfigurasi IP Address & Gateway", "DNS", "Ping & Tracert"],
       praktik: ["Menghubungkan dua komputer dalam satu jaringan."]
     },
@@ -87,7 +87,7 @@ DATA_KELAS["tlj11"] = {
       judul: "Switch Dasar",
       ikon: "fa-network-wired",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Konfigurasi Switch", "MAC Address", "Port"],
       praktik: ["Konfigurasi switch dasar."]
     },
@@ -96,7 +96,7 @@ DATA_KELAS["tlj11"] = {
       judul: "Router Dasar",
       ikon: "fa-route",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Fungsi Router", "Konfigurasi Interface", "Routing Dasar"],
       praktik: ["Menghubungkan dua jaringan berbeda."]
     },
@@ -105,7 +105,7 @@ DATA_KELAS["tlj11"] = {
       judul: "DHCP",
       ikon: "fa-address-card",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Konsep DHCP", "DHCP Client", "DHCP Server"],
       praktik: ["Konfigurasi DHCP pada router."]
     },
@@ -114,7 +114,7 @@ DATA_KELAS["tlj11"] = {
       judul: "Wireless Network",
       ikon: "fa-wifi",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Access Point", "SSID & Channel", "WPA2/WPA3"],
       praktik: ["Konfigurasi jaringan Wi-Fi."]
     },
@@ -123,7 +123,7 @@ DATA_KELAS["tlj11"] = {
       judul: "Network Sharing",
       ikon: "fa-folder-open",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["File Sharing", "Printer Sharing", "Sharing Folder"],
       praktik: ["Berbagi file antar komputer."]
     },
@@ -132,7 +132,7 @@ DATA_KELAS["tlj11"] = {
       judul: "Troubleshooting Dasar",
       ikon: "fa-screwdriver-wrench",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Kabel putus", "IP conflict", "Gateway error", "DNS error"],
       praktik: ["Menemukan dan memperbaiki gangguan jaringan."]
     },
@@ -141,7 +141,7 @@ DATA_KELAS["tlj11"] = {
       judul: "Dokumentasi Jaringan",
       ikon: "fa-file-lines",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Diagram jaringan", "Label perangkat", "Dokumentasi konfigurasi"],
       praktik: ["Membuat dokumentasi jaringan laboratorium."]
     },
@@ -151,7 +151,7 @@ DATA_KELAS["tlj11"] = {
       sub: "Proyek Akhir Semester",
       ikon: "fa-desktop",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Merancang jaringan sekolah (Ruang Guru, TU, Lab, Perpustakaan).",
       praktik: ["Cisco Packet Tracer"]
     },
@@ -161,7 +161,7 @@ DATA_KELAS["tlj11"] = {
       sub: "Proyek Akhir Semester",
       ikon: "fa-people-group",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Implementasi nyata: 1 Router, 1 Switch, PC, AP, DHCP, & Internet.",
       praktik: ["Kerja Kelompok (Lab)"]
     },
@@ -171,7 +171,7 @@ DATA_KELAS["tlj11"] = {
       sub: "Proyek Akhir Semester",
       ikon: "fa-person-chalkboard",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Menjelaskan desain, demo konfigurasi, Q&A, dan Live Troubleshooting.",
       praktik: ["Ujian Praktik"]
     }

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 5 – Topologi Jaringan | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan topologi bus, star, ring, mesh, dan tree.</li>
+      <li>Membandingkan kelebihan, kekurangan, dan biaya setiap topologi.</li>
+      <li>Memilih topologi yang sesuai dengan kebutuhan.</li>
+      <li>Mendesain topologi star dan tree di Cisco Packet Tracer.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Topologi fisik dan logis</a></li><li><a href="#b">B. Lima topologi dasar</a></li><li><a href="#c">C. Memilih topologi</a></li><li><a href="#d">D. Mendesain di Cisco Packet Tracer</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>Topologi jaringan</strong> adalah susunan perangkat dan sambungannya. Pilihan topologi menentukan biaya kabel, kemudahan perawatan, dan seberapa parah akibatnya ketika ada bagian yang rusak.</p>
+    <h2 id="a">A. Topologi fisik dan logis</h2>
+    <ul><li><strong>Topologi fisik</strong>: bentuk pemasangan kabel dan letak perangkat yang terlihat.</li><li><strong>Topologi logis</strong>: cara data mengalir di dalam jaringan.</li></ul>
+    <p>Keduanya bisa berbeda. Komputer lab yang semua kabelnya menuju satu hub berbentuk star secara fisik, tetapi bekerja seperti bus secara logis karena setiap sinyal diterima semua komputer.</p>
+    <h2 id="b">B. Lima topologi dasar</h2>
+    <div class="kb-tabel"><table><tr><th>Topologi</th><th>Susunan</th><th>Kelebihan</th><th>Kekurangan</th></tr><tr><td>Bus</td><td>Semua perangkat menempel pada satu kabel utama</td><td>Kabel sedikit</td><td>Kabel utama putus, seluruh segmen terganggu</td></tr><tr><td>Star</td><td>Semua perangkat terhubung ke satu switch</td><td>Mudah dirawat dan ditambah</td><td>Bergantung pada switch pusat</td></tr><tr><td>Ring</td><td>Perangkat tersambung melingkar</td><td>Giliran kirim teratur</td><td>Satu titik putus mengganggu putaran</td></tr><tr><td>Mesh</td><td>Setiap perangkat terhubung ke banyak perangkat lain</td><td>Sangat tahan gangguan</td><td>Kabel banyak dan mahal</td></tr><tr><td>Tree</td><td>Beberapa star disusun bertingkat</td><td>Mudah dikembangkan</td><td>Gangguan di pusat berdampak luas</td></tr></table></div>
+    <p>Bus dan ring dengan kabel tembaga sekarang jarang dipakai di LAN. Star dan tree adalah pilihan umum untuk sekolah dan kantor.</p>
+    <div class="kb-alat" data-alat="topologi"></div>
+    <h3>Menghitung kabel full mesh</h3>
+    <p>Pada full mesh, setiap perangkat terhubung langsung ke semua perangkat lain. Rumusnya: <strong>n × (n − 1) : 2</strong>. Untuk 5 perangkat: 5 × 4 : 2 = 10 kabel. Untuk 10 perangkat sudah menjadi 45 kabel, dan setiap perangkat memerlukan 9 port.</p>
+    <p>Karena mahal, banyak jaringan memakai <strong>partial mesh</strong>: hanya perangkat penting, misalnya antar-router, yang diberi jalur cadangan.</p>
+    <h2 id="c">C. Memilih topologi</h2>
+    <div class="kb-tabel"><table><tr><th>Keadaan</th><th>Pilihan</th><th>Alasan</th></tr><tr><td>Lab dengan 20 PC</td><td>Star</td><td>Satu PC rusak tidak mengganggu yang lain</td></tr><tr><td>Sekolah tiga gedung</td><td>Tree</td><td>Satu switch per gedung, terhubung ke switch inti</td></tr><tr><td>Antar-router kantor pusat</td><td>Partial mesh</td><td>Ada jalur cadangan</td></tr></table></div>
+    <details class="kb-cek"><summary>Studi kasus: mengapa menambah kabel antar-switch bisa melumpuhkan jaringan?</summary><p>Teknisi baru memasang dua kabel antara dua switch agar lebih cepat, lalu jaringan lumpuh. Frame broadcast berputar tanpa henti (<strong>loop</strong>) dan memenuhi jaringan.</p><p><strong>Pembahasan:</strong> switch managed mencegahnya dengan STP (Spanning Tree Protocol) yang menonaktifkan sementara jalur cadangan. Pada switch biasa tanpa STP, jangan membuat jalur ganda.</p></details>
+    <h2 id="d">D. Mendesain di Cisco Packet Tracer</h2>
+    <ol><li>Buka Packet Tracer, lalu pilih <strong>Network Devices, Switches</strong> dan letakkan satu switch 2960.</li><li>Pilih <strong>End Devices</strong> dan letakkan empat PC.</li><li>Pilih <strong>Connections</strong>, ambil kabel <strong>Copper Straight-Through</strong>, lalu hubungkan port FastEthernet0 setiap PC ke port FastEthernet switch.</li><li>Tunggu sampai segitiga di kedua ujung kabel berwarna hijau.</li><li>Klik PC, buka <strong>Desktop, IP Configuration</strong>, lalu isi alamat 192.168.10.11 sampai 192.168.10.14 dengan mask 255.255.255.0.</li><li>Buka <strong>Desktop, Command Prompt</strong>, lalu ketik <code>ping 192.168.10.12</code>.</li><li>Beri label pada setiap perangkat dengan alat <strong>Place Note</strong>, lalu simpan sebagai .pkt.</li></ol>
+    <div class="kb-catatan kuning"><p><strong>Segitiga jingga</strong> pada switch berarti port sedang diperiksa oleh STP. Tunggu sekitar 30 detik. Kalau merah, periksa jenis kabel dan apakah perangkat menyala.</p></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Buat topologi star dengan satu switch dan enam PC di Packet Tracer. Uji ping antar-PC.</li><li>Hapus satu kabel PC. PC mana yang terputus? Lalu matikan switch. Apa yang berubah?</li><li>Kembangkan menjadi tree: satu switch inti dan dua switch cabang yang masing-masing punya tiga PC.</li><li>Hapus kabel antara switch inti dan satu switch cabang. Catat komputer yang masih bisa saling ping.</li><li>Kumpulkan file .pkt dan tabel hasil pengamatan.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Topologi fisik menunjukkan bentuk pemasangan, topologi logis menunjukkan aliran data.</li>
+      <li>Star mudah dirawat, tetapi bergantung pada switch pusat.</li>
+      <li>Tree adalah gabungan star bertingkat yang cocok untuk beberapa ruang atau gedung.</li>
+      <li>Full mesh memerlukan n × (n − 1) : 2 kabel dan paling tahan gangguan.</li>
+      <li>Jalur ganda antar-switch memerlukan STP agar tidak terjadi loop.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Topologi apa yang dipakai lab sekolahmu? Apa buktinya?</li>
+      <li>Kalau kamu menambah satu ruang baru, di mana switch-nya akan kamu letakkan?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Topologi yang semua perangkatnya terhubung ke satu switch adalah …</p>
+      <ol>
+        <li>star</li>
+        <li>mesh</li>
+        <li>ring</li>
+        <li>bus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Switch menjadi pusat sambungan pada topologi star.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. Pada topologi star, satu kabel PC putus. Akibatnya …</p>
+      <ol>
+        <li>switch mati</li>
+        <li>semua PC terputus</li>
+        <li>hanya PC itu yang terputus</li>
+        <li>separuh PC terputus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setiap PC memiliki kabel sendiri ke switch.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Titik lemah utama topologi star adalah …</p>
+      <ol>
+        <li>kabel setiap PC</li>
+        <li>switch pusat</li>
+        <li>terminator</li>
+        <li>jumlah pengguna</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kalau switch mati, semua PC kehilangan sambungan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. Komponen di kedua ujung kabel utama topologi bus adalah …</p>
+      <ol>
+        <li>access point</li>
+        <li>terminator</li>
+        <li>patch panel</li>
+        <li>router</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Terminator mencegah sinyal memantul.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Banyaknya kabel untuk full mesh 6 perangkat adalah …</p>
+      <ol>
+        <li>15</li>
+        <li>6</li>
+        <li>12</li>
+        <li>30</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 6 × 5 : 2 = 15.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Topologi yang paling tahan terhadap kabel putus adalah …</p>
+      <ol>
+        <li>bus</li>
+        <li>star</li>
+        <li>ring</li>
+        <li>mesh</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Mesh memiliki banyak jalur alternatif.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>7. Sekolah memiliki tiga gedung dengan satu switch per gedung yang terhubung ke switch inti. Topologinya …</p>
+      <ol>
+        <li>tree</li>
+        <li>bus</li>
+        <li>ring</li>
+        <li>full mesh</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Beberapa star tersusun bertingkat membentuk tree.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Denah letak PC, kabel, dan switch menunjukkan topologi …</p>
+      <ol>
+        <li>nirkabel</li>
+        <li>logis</li>
+        <li>virtual</li>
+        <li>fisik</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Topologi fisik menggambarkan pemasangan nyata.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Dua kabel dipasang antara dua switch tanpa STP. Risikonya adalah …</p>
+      <ol>
+        <li>IP habis</li>
+        <li>kabel menjadi crossover</li>
+        <li>loop broadcast</li>
+        <li>DNS berubah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Frame broadcast dapat berputar tanpa henti.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>10. Kabel yang dipakai dari PC ke switch di Packet Tracer adalah …</p>
+      <ol>
+        <li>Serial DCE</li>
+        <li>Copper Straight-Through</li>
+        <li>Copper Cross-Over</li>
+        <li>Console</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Perangkat berbeda jenis memakai kabel straight.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Segitiga jingga pada port switch 2960 berarti …</p>
+      <ol>
+        <li>PC terkena virus</li>
+        <li>kabel terbakar</li>
+        <li>port sedang diperiksa STP</li>
+        <li>IP salah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tunggu sekitar 30 detik sampai menjadi hijau.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>12. Alasan utama lab sekolah memakai star, bukan full mesh, adalah …</p>
+      <ol>
+        <li>tidak memerlukan switch</li>
+        <li>tidak memerlukan IP</li>
+        <li>lebih tahan gangguan</li>
+        <li>lebih hemat dan mudah dirawat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Full mesh memerlukan terlalu banyak kabel dan port.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

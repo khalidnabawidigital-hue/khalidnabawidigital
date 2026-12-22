@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 12 – Wireless Network | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan fungsi access point dan istilah SSID.</li>
+      <li>Memilih pita frekuensi dan channel yang tepat.</li>
+      <li>Menerapkan keamanan WPA2 atau WPA3.</li>
+      <li>Mengonfigurasi jaringan Wi-Fi dan menguji hasilnya.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Cara kerja jaringan nirkabel</a></li><li><a href="#b">B. Band dan channel</a></li><li><a href="#c">C. Keamanan Wi-Fi</a></li><li><a href="#d">D. Mengonfigurasi AP</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <h2 id="a">A. Cara kerja jaringan nirkabel</h2>
+    <p><strong>Access point (AP)</strong> menghubungkan perangkat Wi-Fi ke jaringan kabel. Data dikirim dengan gelombang radio mengikuti standar <strong>IEEE 802.11</strong>.</p>
+    <div class="kb-tabel"><table><tr><th>Istilah</th><th>Artinya</th></tr><tr><td>SSID</td><td>Nama jaringan Wi-Fi yang terlihat di HP</td></tr><tr><td>BSSID</td><td>Alamat MAC radio AP</td></tr><tr><td>Channel</td><td>Jalur frekuensi yang dipakai</td></tr><tr><td>Band</td><td>Kelompok frekuensi: 2,4 GHz, 5 GHz, atau 6 GHz</td></tr><tr><td>RSSI</td><td>Kuat sinyal dalam dBm; semakin mendekati 0 semakin kuat</td></tr><tr><td>Roaming</td><td>Perangkat berpindah AP tanpa memilih jaringan lagi</td></tr></table></div>
+    <p>Router Wi-Fi rumahan biasanya menggabungkan router, switch, AP, dan DHCP server. AP murni hanya bertugas sebagai penghubung nirkabel.</p>
+    <div class="kb-tabel"><table><tr><th>Nama</th><th>Standar</th><th>Band</th></tr><tr><td>Wi-Fi 4</td><td>802.11n</td><td>2,4 dan 5 GHz</td></tr><tr><td>Wi-Fi 5</td><td>802.11ac</td><td>5 GHz</td></tr><tr><td>Wi-Fi 6</td><td>802.11ax</td><td>2,4 dan 5 GHz</td></tr><tr><td>Wi-Fi 6E</td><td>802.11ax</td><td>Ditambah 6 GHz</td></tr></table></div>
+    <h2 id="b">B. Band dan channel</h2>
+    <div class="kb-tabel"><table><tr><th></th><th>2,4 GHz</th><th>5 GHz</th></tr><tr><td>Jangkauan</td><td>Lebih jauh</td><td>Lebih pendek</td></tr><tr><td>Tembus dinding</td><td>Lebih baik</td><td>Lebih lemah</td></tr><tr><td>Kecepatan</td><td>Lebih rendah</td><td>Lebih tinggi</td></tr><tr><td>Gangguan</td><td>Ramai: Bluetooth, microwave, AP tetangga</td><td>Lebih sepi</td></tr></table></div>
+    <p>Pada 2,4 GHz dengan lebar 20 MHz, channel yang tidak saling tumpang tindih adalah <strong>1, 6, dan 11</strong>.</p>
+    <div class="kb-alat" data-alat="kanal"></div>
+    <div class="kb-catatan"><p>Gunakan lebar channel <strong>20 MHz</strong> pada 2,4 GHz. Lebar 40 MHz memang lebih cepat di atas kertas, tetapi memakan hampir seluruh pita dan mengganggu AP lain.</p></div>
+    <h2 id="c">C. Keamanan Wi-Fi</h2>
+    <div class="kb-tabel"><table><tr><th>Jenis</th><th>Keadaan</th><th>Saran</th></tr><tr><td>Open</td><td>Tanpa enkripsi</td><td>Hindari untuk jaringan internal</td></tr><tr><td>WEP</td><td>Mudah dibobol</td><td>Jangan dipakai</td></tr><tr><td>WPA (TKIP)</td><td>Sudah usang</td><td>Jangan dipakai</td></tr><tr><td>WPA2-AES</td><td>Masih umum</td><td>Boleh dipakai dengan kata sandi kuat</td></tr><tr><td>WPA3</td><td>Paling baru dan kuat</td><td>Pilihan utama bila perangkat mendukung</td></tr></table></div>
+    <p>Kalau masih ada HP lama, gunakan mode campuran <strong>WPA2/WPA3</strong>. Kata sandi Wi-Fi sebaiknya minimal 12 karakter dan tidak memuat nama sekolah.</p>
+    <ul><li>Ganti kata sandi <strong>admin</strong> perangkat, bukan hanya kata sandi Wi-Fi.</li><li>Matikan <strong>WPS</strong> karena PIN-nya dapat ditebak.</li><li>Pisahkan jaringan tamu dari jaringan guru dan TU.</li><li>Perbarui firmware dari situs resmi pembuatnya.</li></ul>
+    <details class="kb-cek"><summary>Apakah menyembunyikan SSID membuat Wi-Fi aman?</summary><p>Tidak. SSID tersembunyi tetap bisa terlihat oleh aplikasi pemindai. Keamanan yang sebenarnya berasal dari enkripsi dan kata sandi yang kuat.</p></details>
+    <h2 id="d">D. Mengonfigurasi AP</h2>
+    <ol><li>Hubungkan laptop ke port LAN AP, lalu buka alamat pengelolaannya (lihat label perangkat).</li><li>Ganti kata sandi admin.</li><li>Pilih mode <strong>Access Point</strong>.</li><li>Beri AP alamat IP statis di jaringan sekolah, misalnya 192.168.10.3.</li><li>Isi SSID, misalnya <code>LAB-TKJ</code>, lalu pilih WPA2/WPA3 dan kata sandi.</li><li>Pilih channel 1, 6, atau 11 untuk 2,4 GHz.</li><li>Matikan DHCP di AP bila router sudah membagikan IP.</li><li>Hubungkan HP, periksa IP yang diterima, lalu uji internet.</li></ol>
+    <h3>MikroTik</h3>
+    <p>Contoh untuk perangkat dengan menu <strong>wireless</strong> (RouterOS v6 dan sebagian v7):</p>
+<pre>/interface wireless security-profiles add name=lab mode=dynamic-keys authentication-types=wpa2-psk wpa2-pre-shared-key="GantiSandiIni123"
+/interface wireless set wlan1 mode=ap-bridge ssid=LAB-TKJ band=2ghz-b/g/n frequency=2437 security-profile=lab disabled=no</pre>
+    <p>Frekuensi 2437 MHz adalah channel 6. Perangkat baru dengan RouterOS v7 memakai menu <strong>WiFi</strong> (<code>/interface wifi</code>), sehingga perintahnya berbeda. Periksa menu yang tersedia di WinBox.</p>
+    <h3>Letak AP</h3>
+    <p>Pasang di tempat tinggi dan terbuka, dekat pusat area. Jauhkan dari lemari logam, microwave, dan tangki air. Sinyal sekitar −67 dBm atau lebih baik cocok untuk panggilan video; di bawah −80 dBm biasanya sering putus.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Pasang aplikasi pemindai Wi-Fi, lalu catat channel yang dipakai AP di sekitar lab.</li><li>Konfigurasikan satu AP atau router Wi-Fi latihan sesuai bagian D. Alternatif: gunakan AP-PT dan laptop di Packet Tracer.</li><li>Pilih channel berdasarkan hasil pemindaian. Jelaskan alasannya.</li><li>Ukur kuat sinyal di empat titik ruangan, lalu tandai di denah.</li><li>Kumpulkan tabel pengaturan (tanpa menuliskan kata sandi), denah sinyal, dan tangkapan layar uji koneksi.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>AP menghubungkan perangkat Wi-Fi ke jaringan kabel.</li>
+      <li>2,4 GHz lebih jauh; 5 GHz lebih cepat dan lebih sepi.</li>
+      <li>Channel 2,4 GHz yang tidak tumpang tindih adalah 1, 6, dan 11.</li>
+      <li>Gunakan WPA3 atau WPA2-AES dan matikan WPS.</li>
+      <li>Hanya satu DHCP server yang boleh aktif di jaringan.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Di mana titik Wi-Fi terlemah di sekolahmu? Apa kemungkinan penyebabnya?</li>
+      <li>Apa yang akan kamu jelaskan kepada teman yang memakai kata sandi Wi-Fi 12345678?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Nama jaringan Wi-Fi yang terlihat di HP disebut …</p>
+      <ol>
+        <li>BSSID</li>
+        <li>RSSI</li>
+        <li>WPS</li>
+        <li>SSID</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: SSID adalah nama jaringan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Channel 2,4 GHz yang tidak saling tumpang tindih adalah …</p>
+      <ol>
+        <li>1, 6, 11</li>
+        <li>1, 3, 5</li>
+        <li>5, 6, 7</li>
+        <li>2, 4, 6</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Jaraknya lima channel.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Kelebihan 5 GHz dibandingkan 2,4 GHz adalah …</p>
+      <ol>
+        <li>tidak memerlukan AP</li>
+        <li>jangkauan selalu lebih jauh</li>
+        <li>lebih cepat dan lebih sepi</li>
+        <li>menembus dinding lebih baik</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sebaliknya, jangkauannya lebih pendek.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Keamanan yang sudah tidak boleh dipakai karena mudah dibobol adalah …</p>
+      <ol>
+        <li>WPA2-AES</li>
+        <li>WPA3</li>
+        <li>WEP</li>
+        <li>WPA2/WPA3</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: WEP dapat dibobol dalam waktu singkat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Pilihan terbaik bila semua perangkat mendukung adalah …</p>
+      <ol>
+        <li>WPA3</li>
+        <li>WEP</li>
+        <li>Open</li>
+        <li>WPA-TKIP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: WPA3 adalah generasi terbaru.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>6. Sinyal paling kuat di antara berikut adalah …</p>
+      <ol>
+        <li>-60 dBm</li>
+        <li>-75 dBm</li>
+        <li>-45 dBm</li>
+        <li>-88 dBm</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Semakin mendekati nol semakin kuat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. AP dipasang pada jaringan yang routernya sudah membagikan IP. DHCP di AP sebaiknya …</p>
+      <ol>
+        <li>dinyalakan juga</li>
+        <li>dimatikan</li>
+        <li>diganti DNS</li>
+        <li>memakai pool yang sama</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dua DHCP server dapat menyebabkan konflik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. Fitur yang sebaiknya dimatikan karena PIN-nya bisa ditebak adalah …</p>
+      <ol>
+        <li>SSID</li>
+        <li>WPS</li>
+        <li>DHCP client</li>
+        <li>NAT</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: WPS dengan PIN memiliki kelemahan yang dikenal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. Menyembunyikan SSID …</p>
+      <ol>
+        <li>mengganti kata sandi</li>
+        <li>menambah kecepatan</li>
+        <li>membuat Wi-Fi mustahil diretas</li>
+        <li>tidak menggantikan enkripsi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: SSID tersembunyi tetap bisa dipindai.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Tiga AP berdekatan memakai channel 1, 3, dan 6. Masalahnya …</p>
+      <ol>
+        <li>kabel putus</li>
+        <li>IP pasti sama</li>
+        <li>SSID hilang</li>
+        <li>sinyal saling mengganggu</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Selisih channel kurang dari lima.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Standar jaringan Wi-Fi adalah …</p>
+      <ol>
+        <li>TIA-568B</li>
+        <li>IEEE 802.11</li>
+        <li>IEEE 802.3</li>
+        <li>IEEE 802.1Q</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 802.3 adalah Ethernet kabel.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Letak AP yang baik adalah …</p>
+      <ol>
+        <li>tinggi, terbuka, dekat pusat area</li>
+        <li>di dalam lemari besi</li>
+        <li>di belakang tangki air</li>
+        <li>di lantai pojok ruangan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Logam dan air melemahkan sinyal.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 13 – Network Sharing | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan manfaat dan risiko berbagi sumber daya di jaringan.</li>
+      <li>Membagikan folder di Windows dengan izin yang tepat.</li>
+      <li>Membagikan dan menghubungkan printer jaringan.</li>
+      <li>Mengatasi masalah umum pada network sharing.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Persiapan</a></li><li><a href="#b">B. Berbagi folder</a></li><li><a href="#c">C. Berbagi printer</a></li><li><a href="#d">D. Masalah umum</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>Network sharing</strong> membuat folder, berkas, dan printer di satu komputer dapat dipakai komputer lain. Di Windows, layanan ini memakai protokol <strong>SMB</strong> pada TCP port 445.</p>
+    <h2 id="a">A. Persiapan</h2>
+    <ol><li>Pastikan semua PC berada di jaringan yang sama dan bisa saling ping.</li><li>Ubah profil jaringan menjadi <strong>Private</strong>: Settings, Network &amp; internet, Ethernet, lalu Private network.</li><li>Buka <strong>Advanced sharing settings</strong>, lalu nyalakan <strong>Network discovery</strong> dan <strong>File and printer sharing</strong> untuk profil Private.</li><li>Biarkan <strong>Password protected sharing</strong> menyala.</li><li>Catat nama komputer dengan perintah <code>hostname</code>.</li></ol>
+    <div class="kb-catatan kuning"><p>Jangan menyalakan sharing di Wi-Fi umum. Pada profil <strong>Public</strong>, Windows menyembunyikan komputermu dari orang lain, dan itu memang yang diinginkan.</p></div>
+    <h3>Membuat akun untuk berbagi</h3>
+    <p>Buat akun lokal khusus, misalnya <code>siswa</code>, dengan kata sandi. Klien akan memakai akun ini untuk masuk, sehingga kamu tidak perlu membagikan kata sandi pribadi.</p>
+    <h2 id="b">B. Berbagi folder</h2>
+    <ol><li>Buat folder <code>D:\Tugas-TKJ</code>.</li><li>Klik kanan, pilih <strong>Properties</strong>, lalu tab <strong>Sharing</strong>.</li><li>Klik <strong>Advanced Sharing</strong>, centang <strong>Share this folder</strong>.</li><li>Klik <strong>Permissions</strong>, hapus <strong>Everyone</strong>, tambahkan <code>siswa</code>, lalu pilih <strong>Read</strong> atau <strong>Change</strong>.</li><li>Buka tab <strong>Security</strong>, pastikan <code>siswa</code> juga memiliki izin yang sesuai.</li></ol>
+    <h3>Dua lapis izin</h3>
+    <div class="kb-tabel"><table><tr><th>Share permission</th><th>NTFS permission</th><th>Hasil lewat jaringan</th></tr><tr><td>Change</td><td>Read</td><td>Read</td></tr><tr><td>Read</td><td>Modify</td><td>Read</td></tr><tr><td>Change</td><td>Modify</td><td>Bisa mengubah</td></tr><tr><td>Full Control</td><td>Tidak ada</td><td>Ditolak</td></tr></table></div>
+    <p>Aturannya: yang berlaku lewat jaringan adalah izin yang <strong>paling ketat</strong> dari keduanya.</p>
+    <div class="kb-catatan"><p><strong>Prinsip hak minimum:</strong> beri izin secukupnya. Folder materi cukup Read. Folder pengumpulan tugas memerlukan Change.</p></div>
+    <h3>Mengakses dari komputer lain</h3>
+    <ul><li>Tekan <strong>Windows + R</strong>, lalu ketik <code>\\PC-GURU\Tugas-TKJ</code> atau <code>\\192.168.10.11\Tugas-TKJ</code>.</li><li>Untuk dipakai terus, klik kanan <strong>This PC</strong>, pilih <strong>Map network drive</strong>, lalu tentukan hurufnya, misalnya Z:.</li></ul>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan perintah berbagi berkas", "pengantar": "Kerjakan dari Command Prompt.", "langkah": [{"p": "C:\\>", "t": "Tampilkan nama komputer ini.", "j": ["hostname"], "h": "PC-SISWA01"}, {"p": "C:\\>", "t": "Lihat folder yang dibagikan oleh PC-GURU.", "j": ["net view \\\\PC-GURU"], "h": "Share name   Type   Used as  Comment\nTugas-TKJ    Disk\nPrinter-Lab  Print"}, {"p": "C:\\>", "t": "Pasang folder Tugas-TKJ dari PC-GURU sebagai drive Z:", "j": ["net use Z: \\\\PC-GURU\\Tugas-TKJ"], "h": "The command completed successfully."}, {"p": "C:\\>", "t": "Lihat daftar sambungan yang aktif.", "j": ["net use"], "h": "Status       Local     Remote                    Network\nOK           Z:        \\\\PC-GURU\\Tugas-TKJ       Microsoft Windows Network"}, {"p": "C:\\>", "t": "Lepaskan drive Z:", "j": ["net use Z: /delete", "net use Z: /del"], "h": "Z: was deleted successfully."}], "kecil": true}</script></div>
+    <h2 id="c">C. Berbagi printer</h2>
+    <div class="kb-tabel"><table><tr><th>Cara</th><th>Kelebihan</th><th>Kekurangan</th></tr><tr><td>Printer USB dibagikan dari PC</td><td>Tidak perlu printer khusus</td><td>PC itu harus selalu menyala</td></tr><tr><td>Printer dengan LAN atau Wi-Fi</td><td>Mandiri</td><td>Perlu IP tetap</td></tr></table></div>
+    <p><strong>Di PC yang terhubung ke printer:</strong> buka Settings, Bluetooth &amp; devices, Printers &amp; scanners. Pilih printer, lalu Printer properties, tab Sharing, centang <strong>Share this printer</strong>, dan beri nama singkat.</p>
+    <p><strong>Di PC lain:</strong> buka Printers &amp; scanners, pilih <strong>Add device</strong>, lalu <strong>Add manually</strong>. Untuk printer USB yang dibagikan, isi <code>\\PC-GURU\Printer-Lab</code>. Untuk printer jaringan, pilih TCP/IP address dan isi IP-nya.</p>
+    <h2 id="d">D. Masalah umum</h2>
+    <div class="kb-tabel"><table><tr><th>Gejala</th><th>Pemeriksaan</th></tr><tr><td>PC tidak muncul di Network</td><td>Profil Private? Network discovery menyala? Coba langsung <code>\\IP</code></td></tr><tr><td>Network path was not found</td><td>Ping berhasil? File and printer sharing diizinkan firewall?</td></tr><tr><td>Diminta kata sandi terus</td><td>Gunakan akun milik PC yang berbagi, misalnya PC-GURU\siswa</td></tr><tr><td>Access is denied</td><td>Periksa izin Share dan NTFS</td></tr><tr><td>Printer offline</td><td>PC pemilik printer menyala? Kabel dan antrean cetak normal?</td></tr></table></div>
+    <p>Jangan menyalakan <strong>SMB 1.0</strong> untuk mengatasi masalah. Versi lama itu tidak aman dan pernah dimanfaatkan ransomware WannaCry.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Bekerja berpasangan: satu PC menjadi penyedia, satu PC menjadi klien.</li><li>Bagikan folder <code>Materi</code> dengan izin Read dan folder <code>Tugas</code> dengan izin Change.</li><li>Dari klien, coba menyimpan berkas ke kedua folder. Catat hasil dan pesan kesalahannya.</li><li>Pasang folder Tugas sebagai drive Z:.</li><li>Bagikan satu printer (boleh Microsoft Print to PDF untuk latihan menu), lalu kumpulkan tangkapan layar dan tabel izin yang dipakai.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Sharing Windows memakai SMB pada TCP port 445.</li>
+      <li>Gunakan profil Private dan akun khusus yang berkata sandi.</li>
+      <li>Izin yang berlaku lewat jaringan adalah yang paling ketat antara Share dan NTFS.</li>
+      <li>Folder diakses dengan format \\nama-komputer\nama-folder.</li>
+      <li>SMB 1.0 tidak boleh dinyalakan karena tidak aman.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Folder apa di sekolah yang cocok diberi izin Read saja?</li>
+      <li>Apa akibatnya jika semua folder diberi izin Full Control untuk Everyone?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Protokol yang dipakai Windows untuk berbagi folder adalah …</p>
+      <ol>
+        <li>ICMP</li>
+        <li>SMB</li>
+        <li>DHCP</li>
+        <li>SMTP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: SMB memakai TCP port 445.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Port standar SMB adalah …</p>
+      <ol>
+        <li>53</li>
+        <li>445</li>
+        <li>80</li>
+        <li>22</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Port ini perlu diizinkan pada jaringan Private.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>3. Profil jaringan yang sesuai untuk berbagi di lab adalah …</p>
+      <ol>
+        <li>Guest</li>
+        <li>Roaming</li>
+        <li>Public</li>
+        <li>Private</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Profil Public menyembunyikan komputer.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Alamat folder bersama yang benar adalah …</p>
+      <ol>
+        <li>http://PC-GURU\Tugas</li>
+        <li>C:\\PC-GURU\Tugas</li>
+        <li>\\PC-GURU\Tugas</li>
+        <li>//PC-GURU:Tugas</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Formatnya dua garis miring terbalik, nama PC, lalu nama folder.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>5. Share: Change. NTFS: Read. Izin lewat jaringan menjadi …</p>
+      <ol>
+        <li>Full Control</li>
+        <li>ditolak</li>
+        <li>Read</li>
+        <li>Change</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Yang paling ketat berlaku.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Folder berisi materi yang hanya boleh dibaca siswa sebaiknya diberi izin …</p>
+      <ol>
+        <li>Read</li>
+        <li>Change</li>
+        <li>Modify</li>
+        <li>Full Control</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hak minimum mencegah berkas terhapus.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>7. Perintah untuk memasang folder jaringan sebagai drive Z: adalah …</p>
+      <ol>
+        <li>net use Z: \\PC-GURU\Tugas</li>
+        <li>share Z: PC-GURU</li>
+        <li>ipconfig Z:</li>
+        <li>net view Z:</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: net view hanya menampilkan daftar.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. Fungsi Map network drive adalah …</p>
+      <ol>
+        <li>membuat folder jaringan tampil sebagai drive</li>
+        <li>membuat partisi baru</li>
+        <li>memformat hard disk</li>
+        <li>mempercepat internet</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Folder dapat dibuka dari This PC.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Kekurangan printer USB yang dibagikan dari PC adalah …</p>
+      <ol>
+        <li>tidak bisa mencetak warna</li>
+        <li>PC itu harus selalu menyala</li>
+        <li>hanya untuk satu pengguna</li>
+        <li>harus memakai fiber optic</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Permintaan cetak melewati PC tersebut.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Folder terlihat, tetapi muncul Access is denied. Yang diperiksa adalah …</p>
+      <ol>
+        <li>resolusi layar</li>
+        <li>kabel listrik</li>
+        <li>channel Wi-Fi</li>
+        <li>izin Share dan NTFS</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pengguna belum memiliki izin yang cukup.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>11. PC penyedia tidak muncul di Network, tetapi ping berhasil. Coba …</p>
+      <ol>
+        <li>ganti kabel LAN</li>
+        <li>pasang ulang Windows</li>
+        <li>matikan DHCP</li>
+        <li>buka langsung dengan \\alamat-IP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sering kali hanya network discovery yang bermasalah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. SMB 1.0 tidak boleh dinyalakan karena …</p>
+      <ol>
+        <li>hanya untuk Linux</li>
+        <li>memerlukan IPv6</li>
+        <li>memiliki celah keamanan serius</li>
+        <li>terlalu cepat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Celahnya pernah dimanfaatkan WannaCry.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

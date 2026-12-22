@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 6 – User dan Permission | ASJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/asj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Membuat dan mengelola akun pengguna serta grup.</li>
+      <li>Membaca izin berkas Linux dalam bentuk huruf dan angka.</li>
+      <li>Mengubah izin dengan chmod dan kepemilikan dengan chown.</li>
+      <li>Merancang folder bersama yang aman untuk satu tim.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Pengguna dan grup</a></li><li><a href="#b">B. Membaca permission</a></li><li><a href="#c">C. chmod dan chown</a></li><li><a href="#d">D. Folder bersama satu tim</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Linux dirancang untuk dipakai banyak orang. Setiap orang memiliki akun, dan setiap berkas memiliki pemilik serta aturan izin. Di server, pengaturan ini mencegah siswa membuka nilai guru atau menghapus berkas sistem.</p>
+    <h2 id="a">A. Pengguna dan grup</h2>
+    <div class="kb-tabel"><table><tr><th>Jenis</th><th>UID</th><th>Contoh</th></tr><tr><td>root</td><td>0</td><td>Administrator tertinggi</td></tr><tr><td>Akun sistem</td><td>1–999</td><td>www-data, bind</td></tr><tr><td>Pengguna biasa</td><td>1000 ke atas</td><td>khalid, andi</td></tr></table></div>
+    <p>Data akun disimpan di <code>/etc/passwd</code>, hash kata sandi di <code>/etc/shadow</code>, dan daftar grup di <code>/etc/group</code>.</p>
+    <h3>Membuat pengguna</h3>
+<pre>sudo useradd -m -s /bin/bash andi
+sudo passwd andi
+id andi</pre>
+    <ul><li><code>-m</code> membuat folder <code>/home/andi</code>.</li><li><code>-s /bin/bash</code> memilih shell Bash. Tanpa ini, akun baru memakai <code>/bin/sh</code>.</li></ul>
+    <p>Ubuntu juga menyediakan <code>sudo adduser andi</code> yang lebih ramah karena langsung menanyakan kata sandi dan membuat folder home.</p>
+    <h3>Membuat grup</h3>
+<pre>sudo groupadd guru
+sudo usermod -aG guru andi
+groups andi</pre>
+    <div class="kb-catatan kuning"><p><strong>Jangan lupa huruf a</strong> pada <code>usermod -aG</code>. Tanpa <code>-a</code>, pengguna dikeluarkan dari semua grup tambahan lain, termasuk grup sudo. Perubahan grup baru berlaku setelah pengguna login ulang.</p></div>
+    <h3>Menonaktifkan dan menghapus</h3>
+<pre>sudo passwd -l andi        mengunci kata sandi
+sudo passwd -u andi        membuka kembali
+sudo userdel -r andi       menghapus akun beserta folder home</pre>
+    <p>Cadangkan data sebelum memakai <code>userdel -r</code>.</p>
+    <h2 id="b">B. Membaca permission</h2>
+<pre>$ ls -l nilai.txt
+-rw-r----- 1 andi guru 120 Jan 12 09:00 nilai.txt</pre>
+    <div class="kb-tabel"><table><tr><th>Bagian</th><th>Artinya</th></tr><tr><td><code>-</code></td><td>Jenis: <code>-</code> berkas, <code>d</code> folder</td></tr><tr><td><code>rw-</code></td><td>Pemilik (andi) boleh membaca dan menulis</td></tr><tr><td><code>r--</code></td><td>Grup (guru) hanya boleh membaca</td></tr><tr><td><code>---</code></td><td>Orang lain tidak punya akses</td></tr></table></div>
+    <div class="kb-tabel"><table><tr><th>Izin</th><th>Nilai</th><th>Pada berkas</th><th>Pada folder</th></tr><tr><td>r</td><td>4</td><td>Membaca isi</td><td>Melihat daftar isi</td></tr><tr><td>w</td><td>2</td><td>Mengubah isi</td><td>Menambah dan menghapus isi folder</td></tr><tr><td>x</td><td>1</td><td>Menjalankan program</td><td>Masuk ke folder</td></tr></table></div>
+    <h2 id="c">C. chmod dan chown</h2>
+    <p>Jumlahkan nilainya untuk pemilik, grup, dan lainnya. Contoh 640: pemilik 4+2, grup 4, lainnya 0.</p>
+    <div class="kb-alat" data-alat="izin"></div>
+<pre>chmod 640 nilai.txt
+chmod u+x backup.sh
+chmod o-r catatan.txt
+sudo chown andi:guru nilai.txt
+sudo chown -R andi:guru /srv/data</pre>
+    <div class="kb-tabel"><table><tr><th>Mode</th><th>Kegunaan umum</th></tr><tr><td>600</td><td>Berkas rahasia, misalnya kunci SSH</td></tr><tr><td>640</td><td>Dibaca grup, tertutup bagi lainnya</td></tr><tr><td>644</td><td>Berkas web dan konfigurasi biasa</td></tr><tr><td>755</td><td>Folder web atau program</td></tr><tr><td>770</td><td>Folder khusus satu tim</td></tr><tr><td>777</td><td>Hindari: semua orang bebas mengubah</td></tr></table></div>
+    <h2 id="d">D. Folder bersama satu tim</h2>
+    <p>Tujuan: semua anggota grup guru bisa bekerja di <code>/srv/nilai</code>, sedangkan orang lain tidak bisa masuk.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan folder khusus guru", "pengantar": "Akun andi dan budi sudah ada. Ketik perintah lengkap dengan sudo bila diperlukan.", "langkah": [{"p": "khalid@asj-server01:~$", "t": "Buat grup bernama guru.", "j": ["sudo groupadd guru", "sudo addgroup guru"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Tambahkan andi ke grup guru tanpa menghapus grup lamanya.", "j": ["sudo usermod -aG guru andi", "sudo usermod -a -G guru andi", "sudo adduser andi guru", "sudo gpasswd -a andi guru"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Buat folder /srv/nilai.", "j": ["sudo mkdir /srv/nilai", "sudo mkdir -p /srv/nilai"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Jadikan pemiliknya root dan grupnya guru.", "j": ["sudo chown root:guru /srv/nilai"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Beri mode 2770 agar berkas baru ikut grup guru.", "j": ["sudo chmod 2770 /srv/nilai"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Periksa izin folder itu sendiri, bukan isinya.", "j": ["ls -ld /srv/nilai"], "h": "drwxrws--- 2 root guru 4096 Jan 12 09:10 /srv/nilai"}, {"p": "khalid@asj-server01:~$", "t": "Buktikan bahwa budi tidak bisa membukanya.", "j": ["sudo -u budi ls /srv/nilai"], "h": "ls: cannot open directory '/srv/nilai': Permission denied"}]}</script></div>
+    <p>Angka <strong>2</strong> di depan 770 disebut <strong>setgid</strong>. Berkas baru di folder itu otomatis menjadi milik grup guru, sehingga anggota lain bisa membukanya.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Buat pengguna <code>guru1</code>, <code>siswa1</code>, dan <code>siswa2</code> beserta grup <code>guru</code> dan <code>siswa</code>.</li><li>Buat <code>/srv/nilai</code> khusus guru dan <code>/srv/tugas</code> khusus grup siswa dengan setgid.</li><li>Uji setiap folder dengan <code>sudo -u namauser touch /srv/.../uji.txt</code>. Catat yang berhasil dan ditolak.</li><li>Buat berkas dengan izin 600, 640, dan 644. Jelaskan siapa yang bisa membacanya.</li><li>Kumpulkan tabel pengguna, grup, dan izin beserta tangkapan layar <code>ls -ld</code>.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>useradd -m -s /bin/bash membuat pengguna lengkap dengan home dan Bash.</li>
+      <li>usermod -aG menambah grup tanpa menghapus grup lama.</li>
+      <li>r bernilai 4, w bernilai 2, dan x bernilai 1.</li>
+      <li>chmod mengubah izin, chown mengubah pemilik dan grup.</li>
+      <li>Hindari 777 dan beri izin secukupnya.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Mengapa administrator tetap memakai akun biasa untuk pekerjaan sehari-hari?</li>
+      <li>Folder apa di server sekolah yang memerlukan setgid?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Perintah untuk membuat pengguna andi beserta folder home adalah …</p>
+      <ol>
+        <li>sudo groupadd andi</li>
+        <li>sudo useradd -m andi</li>
+        <li>sudo passwd andi</li>
+        <li>sudo chown andi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pilihan -m membuat folder /home/andi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. UID milik root adalah …</p>
+      <ol>
+        <li>0</li>
+        <li>1</li>
+        <li>999</li>
+        <li>1000</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Root selalu memiliki UID 0.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Hash kata sandi disimpan di …</p>
+      <ol>
+        <li>/etc/group</li>
+        <li>/home</li>
+        <li>/etc/shadow</li>
+        <li>/etc/hosts</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Berkas ini hanya bisa dibaca administrator.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>4. Akibat memakai usermod -G tanpa -a adalah …</p>
+      <ol>
+        <li>folder home hilang</li>
+        <li>akun terhapus</li>
+        <li>kata sandi berubah</li>
+        <li>pengguna keluar dari grup tambahan lain</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Huruf a berarti append, yaitu menambahkan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Izin rw-r----- dalam angka adalah …</p>
+      <ol>
+        <li>640</li>
+        <li>600</li>
+        <li>750</li>
+        <li>644</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pemilik 6, grup 4, lainnya 0.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Izin 755 dalam huruf adalah …</p>
+      <ol>
+        <li>rwxr-xr-x</li>
+        <li>rw-r--r--</li>
+        <li>rwxr-x---</li>
+        <li>rwxrwxrwx</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 7 = rwx dan 5 = r-x.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Izin x pada folder berarti …</p>
+      <ol>
+        <li>folder dikompres</li>
+        <li>folder tersembunyi</li>
+        <li>boleh masuk ke folder</li>
+        <li>folder bisa dihapus siapa saja</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanpa x, isi folder tidak dapat diakses.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. Perintah agar pemilik berkas menjadi andi dan grupnya guru adalah …</p>
+      <ol>
+        <li>sudo usermod andi guru</li>
+        <li>sudo chown andi:guru nilai.txt</li>
+        <li>sudo chown guru:andi nilai.txt</li>
+        <li>sudo chmod andi:guru nilai.txt</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Formatnya pemilik:grup.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Izin yang cocok untuk kunci SSH pribadi adalah …</p>
+      <ol>
+        <li>644</li>
+        <li>755</li>
+        <li>600</li>
+        <li>777</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hanya pemilik yang boleh membaca dan menulis.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Alasan menghindari 777 adalah …</p>
+      <ol>
+        <li>berkas menjadi lambat</li>
+        <li>nama berkas berubah</li>
+        <li>berkas tidak bisa dibuka</li>
+        <li>semua orang dapat mengubah berkas</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Beri izin sesuai kebutuhan saja.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>11. Fungsi setgid pada folder bersama adalah …</p>
+      <ol>
+        <li>menyembunyikan folder</li>
+        <li>menghapus berkas lama</li>
+        <li>mengenkripsi folder</li>
+        <li>berkas baru mengikuti grup folder</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Angka 2 di depan mode menandakan setgid.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>12. Izin folder itu sendiri dapat dilihat dengan …</p>
+      <ol>
+        <li>cat folder</li>
+        <li>ls -ld folder</li>
+        <li>ls folder</li>
+        <li>pwd</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pilihan -d menampilkan foldernya, bukan isinya.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

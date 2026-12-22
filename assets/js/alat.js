@@ -1,6 +1,7 @@
 /* alat.js — alat interaktif untuk halaman materi. Pakai: <div class="kb-alat" data-alat="biner"></div>
    Pilihan: biner, caesar, statistik, robot, privasi, tuts, phishing, rute, pivot, lukis, hoaks, hitung,
-   elemen, ancaman, konverter, kuadrat, parity, kekuatan, lampu, sensor, garis */
+   elemen, ancaman, konverter, kuadrat, parity, kekuatan, lampu, sensor, garis,
+   topologi, subnet, mac, kanal, izin. Dengan isi JSON: terminal, urutan, kategori */
 (function () {
   "use strict";
   var ALAT = {};
@@ -338,6 +339,129 @@
     v.oninput = function () { clearTimeout(W); el.querySelector("label b").textContent = v.value; awal(); st.textContent = "Siap di garis mulai."; };
     el.querySelector("button").onclick = function () { v.oninput(); langkah(); };
     v.oninput();
+  };
+
+  /* ---- Alat dengan isi dari halaman: tulis datanya di <script type="application/json"> di dalam kotaknya ---- */
+  function dataIsi(el) { return JSON.parse(el.querySelector("script").textContent); }
+  function aman(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  ALAT.kategori = function (el) { var d = dataIsi(el); pilihKategori(aman(d.judul), aman(d.pengantar), d.pilihan.map(aman), d.soal.map(function (s) { return [aman(s[0]), s[1], s[2]]; }))(el); };
+
+  // Terminal terpandu. langkah: { p: prompt, t: tugas, j: [jawaban yang diterima], h: hasil }
+  var nomorTerm = 0;
+  ALAT.terminal = function (el) {
+    var d = dataIsi(el), i = 0, id = "tm-" + ++nomorTerm;
+    el.innerHTML = "<h3>" + aman(d.judul) + "</h3>" + (d.pengantar ? "<p>" + aman(d.pengantar) + "</p>" : "") + '<pre class="kb-term" tabindex="0"></pre><form><label for="' + id + '"></label><input id="' + id + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="kb-tombol-baris"><button class="kb-tombol">Jalankan</button><button type="button" class="kb-tombol kb-tombol-sepi">Lihat jawaban</button></div></form><p role="status"></p>';
+    var log = el.querySelector("pre"), f = el.querySelector("form"), q = el.querySelector("label"), n = el.querySelector("input"), st = el.querySelector("[role=status]"), B = el.querySelectorAll("button");
+    function rapi(t) { t = t.trim().replace(/\s+/g, " "); return d.kecil ? t.toLowerCase() : t; }
+    function tampil() {
+      var L = d.langkah[i];
+      if (!L) { q.textContent = "Semua langkah selesai."; n.hidden = true; B[1].hidden = true; B[0].textContent = "Ulangi dari awal"; return; }
+      q.textContent = "Langkah " + (i + 1) + " dari " + d.langkah.length + ": " + L.t; n.value = "";
+    }
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      if (i >= d.langkah.length) { i = 0; log.textContent = ""; n.hidden = B[1].hidden = false; B[0].textContent = "Jalankan"; st.textContent = ""; tampil(); return; }
+      var L = d.langkah[i];
+      if (!n.value.trim()) return;
+      if (!L.j.some(function (j) { return rapi(j) === rapi(n.value); })) { st.textContent = "Belum tepat. Periksa ejaan, spasi, dan urutannya."; return; }
+      log.textContent += L.p + " " + n.value.trim() + "\n" + (L.h ? L.h + "\n" : ""); log.scrollTop = log.scrollHeight;
+      st.textContent = "Benar."; i++; tampil();
+    };
+    B[1].onclick = function () { st.textContent = "Jawaban: " + d.langkah[i].j[0]; n.focus(); };
+    tampil();
+  };
+
+  ALAT.urutan = function (el) {
+    var d = dataIsi(el), k, A;
+    el.innerHTML = "<h3>" + aman(d.judul) + '</h3><p>Ketuk langkahnya sesuai urutan yang benar.</p><ol></ol><div class="kb-tombol-baris pil"></div><p role="status"></p><div class="kb-tombol-baris"><button type="button" class="kb-tombol kb-tombol-sepi" data-u>Acak ulang</button></div>';
+    var ol = el.querySelector("ol"), w = el.querySelector(".pil"), st = el.querySelector("[role=status]");
+    function mulai() {
+      k = 0; ol.textContent = w.textContent = st.textContent = "";
+      A = d.isi.map(function (t, i) { return [Math.random(), t, i]; }).sort(function (a, b) { return a[0] - b[0]; });
+      A.forEach(function (x) { var b = document.createElement("button"); b.type = "button"; b.className = "kb-tombol kb-tombol-sepi kb-panjang"; b.textContent = x[1]; b.dataset.i = x[2]; b.onclick = function () { if (x[2] !== k) { st.textContent = "Belum. Ada langkah lain sebelum itu."; return; } k++; var l = document.createElement("li"); l.textContent = x[1]; ol.appendChild(l); b.remove(); st.textContent = k === d.isi.length ? "Urutannya benar semua!" : "Benar, lanjutkan."; }; w.appendChild(b); });
+    }
+    el.querySelector("[data-u]").onclick = mulai; mulai();
+  };
+
+  ALAT.topologi = function (el) {
+    var P = function (n) { return { x: 190 + 120 * Math.cos(n), y: 105 + 78 * Math.sin(n) }; }, D = Math.PI / 180, L5 = [-90, -18, 54, 126, 198].map(function (a) { return P(a * D); });
+    var T = {
+      Bus: { n: { PC1: [50, 50], PC2: [145, 50], PC3: [235, 50], PC4: [330, 50] }, g: [["kabel utama", [20, 130], [360, 130]]], e: [["PC1", "T"], ["PC2", "T"], ["PC3", "T"], ["PC4", "T"]], k: "Bus memakai satu kabel utama dengan terminator di kedua ujung. Kalau kabel utama putus, sinyal memantul dan seluruh segmen terganggu." },
+      Star: { n: { PC1: [60, 40], PC2: [320, 40], PC3: [60, 170], PC4: [320, 170], Switch: [190, 105] }, e: [["PC1", "Switch"], ["PC2", "Switch"], ["PC3", "Switch"], ["PC4", "Switch"]], k: "Satu kabel putus hanya memengaruhi satu komputer. Kalau switch mati, semuanya terputus." },
+      Ring: { n: { PC1: [190, 28], PC2: [320, 105], PC3: [190, 182], PC4: [60, 105] }, e: [["PC1", "PC2"], ["PC2", "PC3"], ["PC3", "PC4"], ["PC4", "PC1"]], k: "Pada ring satu arah, data berkeliling melewati setiap komputer. Satu titik putus menghentikan putaran." },
+      Mesh: { n: { PC1: [L5[0].x, L5[0].y], PC2: [L5[1].x, L5[1].y], PC3: [L5[2].x, L5[2].y], PC4: [L5[3].x, L5[3].y], PC5: [L5[4].x, L5[4].y] }, e: [], k: "Setiap perangkat punya sambungan ke semua perangkat lain. Kabel yang diperlukan = n × (n − 1) : 2." },
+      Tree: { n: { "SW-Inti": [190, 28], "SW-A": [95, 100], "SW-B": [285, 100], PC1: [45, 178], PC2: [145, 178], PC3: [235, 178], PC4: [335, 178] }, e: [["SW-Inti", "SW-A"], ["SW-Inti", "SW-B"], ["SW-A", "PC1"], ["SW-A", "PC2"], ["SW-B", "PC3"], ["SW-B", "PC4"]], k: "Tree menggabungkan beberapa star secara bertingkat. Kabel di dekat pusat berpengaruh ke lebih banyak komputer." }
+    };
+    [1, 2, 3, 4, 5].forEach(function (a) { for (var b = a + 1; b < 6; b++) T.Mesh.e.push(["PC" + a, "PC" + b]); });
+    el.innerHTML = '<h3>Coba: putuskan kabelnya</h3><label for="tp-t">Topologi</label><select id="tp-t">' + Object.keys(T).map(function (t) { return "<option>" + t + "</option>"; }).join("") + '</select><label for="tp-p">Bagian yang rusak</label><select id="tp-p"></select><div class="gbr"></div><p role="status"></p><p class="ket"></p>';
+    var s = el.querySelector("#tp-t"), r = el.querySelector("#tp-p");
+    function isi() { var t = T[s.value]; r.innerHTML = '<option value="">Tidak ada</option>' + (s.value === "Bus" ? '<option value="B">Kabel utama</option>' : "") + t.e.map(function (e, i) { return '<option value="' + i + '">Kabel ' + e[0] + "–" + (e[1] === "T" ? "kabel utama" : e[1]) + "</option>"; }).join("") + Object.keys(t.n).filter(function (n) { return n[0] === "S"; }).map(function (n) { return '<option value="' + n + '">' + n + " mati</option>"; }).join(""); gambar(); }
+    function gambar() {
+      var t = T[s.value], v = r.value, pc = Object.keys(t.n).filter(function (n) { return n[0] === "P"; }), g = "", semua = v === "B" || s.value === "Ring" && v !== "", hidup = t.e.filter(function (e, i) { return String(i) !== v && e.indexOf(v) < 0; });
+      function jangkau(a) { var S = [a], i, u; for (i = 0; i < S.length; i++) { u = S[i]; hidup.forEach(function (e) { var o = e[0] === u ? e[1] : e[1] === u ? e[0] : 0; if (o && S.indexOf(o) < 0) S.push(o); }); } return pc.filter(function (p) { return S.indexOf(p) >= 0; }); }
+      var kel = []; pc.forEach(function (p) { var j = semua ? [p] : jangkau(p); if (!kel.some(function (k) { return k.indexOf(p) >= 0; })) kel.push(j); });
+      if (t.g) g += '<line x1="20" y1="130" x2="360" y2="130" class="' + (v === "B" ? "r-mati" : "r-pakai") + '"/><rect x="12" y="122" width="8" height="16"/><rect x="360" y="122" width="8" height="16"/>';
+      t.e.forEach(function (e, i) { var a = t.n[e[0]], b = e[1] === "T" ? [a[0], 130] : t.n[e[1]]; g += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" class="' + (hidup.indexOf(e) < 0 ? "r-mati" : "") + '"/>'; if (String(i) === v) g += '<text x="' + (a[0] + b[0]) / 2 + '" y="' + ((a[1] + b[1]) / 2 + 6) + '" class="r-x">×</text>'; });
+      Object.keys(t.n).forEach(function (n) { var c = t.n[n], pusat = n[0] === "S", ok = pusat ? n !== v : kel.some(function (k) { return k.indexOf(n) >= 0 && k.length > 1; }); g += '<rect x="' + (c[0] - (pusat ? 33 : 23)) + '" y="' + (c[1] - 16) + '" width="' + (pusat ? 66 : 46) + '" height="32" rx="8" class="' + (ok ? "t-ok" : "t-mati") + '"/><text x="' + c[0] + '" y="' + (c[1] + 5) + '" class="' + (ok ? "r-putih" : "") + '">' + n + "</text>"; });
+      el.querySelector(".gbr").innerHTML = '<svg class="kb-rute" viewBox="0 0 380 210" role="img" aria-label="Gambar topologi ' + s.value + '">' + g + "</svg>";
+      el.querySelector("[role=status]").textContent = kel.length === 1 ? "Semua komputer masih bisa berkomunikasi." : semua ? "Semua komputer terganggu." : "Terpisah menjadi: " + kel.map(function (k) { return k.join(", "); }).join(" | ");
+      el.querySelector(".ket").textContent = t.k;
+    }
+    s.onchange = isi; r.onchange = gambar; isi();
+  };
+
+  ALAT.subnet = function (el) {
+    var o = ""; for (var i = 8; i <= 30; i++) o += '<option value="' + i + '"' + (i === 26 ? " selected" : "") + ">/" + i + "</option>";
+    el.innerHTML = '<h3>Coba: kalkulator subnet</h3><p>Hitung dulu di kertas, lalu cocokkan di sini.</p><label for="sb-i">Alamat IP</label><input id="sb-i" inputmode="decimal" autocomplete="off" maxlength="15" value="192.168.10.70"><label for="sb-p">Prefix (CIDR)</label><select id="sb-p">' + o + '</select><p role="status"></p><div class="kb-tabel"><table></table></div>';
+    var ip = el.querySelector("input"), p = el.querySelector("select"), st = el.querySelector("[role=status]"), tb = el.querySelector("table");
+    function t(n) { return [24, 16, 8, 0].map(function (g) { return Math.floor(n / Math.pow(2, g)) % 256; }).join("."); }
+    function hitung() {
+      var a = ip.value.trim().split("."), ok = a.length === 4 && a.every(function (x) { return /^\d{1,3}$/.test(x) && +x < 256; });
+      tb.parentNode.hidden = !ok; if (!ok) { st.textContent = "Alamat IPv4 terdiri atas empat angka 0–255 yang dipisah titik."; return; }
+      var n = a.reduce(function (x, y) { return x * 256 + +y; }, 0), k = Math.pow(2, 32 - p.value), net = Math.floor(n / k) * k, m = t(4294967296 - k);
+      st.textContent = ip.value.trim() + "/" + p.value + (n === net ? " adalah alamat jaringan" : n === net + k - 1 ? " adalah alamat broadcast" : " berada di jaringan " + t(net) + "/" + p.value) + ".";
+      tb.innerHTML = [["Subnet mask", m], ["Alamat jaringan", t(net)], ["Host pertama", t(net + 1)], ["Host terakhir", t(net + k - 2)], ["Broadcast", t(net + k - 1)], ["Jumlah alamat", k.toLocaleString("id-ID")], ["Host yang bisa dipakai", (k - 2).toLocaleString("id-ID")], ["Jaringan berikutnya", net + k > 4294967295 ? "-" : t(net + k)]].map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
+    }
+    ip.oninput = hitung; p.onchange = hitung; hitung();
+  };
+
+  ALAT.mac = function (el) {
+    var N = ["PC-A", "PC-B", "PC-C", "PC-D"], M = ["AA:AA", "BB:BB", "CC:CC", "DD:DD"], tab = {}, o = N.map(function (n, i) { return '<option value="' + i + '">' + n + " (port " + (i + 1) + ")</option>"; }).join("");
+    el.innerHTML = '<h3>Coba: switch belajar alamat MAC</h3><p>Alamat MAC disingkat agar mudah dibaca. Kirim beberapa frame dan amati tabelnya.</p><label for="mc-a">Pengirim</label><select id="mc-a">' + o + '</select><label for="mc-b">Tujuan</label><select id="mc-b">' + o + '</select><div class="kb-tombol-baris"><button type="button" class="kb-tombol">Kirim frame</button><button type="button" class="kb-tombol kb-tombol-sepi">Kosongkan tabel</button></div><p role="status"></p><div class="kb-tabel"><table></table></div>';
+    var a = el.querySelector("#mc-a"), b = el.querySelector("#mc-b"), B = el.querySelectorAll("button"), st = el.querySelector("[role=status]");
+    function tabel() { el.querySelector("table").innerHTML = "<tr><th>Alamat MAC</th><th>Port</th></tr>" + (Object.keys(tab).map(function (i) { return "<tr><td>" + M[i] + " (" + N[i] + ")</td><td>" + (+i + 1) + "</td></tr>"; }).join("") || '<tr><td colspan="2">Masih kosong</td></tr>'); }
+    b.value = "3";
+    B[0].onclick = function () {
+      if (a.value === b.value) { st.textContent = "Pengirim dan tujuan harus berbeda."; return; }
+      var baru = !tab[a.value], kenal = tab[b.value]; tab[a.value] = 1; tabel();
+      st.textContent = (baru ? "Switch mencatat " + N[a.value] + " di port " + (+a.value + 1) + ". " : "") + (kenal ? "Tujuan sudah dikenal: frame hanya dikirim ke port " + (+b.value + 1) + "." : "Tujuan belum dikenal: frame dikirim ke semua port lain (flooding): " + [0, 1, 2, 3].filter(function (i) { return i !== +a.value; }).map(function (i) { return i + 1; }).join(", ") + ".");
+    };
+    B[1].onclick = function () { tab = {}; tabel(); st.textContent = "Tabel kosong, seperti switch yang baru dinyalakan."; }; tabel();
+  };
+
+  ALAT.kanal = function (el) {
+    var o = ""; for (var i = 1; i <= 11; i++) o += "<option>" + i + "</option>";
+    el.innerHTML = '<h3>Coba: atur channel tiga access point</h3><p>Ketiga AP 2,4 GHz berdekatan. Pilih channel agar tidak saling tumpang tindih.</p>' + ["A", "B", "C"].map(function (n) { return '<label for="kn-' + n + '">AP ' + n + '</label><select id="kn-' + n + '">' + o + "</select>"; }).join("") + '<svg class="kb-kanal" viewBox="-12 0 326 110" role="img" aria-label="Grafik channel Wi-Fi"></svg><p role="status"></p>';
+    var S = el.querySelectorAll("select"); S[0].value = 1; S[1].value = 3; S[2].value = 6;
+    function hitung() {
+      var v = [].map.call(S, function (s) { return +s.value; }), g = "", b = [], i;
+      for (i = 1; i <= 11; i++) g += '<text x="' + (40 + (i - 1) * 22) + '" y="106">' + i + "</text>";
+      v.forEach(function (c, k) { var x = 40 + (c - 1) * 22; g += '<path class="k' + k + '" d="M' + (x - 48) + " 90 Q" + (x - 40) + " 25 " + x + " 25 Q" + (x + 40) + " 25 " + (x + 48) + ' 90 Z"/><text x="' + x + '" y="' + (18 - 0) + '">' + (v.indexOf(c) === k ? v.map(function (z, q) { return z === c ? "ABC"[q] : ""; }).join("") : "") + "</text>"; });
+      [[0, 1], [0, 2], [1, 2]].forEach(function (p) { if (Math.abs(v[p[0]] - v[p[1]]) < 5) b.push("AP " + "ABC"[p[0]] + " dan " + "ABC"[p[1]]); });
+      el.querySelector("svg").innerHTML = g; el.querySelector("[role=status]").textContent = b.length ? "Saling mengganggu: " + b.join("; ") + "." : "Bagus! Tidak ada channel yang tumpang tindih.";
+    }
+    S.forEach(function (s) { s.onchange = hitung; }); hitung();
+  };
+
+  ALAT.izin = function (el) {
+    var G = ["Pemilik (u)", "Grup (g)", "Lainnya (o)"], I = [["r", "baca", 4], ["w", "tulis", 2], ["x", "jalankan", 1]], v = [6, 4, 0];
+    el.innerHTML = "<h3>Coba: kalkulator chmod</h3><p>Ketuk izin yang ingin diberikan.</p>" + G.map(function (g, a) { return "<p><b>" + g + '</b></p><div class="kb-tombol-baris">' + I.map(function (i) { return '<button type="button" class="kb-tombol kb-tombol-sepi" data-g="' + a + '" data-n="' + i[2] + '">' + i[0] + " " + i[1] + " (" + i[2] + ")</button>"; }).join("") + "</div>"; }).join("") + '<p role="status"></p>';
+    function gambar() {
+      el.querySelectorAll("[data-g]").forEach(function (b) { b.setAttribute("aria-pressed", !!(v[b.dataset.g] & b.dataset.n)); });
+      el.querySelector("[role=status]").textContent = "chmod " + v.join("") + " berkas.txt → -" + v.map(function (n) { return I.map(function (i) { return n & i[2] ? i[0] : "-"; }).join(""); }).join("") + (v[2] & 2 ? " · Hati-hati: semua orang bisa mengubah berkas ini." : "");
+    }
+    el.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { v[b.dataset.g] ^= b.dataset.n; gambar(); }; }); gambar();
   };
 
   ALAT.tuts = function (el) {

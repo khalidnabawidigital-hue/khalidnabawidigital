@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 11 &amp; 12 – Web &amp; Database Server | ASJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/asj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Memasang dan menguji web server Apache dengan PHP.</li>
+      <li>Membuat virtual host untuk www.sekolahku.sch.id.</li>
+      <li>Mengelola database dan pengguna di MariaDB.</li>
+      <li>Menampilkan data dari database pada halaman PHP.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Apache dan PHP</a></li><li><a href="#b">B. Virtual host</a></li><li><a href="#c">C. MariaDB</a></li><li><a href="#d">D. Menghubungkan PHP dan database</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Gabungan Linux, Apache, MariaDB, dan PHP disebut <strong>LAMP</strong>. Banyak website sekolah dan sistem informasi memakai susunan ini.</p>
+    <ol class="kb-alur"><li><b>Peramban</b>Meminta halaman</li><li><b>Apache</b>Menerima permintaan</li><li><b>PHP</b>Menjalankan program</li><li><b>MariaDB</b>Memberi data</li><li><b>Peramban</b>Menampilkan HTML</li></ol>
+    <h2 id="a">A. Apache dan PHP</h2>
+<pre>sudo apt update
+sudo apt install apache2 php libapache2-mod-php php-mysql
+sudo systemctl status apache2
+php -v</pre>
+    <p>Buka <code>http://192.168.10.1</code> dari client. Halaman bawaan Apache menandakan web server bekerja. HTTP memakai port <strong>80</strong> dan HTTPS memakai port <strong>443</strong>.</p>
+    <div class="kb-tabel"><table><tr><th>Lokasi</th><th>Isi</th></tr><tr><td>/var/www/html</td><td>Folder web bawaan</td></tr><tr><td>/etc/apache2/sites-available</td><td>Daftar konfigurasi situs</td></tr><tr><td>/etc/apache2/sites-enabled</td><td>Situs yang aktif</td></tr><tr><td>/var/log/apache2/error.log</td><td>Catatan kesalahan</td></tr></table></div>
+    <p>Uji PHP dengan <code>/var/www/html/info.php</code> berisi <code>&lt;?php phpinfo();</code>, lalu buka di peramban. <strong>Hapus berkas itu setelah diuji</strong> karena menampilkan rincian server.</p>
+    <h2 id="b">B. Virtual host</h2>
+    <p>Virtual host membuat satu server melayani beberapa situs. Buat folder dan berkas <code>/etc/apache2/sites-available/sekolahku.conf</code>:</p>
+<pre>&lt;VirtualHost *:80&gt;
+    ServerName www.sekolahku.sch.id
+    DocumentRoot /var/www/sekolahku
+    ErrorLog ${APACHE_LOG_DIR}/sekolahku-error.log
+    CustomLog ${APACHE_LOG_DIR}/sekolahku-access.log combined
+&lt;/VirtualHost&gt;</pre>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan mengaktifkan situs", "pengantar": "Berkas sekolahku.conf sudah dibuat.", "langkah": [{"p": "khalid@asj-server01:~$", "t": "Buat folder /var/www/sekolahku.", "j": ["sudo mkdir /var/www/sekolahku", "sudo mkdir -p /var/www/sekolahku"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Aktifkan situs sekolahku.", "j": ["sudo a2ensite sekolahku", "sudo a2ensite sekolahku.conf"], "h": "Enabling site sekolahku."}, {"p": "khalid@asj-server01:~$", "t": "Periksa penulisan konfigurasi Apache.", "j": ["sudo apache2ctl configtest", "sudo apachectl configtest"], "h": "Syntax OK"}, {"p": "khalid@asj-server01:~$", "t": "Muat ulang Apache tanpa memutus pengunjung.", "j": ["sudo systemctl reload apache2"], "h": ""}]}</script></div>
+    <p>Pesan “Could not reliably determine the server's fully qualified domain name” saat configtest hanya peringatan, asalkan diakhiri Syntax OK.</p>
+    <p>Nama www.sekolahku.sch.id dikenali client karena DNS dari Bab 10.</p>
+    <h2 id="c">C. MariaDB</h2>
+<pre>sudo apt install mariadb-server
+sudo mariadb</pre>
+    <p>Di prompt MariaDB, setiap perintah diakhiri <strong>titik koma</strong>.</p>
+<pre>CREATE DATABASE sekolah;
+CREATE USER 'webapp'@'localhost' IDENTIFIED BY 'GantiSandiIni123';
+GRANT SELECT, INSERT, UPDATE, DELETE ON sekolah.* TO 'webapp'@'localhost';
+USE sekolah;
+CREATE TABLE siswa (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  kelas VARCHAR(20) NOT NULL
+);
+INSERT INTO siswa (nama, kelas) VALUES ('Andi', 'XI TKJ'), ('Budi', 'XI TKJ');
+SELECT * FROM siswa;
+EXIT;</pre>
+    <div class="kb-tabel"><table><tr><th>Perintah</th><th>Kegunaan</th></tr><tr><td>SELECT</td><td>Membaca data</td></tr><tr><td>INSERT</td><td>Menambah data</td></tr><tr><td>UPDATE</td><td>Mengubah data</td></tr><tr><td>DELETE</td><td>Menghapus data</td></tr><tr><td>GRANT</td><td>Memberi hak kepada pengguna database</td></tr></table></div>
+    <div class="kb-catatan kuning"><p><strong>UPDATE dan DELETE tanpa WHERE mengubah seluruh tabel.</strong> Tulis syaratnya, misalnya <code>DELETE FROM siswa WHERE id = 2;</code>. Aplikasi web juga jangan memakai akun root database.</p></div>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan SQL", "pengantar": "Database sekolah berisi tabel siswa. Jangan lupa titik koma.", "langkah": [{"p": "MariaDB [(none)]>", "t": "Pilih database sekolah.", "j": ["use sekolah;"], "h": "Database changed"}, {"p": "MariaDB [sekolah]>", "t": "Tampilkan semua data dari tabel siswa.", "j": ["select * from siswa;"], "h": "+----+------+--------+\n| id | nama | kelas  |\n+----+------+--------+\n|  1 | Andi | XI TKJ |\n|  2 | Budi | XI TKJ |\n+----+------+--------+"}, {"p": "MariaDB [sekolah]>", "t": "Ubah kelas menjadi 'XII TKJ' hanya untuk id 1.", "j": ["update siswa set kelas = 'XII TKJ' where id = 1;", "update siswa set kelas='XII TKJ' where id=1;"], "h": "Query OK, 1 row affected"}, {"p": "MariaDB [sekolah]>", "t": "Hapus data dengan id 2.", "j": ["delete from siswa where id = 2;", "delete from siswa where id=2;"], "h": "Query OK, 1 row affected"}, {"p": "MariaDB [sekolah]>", "t": "Keluar dari MariaDB.", "j": ["exit;", "exit", "quit;", "quit"], "h": "Bye"}], "kecil": true}</script></div>
+    <h2 id="d">D. Menghubungkan PHP dan database</h2>
+    <p>Isi <code>/var/www/sekolahku/index.php</code>:</p>
+<pre>&lt;?php
+$db = new mysqli('localhost', 'webapp', 'GantiSandiIni123', 'sekolah');
+$db-&gt;set_charset('utf8mb4');
+$hasil = $db-&gt;query('SELECT nama, kelas FROM siswa ORDER BY nama');
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="id"&gt;
+&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;title&gt;Data Siswa&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Data Siswa&lt;/h1&gt;
+&lt;ul&gt;
+&lt;?php foreach ($hasil as $s): ?&gt;
+  &lt;li&gt;&lt;?= htmlspecialchars($s['nama']) ?&gt; - &lt;?= htmlspecialchars($s['kelas']) ?&gt;&lt;/li&gt;
+&lt;?php endforeach; ?&gt;
+&lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+    <p><code>htmlspecialchars</code> mencegah isi data dijalankan sebagai kode di peramban (XSS). Jika program menerima masukan pengguna, gunakan <strong>prepared statement</strong> agar terhindar dari SQL injection.</p>
+    <div class="kb-tabel"><table><tr><th>Gejala</th><th>Pemeriksaan</th></tr><tr><td>Kode PHP tampil sebagai teks</td><td>Pasang libapache2-mod-php, lalu restart Apache</td></tr><tr><td>404 Not Found</td><td>Periksa DocumentRoot dan nama berkas</td></tr><tr><td>403 Forbidden</td><td>Periksa izin folder dan berkas indeks</td></tr><tr><td>500 Internal Server Error</td><td>Baca error.log situs</td></tr><tr><td>Access denied for user</td><td>Periksa nama, kata sandi, dan GRANT</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Pasang Apache, PHP, dan MariaDB. Uji halaman bawaan dari client.</li><li>Buat virtual host www.sekolahku.sch.id dan buka lewat namanya.</li><li>Buat database, pengguna, dan tabel siswa dengan minimal lima data <strong>fiktif</strong>.</li><li>Tampilkan data dengan PHP, lalu ubah satu data dan muat ulang halamannya.</li><li>Salahkan kata sandi database dengan sengaja, baca error.log, lalu perbaiki. Kumpulkan tangkapan layar dan jelaskan alurnya.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>LAMP terdiri atas Linux, Apache, MariaDB, dan PHP.</li>
+      <li>Virtual host memungkinkan satu server melayani beberapa situs.</li>
+      <li>Aplikasi memakai akun database dengan hak secukupnya.</li>
+      <li>UPDATE dan DELETE harus memakai WHERE.</li>
+      <li>error.log adalah tempat pertama mencari penyebab kesalahan web.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Bagian mana dari alur peramban, Apache, PHP, dan MariaDB yang paling mudah kamu jelaskan?</li>
+      <li>Mengapa data latihan sebaiknya fiktif?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Kepanjangan huruf M pada LAMP di bab ini adalah …</p>
+      <ol>
+        <li>Monitor</li>
+        <li>MariaDB</li>
+        <li>Mikrotik</li>
+        <li>Module</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: LAMP: Linux, Apache, MariaDB, PHP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Port standar HTTP adalah …</p>
+      <ol>
+        <li>80</li>
+        <li>22</li>
+        <li>443</li>
+        <li>3306</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Port 443 dipakai HTTPS.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>3. Folder web bawaan Apache di Ubuntu adalah …</p>
+      <ol>
+        <li>/etc/www</li>
+        <li>/srv/apache</li>
+        <li>/home/html</li>
+        <li>/var/www/html</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Virtual host dapat memakai folder lain.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. Perintah untuk mengaktifkan konfigurasi situs adalah …</p>
+      <ol>
+        <li>sudo mkdir sekolahku</li>
+        <li>sudo a2ensite sekolahku</li>
+        <li>sudo apt sekolahku</li>
+        <li>sudo a2dissite sekolahku</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: a2dissite justru menonaktifkan situs.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>5. Hasil configtest yang benar adalah …</p>
+      <ol>
+        <li>Connection refused</li>
+        <li>404</li>
+        <li>Syntax OK</li>
+        <li>Access denied</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Periksa sebelum memuat ulang Apache.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>6. Bagian virtual host yang menentukan folder situs adalah …</p>
+      <ol>
+        <li>ServerName</li>
+        <li>DocumentRoot</li>
+        <li>CustomLog</li>
+        <li>ErrorLog</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: ServerName menentukan nama domainnya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Berkas info.php harus dihapus setelah diuji karena …</p>
+      <ol>
+        <li>merusak database</li>
+        <li>mematikan Apache</li>
+        <li>menampilkan rincian server</li>
+        <li>menghabiskan disk</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Informasi itu berguna bagi penyerang.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. Perintah SQL untuk membaca data adalah …</p>
+      <ol>
+        <li>SELECT</li>
+        <li>GRANT</li>
+        <li>CREATE</li>
+        <li>INSERT</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: INSERT menambah data.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. DELETE FROM siswa; tanpa WHERE akan …</p>
+      <ol>
+        <li>tidak berpengaruh</li>
+        <li>menghapus satu data</li>
+        <li>menghapus semua data siswa</li>
+        <li>menghapus server</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Selalu tulis syarat WHERE.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Akun database untuk aplikasi web sebaiknya …</p>
+      <ol>
+        <li>memiliki semua hak server</li>
+        <li>dipakai semua orang</li>
+        <li>root tanpa kata sandi</li>
+        <li>memiliki hak secukupnya</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dampaknya terbatas bila aplikasi dibobol.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>11. Peramban menampilkan kode PHP sebagai teks. Penyebab umum …</p>
+      <ol>
+        <li>DNS mati</li>
+        <li>kabel putus</li>
+        <li>tabel kosong</li>
+        <li>modul PHP Apache belum terpasang</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pasang libapache2-mod-php lalu restart Apache.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Fungsi htmlspecialchars pada halaman ini adalah …</p>
+      <ol>
+        <li>mencegah data dijalankan sebagai kode</li>
+        <li>menghubungkan database</li>
+        <li>mengenkripsi kata sandi</li>
+        <li>mempercepat PHP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Ini melindungi dari XSS.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

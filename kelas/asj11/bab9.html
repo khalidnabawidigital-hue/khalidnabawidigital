@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 9 – DHCP Server | ASJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/asj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan kebutuhan IP statis pada server DHCP.</li>
+      <li>Memasang dan mengonfigurasi DHCP server di Ubuntu.</li>
+      <li>Menghubungkan client dan memeriksa alamat yang disewa.</li>
+      <li>Memperbaiki kesalahan umum pada DHCP server.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Menyiapkan jaringan latihan</a></li><li><a href="#b">B. Memasang DHCP server</a></li><li><a href="#c">C. Konfigurasi</a></li><li><a href="#d">D. Masalah umum dan Kea</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>DHCP server</strong> memberikan IP, subnet mask, gateway, dan DNS secara otomatis melalui proses <strong>Discover, Offer, Request, Acknowledge (DORA)</strong>.</p>
+    <h2 id="a">A. Menyiapkan jaringan latihan</h2>
+    <p>Gunakan dua kartu jaringan di VM server:</p>
+    <div class="kb-tabel"><table><tr><th>Adapter</th><th>Mode</th><th>Interface</th><th>Kegunaan</th></tr><tr><td>1</td><td>NAT</td><td>enp0s3</td><td>Internet untuk apt</td></tr><tr><td>2</td><td>Internal Network “sekolah”</td><td>enp0s8</td><td>LAN latihan</td></tr></table></div>
+    <p>Client adalah VM kedua dengan satu adapter pada Internal Network “sekolah”.</p>
+    <div class="kb-catatan kuning"><p><strong>Jangan menguji DHCP server di mode Bridged pada jaringan sekolah.</strong> Server latihanmu dapat memberi IP salah ke komputer lain. Internal Network menjaga latihan tetap terpisah.</p></div>
+    <h3>IP statis dengan Netplan</h3>
+    <p>Nama interface bisa berbeda, periksa dengan <code>ip a</code>. Buat <code>/etc/netplan/60-lan.yaml</code>:</p>
+<pre>network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      addresses:
+        - 192.168.10.1/24</pre>
+<pre>sudo chmod 600 /etc/netplan/60-lan.yaml
+sudo netplan try
+ip a show enp0s8</pre>
+    <p><code>netplan try</code> mengembalikan pengaturan lama secara otomatis bila tidak dikonfirmasi. YAML hanya menerima <strong>spasi</strong>, bukan Tab.</p>
+    <h2 id="b">B. Memasang DHCP server</h2>
+<pre>sudo apt update
+sudo apt install isc-dhcp-server</pre>
+    <p>Layanan mungkin gagal menyala setelah dipasang karena belum dikonfigurasi. Itu wajar.</p>
+    <p>Tentukan interface di <code>/etc/default/isc-dhcp-server</code>:</p>
+<pre>INTERFACESv4="enp0s8"</pre>
+    <p>Salin konfigurasi lama, lalu buat yang baru:</p>
+<pre>sudo mv /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.asli
+sudo nano /etc/dhcp/dhcpd.conf</pre>
+    <h2 id="c">C. Konfigurasi</h2>
+<pre>option domain-name "sekolahku.sch.id";
+option domain-name-servers 192.168.10.1;
+default-lease-time 600;
+max-lease-time 7200;
+authoritative;
+
+subnet 192.168.10.0 netmask 255.255.255.0 {
+  range 192.168.10.100 192.168.10.150;
+  option routers 192.168.10.1;
+}
+
+host printer-tu {
+  hardware ethernet 08:00:27:aa:bb:cc;
+  fixed-address 192.168.10.20;
+}</pre>
+    <div class="kb-tabel"><table><tr><th>Baris</th><th>Artinya</th></tr><tr><td><code>range</code></td><td>Rentang alamat yang dibagikan</td></tr><tr><td><code>option routers</code></td><td>Gateway untuk client</td></tr><tr><td><code>option domain-name-servers</code></td><td>Alamat DNS untuk client</td></tr><tr><td><code>default-lease-time 600</code></td><td>Masa sewa 600 detik atau 10 menit</td></tr><tr><td><code>host</code></td><td>Alamat tetap berdasarkan MAC</td></tr></table></div>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan menyalakan DHCP server", "pengantar": "Berkas konfigurasi sudah diisi. Periksa dan jalankan.", "langkah": [{"p": "khalid@asj-server01:~$", "t": "Uji penulisan konfigurasi /etc/dhcp/dhcpd.conf.", "j": ["sudo dhcpd -t -cf /etc/dhcp/dhcpd.conf", "sudo dhcpd -t"], "h": "Config file: /etc/dhcp/dhcpd.conf\nDatabase file: /var/lib/dhcp/dhcpd.leases\nPID file: /var/run/dhcpd.pid"}, {"p": "khalid@asj-server01:~$", "t": "Restart layanan isc-dhcp-server.", "j": ["sudo systemctl restart isc-dhcp-server"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Periksa statusnya.", "j": ["sudo systemctl status isc-dhcp-server", "systemctl status isc-dhcp-server"], "h": "Active: active (running)"}, {"p": "khalid@asj-server01:~$", "t": "Lihat daftar alamat yang disewa.", "j": ["dhcp-lease-list", "sudo dhcp-lease-list", "cat /var/lib/dhcp/dhcpd.leases", "sudo cat /var/lib/dhcp/dhcpd.leases"], "h": "MAC                IP              hostname       valid until\n08:00:27:4d:12:9e  192.168.10.100  client01       2027-01-12 09:20:00"}]}</script></div>
+    <h3>Menguji client</h3>
+    <p>Atur client memakai IP otomatis. Di Windows jalankan <code>ipconfig /release</code> lalu <code>ipconfig /renew</code>. Di Linux periksa dengan <code>ip a</code>. Client seharusnya mendapat alamat .100 sampai .150.</p>
+    <p>Pada tahap ini client belum bisa internet karena server belum menjadi router. Yang dibuktikan hanyalah pembagian alamat.</p>
+    <h2 id="d">D. Masalah umum dan Kea</h2>
+    <div class="kb-tabel"><table><tr><th>Gejala</th><th>Pemeriksaan</th></tr><tr><td>Service failed</td><td>Jalankan <code>sudo dhcpd -t</code> dan <code>sudo journalctl -u isc-dhcp-server -n 30</code></td></tr><tr><td>No subnet declaration for enp0s8</td><td>IP interface tidak cocok dengan blok subnet</td></tr><tr><td>Client mendapat 169.254.x.x</td><td>Nama Internal Network harus sama dan service harus aktif</td></tr><tr><td>semicolon expected</td><td>Ada titik koma yang tertinggal</td></tr></table></div>
+    <div class="kb-catatan"><p><strong>Mengenal penerusnya.</strong> Pengembang ISC telah menghentikan ISC DHCP pada 2022 dan menggantinya dengan <strong>Kea</strong>. ISC DHCP masih tersedia di Ubuntu dan banyak dipakai untuk belajar, tetapi server baru sebaiknya memakai Kea: <code>sudo apt install kea-dhcp4-server</code>. Jangan menyalakan keduanya bersamaan.</p></div>
+    <p>Contoh <code>/etc/kea/kea-dhcp4.conf</code> dengan hasil yang sama:</p>
+<pre>{
+  "Dhcp4": {
+    "interfaces-config": { "interfaces": [ "enp0s8" ] },
+    "lease-database": { "type": "memfile", "persist": true,
+                        "name": "/var/lib/kea/kea-leases4.csv" },
+    "valid-lifetime": 600,
+    "subnet4": [ {
+      "id": 1,
+      "subnet": "192.168.10.0/24",
+      "pools": [ { "pool": "192.168.10.100 - 192.168.10.150" } ],
+      "option-data": [
+        { "name": "routers", "data": "192.168.10.1" },
+        { "name": "domain-name-servers", "data": "192.168.10.1" }
+      ]
+    } ]
+  }
+}</pre>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Buat snapshot VM, lalu tambahkan adapter Internal Network dan atur IP statis.</li><li>Pasang dan konfigurasikan DHCP server sesuai bagian C.</li><li>Hubungkan VM client dan buktikan IP yang diterima.</li><li>Buat alamat tetap untuk client berdasarkan MAC-nya, lalu buktikan alamatnya berubah.</li><li>Hapus satu titik koma dengan sengaja, baca pesan kesalahannya, lalu perbaiki. Kumpulkan konfigurasi dan tangkapan layar.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Server DHCP memerlukan IP statis pada interface LAN.</li>
+      <li>range menentukan alamat yang dibagikan dan option routers menentukan gateway.</li>
+      <li>Uji konfigurasi dengan dhcpd -t sebelum restart.</li>
+      <li>Latihan DHCP dilakukan di Internal Network agar tidak mengganggu sekolah.</li>
+      <li>Kea adalah penerus ISC DHCP.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Pesan kesalahan apa yang muncul saat praktik? Bagian mana yang membantumu menemukannya?</li>
+      <li>Berapa rentang alamat yang cocok untuk lab dengan 36 komputer?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Server DHCP sebaiknya memakai alamat IP …</p>
+      <ol>
+        <li>APIPA</li>
+        <li>acak</li>
+        <li>broadcast</li>
+        <li>statis</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Client harus selalu menemukan server yang sama.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Mode jaringan VM yang aman untuk latihan DHCP adalah …</p>
+      <ol>
+        <li>Bridged</li>
+        <li>Internal Network</li>
+        <li>langsung ke internet</li>
+        <li>Wi-Fi sekolah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Latihan terpisah dari jaringan sekolah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Berkas konfigurasi utama ISC DHCP adalah …</p>
+      <ol>
+        <li>/etc/apache2/apache2.conf</li>
+        <li>/etc/dhcp/dhcpd.conf</li>
+        <li>/etc/hosts</li>
+        <li>/etc/passwd</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Subnet dan range ditulis di berkas ini.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Baris yang menentukan gateway client adalah …</p>
+      <ol>
+        <li>option domain-name</li>
+        <li>authoritative</li>
+        <li>option routers</li>
+        <li>range</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Gateway disebut routers pada konfigurasi DHCP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. range 192.168.10.100 192.168.10.150 menyediakan …</p>
+      <ol>
+        <li>51 alamat</li>
+        <li>49 alamat</li>
+        <li>50 alamat</li>
+        <li>150 alamat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 150 − 100 + 1 = 51.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Alamat tetap untuk printer ditentukan berdasarkan …</p>
+      <ol>
+        <li>alamat MAC</li>
+        <li>SSID</li>
+        <li>port TCP</li>
+        <li>nama pengguna</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Gunakan blok host dan hardware ethernet.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Perintah memeriksa penulisan konfigurasi adalah …</p>
+      <ol>
+        <li>sudo reboot</li>
+        <li>sudo netplan try</li>
+        <li>sudo dhcpd -t</li>
+        <li>sudo apt update</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pilihan -t hanya menguji, tidak menjalankan layanan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Berkas Netplan harus memakai …</p>
+      <ol>
+        <li>Tab untuk indentasi</li>
+        <li>huruf besar semua</li>
+        <li>tanda kurung siku saja</li>
+        <li>spasi untuk indentasi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: YAML tidak menerima Tab.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Kelebihan netplan try adalah …</p>
+      <ol>
+        <li>menghapus interface</li>
+        <li>kembali otomatis bila tidak dikonfirmasi</li>
+        <li>memasang DHCP</li>
+        <li>menambah RAM</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Berguna agar koneksi tidak terputus permanen.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. default-lease-time 600 berarti masa sewa …</p>
+      <ol>
+        <li>60 hari</li>
+        <li>6 jam</li>
+        <li>10 menit</li>
+        <li>600 menit</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Satuannya detik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Pesan No subnet declaration for enp0s8 berarti …</p>
+      <ol>
+        <li>IP interface tidak cocok dengan subnet</li>
+        <li>kabel terlalu panjang</li>
+        <li>DNS penuh</li>
+        <li>paket terhapus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Interface harus berada di dalam subnet yang ditulis.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>12. Penerus ISC DHCP yang dikembangkan ISC adalah …</p>
+      <ol>
+        <li>BIND</li>
+        <li>Netplan</li>
+        <li>Samba</li>
+        <li>Kea</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: ISC DHCP dihentikan pengembangnya pada 2022.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

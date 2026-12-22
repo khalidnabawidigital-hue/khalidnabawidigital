@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 13 &amp; 14 – FTP &amp; Samba File Server | ASJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/asj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Membandingkan kegunaan FTP dan Samba.</li>
+      <li>Memasang dan mengatur FTP server vsftpd.</li>
+      <li>Membuat folder bersama dengan Samba.</li>
+      <li>Menerapkan izin dan memilih cara transfer yang aman.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. FTP server dengan vsftpd</a></li><li><a href="#b">B. Samba</a></li><li><a href="#c">C. Dua lapis izin</a></li><li><a href="#d">D. Masalah umum</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>File server</strong> menyimpan berkas di satu tempat agar bisa dipakai bersama.</p>
+    <div class="kb-tabel"><table><tr><th></th><th>FTP</th><th>Samba</th></tr><tr><td>Kegunaan</td><td>Mengunggah dan mengunduh berkas</td><td>Folder bersama yang dibuka seperti folder biasa</td></tr><tr><td>Port</td><td>TCP 21 dan port data</td><td>TCP 445</td></tr><tr><td>Aplikasi client</td><td>FileZilla</td><td>File Explorer</td></tr><tr><td>Cocok untuk</td><td>Mengirim berkas ke server</td><td>Kerja harian di LAN</td></tr></table></div>
+    <h2 id="a">A. FTP server dengan vsftpd</h2>
+<pre>sudo apt update
+sudo apt install vsftpd
+sudo cp /etc/vsftpd.conf /etc/vsftpd.conf.asli
+sudo nano /etc/vsftpd.conf</pre>
+    <p>Pastikan baris berikut aktif:</p>
+<pre>anonymous_enable=NO
+local_enable=YES
+write_enable=YES
+chroot_local_user=YES
+allow_writeable_chroot=YES
+pasv_min_port=40000
+pasv_max_port=40100</pre>
+    <div class="kb-tabel"><table><tr><th>Baris</th><th>Artinya</th></tr><tr><td>anonymous_enable=NO</td><td>Pengguna tanpa akun ditolak</td></tr><tr><td>write_enable=YES</td><td>Boleh mengunggah</td></tr><tr><td>chroot_local_user=YES</td><td>Pengguna terkunci di folder home</td></tr><tr><td>pasv_min_port / pasv_max_port</td><td>Rentang port data mode pasif</td></tr></table></div>
+    <p><code>allow_writeable_chroot=YES</code> memudahkan latihan. Di server nyata, lebih aman membuat folder induk yang tidak bisa ditulis dan satu subfolder khusus unggahan.</p>
+<pre>sudo systemctl restart vsftpd
+sudo systemctl status vsftpd</pre>
+    <h3>Mengakses dengan FileZilla</h3>
+    <p>Isi Host 192.168.10.1, username dan password akun Linux, serta port 21. Seret berkas untuk mengunggah.</p>
+    <div class="kb-catatan kuning"><p><strong>FTP biasa tidak dienkripsi.</strong> Kata sandi bisa disadap di jaringan. Gunakan FTP hanya di lab. Untuk pekerjaan nyata, pilih <strong>SFTP</strong> (port 22) yang sudah tersedia bersama OpenSSH, atau FTPS.</p></div>
+    <h2 id="b">B. Samba</h2>
+<pre>sudo apt install samba
+sudo groupadd siswa
+sudo usermod -aG siswa andi
+sudo mkdir -p /srv/samba/tugas
+sudo chown root:siswa /srv/samba/tugas
+sudo chmod 2775 /srv/samba/tugas</pre>
+    <p>Tambahkan di akhir <code>/etc/samba/smb.conf</code>:</p>
+<pre>[tugas]
+   comment = Folder Tugas Siswa
+   path = /srv/samba/tugas
+   browseable = yes
+   read only = no
+   valid users = @siswa
+   create mask = 0664
+   directory mask = 2775</pre>
+    <p>Tanda <code>@</code> pada <code>@siswa</code> berarti grup. Samba memiliki kata sandi sendiri, jadi buat dengan <code>smbpasswd</code>. Akun Linux-nya harus sudah ada.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan mengaktifkan Samba", "pengantar": "Konfigurasi [tugas] sudah ditambahkan.", "langkah": [{"p": "khalid@asj-server01:~$", "t": "Periksa penulisan smb.conf.", "j": ["testparm", "sudo testparm", "testparm -s", "sudo testparm -s"], "h": "Loaded services file OK.\nServer role: ROLE_STANDALONE"}, {"p": "khalid@asj-server01:~$", "t": "Tambahkan andi sebagai pengguna Samba.", "j": ["sudo smbpasswd -a andi"], "h": "New SMB password:\nRetype new SMB password:\nAdded user andi."}, {"p": "khalid@asj-server01:~$", "t": "Restart layanan Samba (smbd).", "j": ["sudo systemctl restart smbd"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Uji: buka folder tugas di 192.168.10.1 sebagai andi memakai smbclient.", "j": ["smbclient //192.168.10.1/tugas -U andi"], "h": "Password for [WORKGROUP\\andi]:\nsmb: \\>"}]}</script></div>
+    <h3>Mengakses dari Windows</h3>
+    <p>Tekan <strong>Windows + R</strong>, lalu ketik <code>\\192.168.10.1\tugas</code>. Masuk dengan akun Samba.</p>
+    <h2 id="c">C. Dua lapis izin</h2>
+    <p>Samba tetap tunduk pada izin Linux. Kalau <code>read only = no</code> tetapi folder Linux tidak memberi izin tulis, pengguna tetap tidak bisa menyimpan.</p>
+    <div class="kb-tabel"><table><tr><th>smb.conf</th><th>Izin Linux grup</th><th>Hasil</th></tr><tr><td>read only = no</td><td>rwx</td><td>Bisa menulis</td></tr><tr><td>read only = no</td><td>r-x</td><td>Tidak bisa menulis</td></tr><tr><td>read only = yes</td><td>rwx</td><td>Tidak bisa menulis</td></tr></table></div>
+    <h2 id="d">D. Masalah umum</h2>
+    <div class="kb-tabel"><table><tr><th>Gejala</th><th>Pemeriksaan</th></tr><tr><td>FTP: 530 Login incorrect</td><td>Username, password, dan shell akun</td></tr><tr><td>FTP: 550 Permission denied</td><td>write_enable dan izin folder</td></tr><tr><td>FTP: berhasil login tetapi daftar berkas kosong lama</td><td>Port pasif 40000–40100 diblokir firewall</td></tr><tr><td>FTP: refusing to run with writable root</td><td>Pengaturan chroot</td></tr><tr><td>Samba: NT_STATUS_ACCESS_DENIED</td><td>Keanggotaan grup dan valid users</td></tr><tr><td>Samba: NT_STATUS_LOGON_FAILURE</td><td>Akun belum dibuat dengan smbpasswd</td></tr></table></div>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Pilih layanan yang tepat", "pengantar": "Kamu administrator server sekolah.", "pilihan": ["Samba", "SFTP", "Web server"], "soal": [["Guru membuka dan mengubah dokumen bersama setiap hari di LAN", 0, "Folder Samba terasa seperti folder biasa."], ["Mengunggah berkas website ke server lewat internet", 1, "SFTP terenkripsi melalui SSH."], ["Orang tua membaca pengumuman dari HP", 2, "Halaman web paling mudah dibuka."], ["Teknisi mengambil berkas log dari rumah melalui jalur terenkripsi", 1, "SFTP melindungi kata sandi dan isi berkas."]]}</script></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Pasang vsftpd, lalu unggah satu berkas dengan FileZilla.</li><li>Buktikan bahwa pengguna tidak bisa keluar dari folder home-nya.</li><li>Buat share Samba <code>tugas</code> untuk grup siswa dan buka dari client.</li><li>Buat share <code>materi</code> yang hanya bisa dibaca. Coba menyimpan berkas dan catat hasilnya.</li><li>Bandingkan login FTP dan SFTP di FileZilla. Kumpulkan konfigurasi, tangkapan layar, dan tabel hasil uji.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>FTP untuk transfer berkas, Samba untuk folder bersama di LAN.</li>
+      <li>chroot mengunci pengguna FTP di folder home-nya.</li>
+      <li>Samba memerlukan akun Linux dan kata sandi dari smbpasswd.</li>
+      <li>Izin Samba dan izin Linux berlaku bersama-sama.</li>
+      <li>SFTP lebih aman daripada FTP biasa.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Layanan mana yang lebih cocok untuk pengumpulan tugas di sekolahmu?</li>
+      <li>Risiko apa yang muncul jika akses anonim diizinkan untuk menulis?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>1. Port kontrol FTP adalah …</p>
+      <ol>
+        <li>445</li>
+        <li>80</li>
+        <li>21</li>
+        <li>22</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Port data memakai port lain.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Port utama Samba adalah …</p>
+      <ol>
+        <li>445</li>
+        <li>53</li>
+        <li>443</li>
+        <li>21</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Samba memakai protokol SMB.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Baris vsftpd untuk menolak pengguna tanpa akun adalah …</p>
+      <ol>
+        <li>listen=NO</li>
+        <li>anonymous_enable=NO</li>
+        <li>local_enable=NO</li>
+        <li>write_enable=NO</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pengguna anonim tidak bisa masuk.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. Fungsi chroot_local_user=YES adalah …</p>
+      <ol>
+        <li>mengunci pengguna di folder home</li>
+        <li>membuat akun baru</li>
+        <li>mengenkripsi data</li>
+        <li>mempercepat unggahan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pengguna tidak bisa melihat folder sistem.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Pengganti FTP yang terenkripsi melalui SSH adalah …</p>
+      <ol>
+        <li>HTTP</li>
+        <li>SFTP</li>
+        <li>Telnet</li>
+        <li>TFTP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: SFTP memakai port 22.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Berkas konfigurasi Samba adalah …</p>
+      <ol>
+        <li>/etc/bind/named.conf</li>
+        <li>/etc/netplan/smb.yaml</li>
+        <li>/etc/vsftpd.conf</li>
+        <li>/etc/samba/smb.conf</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setiap folder bersama ditulis dalam satu bagian.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Kata sandi Samba dibuat dengan …</p>
+      <ol>
+        <li>sudo apt smb andi</li>
+        <li>sudo passwd -l andi</li>
+        <li>testparm andi</li>
+        <li>sudo smbpasswd -a andi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Akun Linux-nya harus sudah ada.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. valid users = @siswa berarti …</p>
+      <ol>
+        <li>hanya anggota grup siswa</li>
+        <li>semua orang</li>
+        <li>akun anonim</li>
+        <li>hanya pengguna bernama siswa</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanda @ menunjukkan grup.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Perintah memeriksa smb.conf adalah …</p>
+      <ol>
+        <li>dhcpd -t</li>
+        <li>testparm</li>
+        <li>named-checkconf</li>
+        <li>sshd -t</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: testparm menampilkan kesalahan penulisan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. smb.conf mengizinkan menulis, tetapi izin Linux grup r-x. Hasilnya …</p>
+      <ol>
+        <li>bisa menyimpan berkas</li>
+        <li>Samba mati</li>
+        <li>folder terhapus</li>
+        <li>tidak bisa menyimpan berkas</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kedua lapis izin harus mengizinkan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Alamat share dari Windows adalah …</p>
+      <ol>
+        <li>ftp://tugas</li>
+        <li>http://192.168.10.1/tugas</li>
+        <li>\\192.168.10.1\tugas</li>
+        <li>/srv/samba/tugas</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Ketik di jendela Run atau File Explorer.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. FTP bisa login, tetapi daftar berkas tidak muncul. Periksa …</p>
+      <ol>
+        <li>warna layar</li>
+        <li>kata sandi Samba</li>
+        <li>port data pasif di firewall</li>
+        <li>record MX</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Mode pasif memerlukan rentang port data.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

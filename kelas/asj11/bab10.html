@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 10 – DNS Server | ASJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/asj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan cara kerja DNS dan jenis record.</li>
+      <li>Memasang BIND9 di Ubuntu Server.</li>
+      <li>Membuat forward zone dan reverse zone sekolahku.sch.id.</li>
+      <li>Menguji DNS dengan dig dan nslookup.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Cara kerja DNS</a></li><li><a href="#b">B. Memasang BIND9</a></li><li><a href="#c">C. Membuat zona</a></li><li><a href="#d">D. Memeriksa dan menguji</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>DNS (Domain Name System)</strong> menerjemahkan nama seperti <code>www.sekolahku.sch.id</code> menjadi alamat IP. DNS memakai port <strong>53</strong>, UDP untuk pertanyaan biasa dan TCP untuk jawaban besar.</p>
+    <h2 id="a">A. Cara kerja DNS</h2>
+    <ol class="kb-alur"><li><b>Client</b>Mencari www.sekolahku.sch.id</li><li><b>Resolver</b>Memeriksa simpanan</li><li><b>Root dan .id</b>Menunjukkan server berikutnya</li><li><b>Server otoritatif</b>Memberi alamat IP</li><li><b>Client</b>Membuka alamat itu</li></ol>
+    <div class="kb-tabel"><table><tr><th>Record</th><th>Kegunaan</th><th>Contoh</th></tr><tr><td>A</td><td>Nama ke IPv4</td><td>www ke 192.168.10.1</td></tr><tr><td>AAAA</td><td>Nama ke IPv6</td><td>www ke 2001:db8::1</td></tr><tr><td>CNAME</td><td>Nama lain</td><td>ftp menuju ns1</td></tr><tr><td>NS</td><td>Server DNS untuk domain</td><td>ns1.sekolahku.sch.id</td></tr><tr><td>MX</td><td>Server email</td><td>mail.sekolahku.sch.id</td></tr><tr><td>PTR</td><td>IP ke nama</td><td>192.168.10.1 ke ns1</td></tr><tr><td>SOA</td><td>Keterangan utama zona</td><td>Serial dan waktu</td></tr></table></div>
+    <div class="kb-catatan"><p>Domain <code>sekolahku.sch.id</code> pada latihan hanya berlaku di jaringan lab. Agar berlaku di internet, domain harus didaftarkan melalui registrar resmi.</p></div>
+    <h2 id="b">B. Memasang BIND9</h2>
+    <p>Server memakai IP 192.168.10.1 seperti di Bab 9.</p>
+<pre>sudo apt update
+sudo apt install bind9 bind9-utils dnsutils</pre>
+    <p>Atur siapa yang boleh bertanya di <code>/etc/bind/named.conf.options</code>:</p>
+<pre>acl lan { 127.0.0.0/8; 192.168.10.0/24; };
+
+options {
+    directory "/var/cache/bind";
+    allow-query { lan; };
+    allow-recursion { lan; };
+    forwarders { 8.8.8.8; 1.1.1.1; };
+};</pre>
+    <p><strong>Forwarders</strong> adalah DNS yang ditanya untuk nama di luar zona kita. Pembatasan ke LAN mencegah server disalahgunakan orang luar.</p>
+    <h2 id="c">C. Membuat zona</h2>
+    <p>Tambahkan ke <code>/etc/bind/named.conf.local</code>:</p>
+<pre>zone "sekolahku.sch.id" {
+    type master;
+    file "/etc/bind/db.sekolahku";
+};
+
+zone "10.168.192.in-addr.arpa" {
+    type master;
+    file "/etc/bind/db.192.168.10";
+};</pre>
+    <p>Nama reverse zone adalah tiga oktet pertama yang <strong>dibalik</strong>: 192.168.10 menjadi 10.168.192.</p>
+    <h3>Forward zone: /etc/bind/db.sekolahku</h3>
+<pre>$TTL 604800
+@   IN  SOA  ns1.sekolahku.sch.id. admin.sekolahku.sch.id. (
+        2027010101 ; serial
+        604800     ; refresh
+        86400      ; retry
+        2419200    ; expire
+        604800 )   ; negative cache
+
+@     IN  NS     ns1.sekolahku.sch.id.
+@     IN  A      192.168.10.1
+ns1   IN  A      192.168.10.1
+www   IN  A      192.168.10.1
+ftp   IN  CNAME  ns1</pre>
+    <h3>Reverse zone: /etc/bind/db.192.168.10</h3>
+<pre>$TTL 604800
+@   IN  SOA  ns1.sekolahku.sch.id. admin.sekolahku.sch.id. (
+        2027010101 604800 86400 2419200 604800 )
+
+@   IN  NS   ns1.sekolahku.sch.id.
+1   IN  PTR  ns1.sekolahku.sch.id.</pre>
+    <div class="kb-catatan kuning"><p><strong>Perhatikan titik di akhir nama lengkap.</strong> Tanpa titik, <code>ns1.sekolahku.sch.id</code> dibaca menjadi ns1.sekolahku.sch.id.sekolahku.sch.id. Naikkan angka <strong>serial</strong> setiap kali zona diubah.</p></div>
+    <h2 id="d">D. Memeriksa dan menguji</h2>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan memeriksa DNS server", "pengantar": "Kedua zona sudah ditulis. Periksa sebelum dijalankan.", "langkah": [{"p": "khalid@asj-server01:~$", "t": "Periksa konfigurasi utama BIND.", "j": ["sudo named-checkconf", "named-checkconf"], "h": "(tidak ada pesan berarti benar)"}, {"p": "khalid@asj-server01:~$", "t": "Periksa zona sekolahku.sch.id pada berkas /etc/bind/db.sekolahku.", "j": ["sudo named-checkzone sekolahku.sch.id /etc/bind/db.sekolahku", "named-checkzone sekolahku.sch.id /etc/bind/db.sekolahku"], "h": "zone sekolahku.sch.id/IN: loaded serial 2027010101\nOK"}, {"p": "khalid@asj-server01:~$", "t": "Restart layanan bernama named.", "j": ["sudo systemctl restart named", "sudo systemctl restart bind9"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Tanya server 192.168.10.1 tentang www.sekolahku.sch.id dengan dig, jawaban singkat.", "j": ["dig @192.168.10.1 www.sekolahku.sch.id +short", "dig +short @192.168.10.1 www.sekolahku.sch.id", "dig @192.168.10.1 +short www.sekolahku.sch.id"], "h": "192.168.10.1"}, {"p": "khalid@asj-server01:~$", "t": "Uji sebaliknya: cari nama dari 192.168.10.1 dengan dig, jawaban singkat.", "j": ["dig @192.168.10.1 -x 192.168.10.1 +short", "dig +short @192.168.10.1 -x 192.168.10.1", "dig -x 192.168.10.1 @192.168.10.1 +short"], "h": "ns1.sekolahku.sch.id."}]}</script></div>
+    <p>Dari client Windows: <code>nslookup www.sekolahku.sch.id 192.168.10.1</code>.</p>
+    <div class="kb-tabel"><table><tr><th>Hasil</th><th>Artinya</th><th>Tindakan</th></tr><tr><td>NXDOMAIN</td><td>Nama tidak ada</td><td>Periksa ejaan, titik, dan serial</td></tr><tr><td>SERVFAIL</td><td>Server gagal memproses</td><td>Periksa zona dan <code>journalctl -u named</code></td></tr><tr><td>REFUSED</td><td>Client tidak diizinkan</td><td>Periksa allow-query</td></tr><tr><td>timed out</td><td>Server tidak menjawab</td><td>Periksa service, IP, dan firewall</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Pasang BIND9, lalu buat forward dan reverse zone.</li><li>Periksa keduanya dengan named-checkconf dan named-checkzone.</li><li>Tambahkan record <code>perpus</code> menuju 192.168.10.30, naikkan serial, lalu uji.</li><li>Pastikan DHCP memberikan DNS 192.168.10.1, lalu uji nama dari client tanpa menyebut alamat server.</li><li>Hapus satu titik di akhir nama, amati hasilnya, lalu perbaiki. Kumpulkan berkas zona dan tangkapan layar.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>DNS menerjemahkan nama menjadi alamat dan memakai port 53.</li>
+      <li>Record A menuju IPv4, CNAME adalah nama lain, dan PTR menerjemahkan IP ke nama.</li>
+      <li>Nama lengkap di berkas zona diakhiri titik.</li>
+      <li>Serial dinaikkan setiap kali zona diubah.</li>
+      <li>Batasi DNS hanya untuk jaringan sendiri.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Apa yang terjadi pada pengguna jika DNS sekolah mati, padahal internet normal?</li>
+      <li>Kesalahan titik atau serial: mana yang lebih sulit kamu temukan? Mengapa?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Fungsi utama DNS adalah …</p>
+      <ol>
+        <li>menyimpan email</li>
+        <li>menerjemahkan nama menjadi alamat IP</li>
+        <li>membagikan IP</li>
+        <li>mengenkripsi disk</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: DHCP yang membagikan alamat IP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Port DNS adalah …</p>
+      <ol>
+        <li>53</li>
+        <li>80</li>
+        <li>67</li>
+        <li>25</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: DNS memakai UDP dan TCP port 53.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Record yang menghubungkan nama ke IPv4 adalah …</p>
+      <ol>
+        <li>MX</li>
+        <li>PTR</li>
+        <li>A</li>
+        <li>AAAA</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: AAAA dipakai untuk IPv6.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>4. Record PTR dipakai untuk …</p>
+      <ol>
+        <li>menentukan IPv6</li>
+        <li>menentukan server email</li>
+        <li>membuat nama lain</li>
+        <li>mencari nama dari alamat IP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: PTR berada di reverse zone.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Nama reverse zone untuk 192.168.20.0/24 adalah …</p>
+      <ol>
+        <li>192.168.20.in-addr.arpa</li>
+        <li>20.168.192.in-addr.arpa</li>
+        <li>20.192.168.in-addr.arpa</li>
+        <li>0.20.168.192.arpa</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tiga oktet pertama ditulis terbalik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>6. Tanda titik di akhir ns1.sekolahku.sch.id. berarti …</p>
+      <ol>
+        <li>nama dihapus</li>
+        <li>nama sudah lengkap</li>
+        <li>komentar</li>
+        <li>akhir berkas</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanpa titik, nama zona ditambahkan lagi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Setelah mengubah zona, angka yang harus dinaikkan adalah …</p>
+      <ol>
+        <li>TTL</li>
+        <li>port</li>
+        <li>retry</li>
+        <li>serial</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Serial menandakan versi zona yang baru.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Perintah memeriksa berkas zona adalah …</p>
+      <ol>
+        <li>named-checkconf</li>
+        <li>sshd -t</li>
+        <li>dhcpd -t</li>
+        <li>named-checkzone</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: named-checkconf memeriksa konfigurasi utama.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Fungsi forwarders adalah …</p>
+      <ol>
+        <li>membagikan IP</li>
+        <li>memblokir DHCP</li>
+        <li>meneruskan pertanyaan di luar zona ke DNS lain</li>
+        <li>menyimpan berkas web</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Contohnya 8.8.8.8 dan 1.1.1.1.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Jawaban NXDOMAIN berarti …</p>
+      <ol>
+        <li>client ditolak</li>
+        <li>kabel putus</li>
+        <li>nama tidak ditemukan</li>
+        <li>server mati</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Periksa ejaan dan record.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. CNAME dipakai untuk …</p>
+      <ol>
+        <li>memberi nama lain pada host</li>
+        <li>menyimpan kata sandi</li>
+        <li>menentukan IP gateway</li>
+        <li>membuat pengguna</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Contohnya ftp menuju ns1.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. allow-recursion dibatasi ke LAN agar …</p>
+      <ol>
+        <li>server tidak disalahgunakan pihak luar</li>
+        <li>IP bertambah</li>
+        <li>nama lebih pendek</li>
+        <li>web lebih berwarna</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: DNS terbuka dapat dipakai untuk serangan.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

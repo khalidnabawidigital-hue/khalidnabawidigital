@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 11 – DHCP | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan fungsi DHCP dan proses DORA.</li>
+      <li>Mengatur komputer sebagai DHCP client.</li>
+      <li>Mengonfigurasi DHCP server pada router Cisco dan MikroTik.</li>
+      <li>Mengatasi masalah umum pada DHCP.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Konsep DHCP</a></li><li><a href="#b">B. DHCP client</a></li><li><a href="#c">C. DHCP server di router Cisco</a></li><li><a href="#d">D. DHCP server di MikroTik</a></li><li><a href="#e">E. Masalah umum</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <h2 id="a">A. Konsep DHCP</h2>
+    <p><strong>DHCP (Dynamic Host Configuration Protocol)</strong> memberikan alamat IP, subnet mask, gateway, dan DNS secara otomatis. Tanpa DHCP, teknisi harus mengisi pengaturan itu satu per satu di setiap perangkat.</p>
+    <h3>Proses DORA</h3>
+    <div class="kb-tabel"><table><tr><th>Tahap</th><th>Pengirim</th><th>Artinya</th></tr><tr><td>Discover</td><td>Client</td><td>“Adakah server DHCP di sini?”</td></tr><tr><td>Offer</td><td>Server</td><td>“Ada. Mau memakai 192.168.10.100?”</td></tr><tr><td>Request</td><td>Client</td><td>“Ya, saya minta alamat itu.”</td></tr><tr><td>Acknowledge</td><td>Server</td><td>“Disetujui, berlaku selama masa sewa.”</td></tr></table></div>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun proses DORA", "isi": ["Discover: client mencari server", "Offer: server menawarkan alamat", "Request: client meminta alamat itu", "Acknowledge: server menyetujui"]}</script></div>
+    <p>DHCP memakai UDP port <strong>67</strong> di server dan <strong>68</strong> di client. Discover dikirim sebagai broadcast, sehingga server harus berada di jaringan yang sama, atau router meneruskannya dengan <strong>DHCP relay</strong>.</p>
+    <h3>Istilah penting</h3>
+    <ul><li><strong>Pool / scope</strong>: rentang alamat yang boleh dibagikan.</li><li><strong>Lease time</strong>: lama sewa alamat. Client memperpanjang sebelum habis.</li><li><strong>Excluded address</strong>: alamat yang tidak boleh dibagikan, misalnya milik router dan printer.</li><li><strong>Reservation</strong>: alamat tetap untuk perangkat tertentu berdasarkan MAC.</li></ul>
+    <h2 id="b">B. DHCP client</h2>
+    <p>Di Windows, pilih <strong>Obtain an IP address automatically</strong>. Gunakan perintah berikut untuk memeriksa:</p>
+<pre>ipconfig /release     melepas alamat
+ipconfig /renew       meminta alamat baru
+ipconfig /all         melihat DHCP Server dan masa sewa</pre>
+    <p>Alamat <strong>169.254.x.x (APIPA)</strong> berarti client tidak mendapat jawaban dari server DHCP.</p>
+    <h2 id="c">C. DHCP server di router Cisco</h2>
+<pre>R1(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.20
+R1(config)# ip dhcp pool LAN-LAB
+R1(dhcp-config)# network 192.168.10.0 255.255.255.0
+R1(dhcp-config)# default-router 192.168.10.1
+R1(dhcp-config)# dns-server 8.8.8.8
+R1(dhcp-config)# end
+R1# show ip dhcp binding</pre>
+    <p>Interface G0/0 harus sudah memiliki alamat 192.168.10.1 dan menyala. Pada contoh ini client pertama mendapat 192.168.10.21.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan DHCP server Cisco", "pengantar": "Interface router sudah diatur. Sekarang buat layanan DHCP untuk 192.168.10.0/24.", "langkah": [{"p": "R1(config)#", "t": "Kecualikan alamat 192.168.10.1 sampai 192.168.10.20.", "j": ["ip dhcp excluded-address 192.168.10.1 192.168.10.20"], "h": ""}, {"p": "R1(config)#", "t": "Buat pool bernama LAN-LAB.", "j": ["ip dhcp pool LAN-LAB"], "h": ""}, {"p": "R1(dhcp-config)#", "t": "Tentukan jaringan 192.168.10.0 dengan mask /24.", "j": ["network 192.168.10.0 255.255.255.0"], "h": ""}, {"p": "R1(dhcp-config)#", "t": "Tentukan gateway 192.168.10.1.", "j": ["default-router 192.168.10.1"], "h": ""}, {"p": "R1(dhcp-config)#", "t": "Tentukan DNS 8.8.8.8.", "j": ["dns-server 8.8.8.8"], "h": ""}, {"p": "R1(dhcp-config)#", "t": "Kembali ke Privileged EXEC.", "j": ["end"], "h": ""}, {"p": "R1#", "t": "Tampilkan daftar alamat yang sudah disewa.", "j": ["show ip dhcp binding", "sh ip dhcp binding"], "h": "IP address       Client-ID/              Lease expiration        Type\n                 Hardware address\n192.168.10.21    0001.42A3.1B01           --                     Automatic\n192.168.10.22    0060.2F55.7C02           --                     Automatic"}], "kecil": true}</script></div>
+    <h2 id="d">D. DHCP server di MikroTik</h2>
+    <p>Cara termudah adalah <strong>IP, DHCP Server, DHCP Setup</strong> di WinBox, lalu ikuti pertanyaannya. Dengan terminal:</p>
+<pre>/ip pool add name=pool-lab ranges=192.168.10.100-192.168.10.200
+/ip dhcp-server add name=dhcp-lab interface=ether2 address-pool=pool-lab disabled=no
+/ip dhcp-server network add address=192.168.10.0/24 gateway=192.168.10.1 dns-server=8.8.8.8
+/ip dhcp-server lease print</pre>
+    <h2 id="e">E. Masalah umum</h2>
+    <div class="kb-tabel"><table><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Tindakan</th></tr><tr><td>Client mendapat 169.254.x.x</td><td>Server mati, salah interface, atau kabel putus</td><td>Periksa interface dan layanan DHCP</td></tr><tr><td>Dapat IP, tetapi tidak bisa internet</td><td>default-router atau DNS salah</td><td>Periksa pengaturan pool</td></tr><tr><td>Sebagian client tidak kebagian</td><td>Pool habis</td><td>Perluas pool atau perpendek lease</td></tr><tr><td>IP conflict</td><td>Alamat statis berada di dalam pool</td><td>Kecualikan alamat tersebut</td></tr><tr><td>IP dari jaringan tak dikenal</td><td>Ada DHCP server liar</td><td>Cari router lain yang terpasang</td></tr></table></div>
+    <div class="kb-catatan kuning"><p><strong>Jangan menancapkan router rumahan ke jaringan sekolah lewat port LAN-nya.</strong> Router itu akan ikut membagikan IP dan mengacaukan seluruh jaringan. Inilah yang disebut rogue DHCP.</p></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Di Packet Tracer, hubungkan satu router, satu switch, dan empat PC.</li><li>Atur interface router dan DHCP server seperti bagian C.</li><li>Ubah semua PC menjadi DHCP, lalu catat alamat yang diterima.</li><li>Tambahkan satu printer dengan IP statis 192.168.10.5. Jelaskan mengapa alamat itu aman dari bentrok.</li><li>Matikan layanan dengan <code>no service dhcp</code>, minta alamat lagi di satu PC, lalu catat IP yang muncul. Nyalakan kembali dengan <code>service dhcp</code>.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>DHCP memberi IP, mask, gateway, dan DNS secara otomatis.</li>
+      <li>Prosesnya adalah Discover, Offer, Request, Acknowledge.</li>
+      <li>Alamat router, server, dan printer dikecualikan dari pool.</li>
+      <li>169.254.x.x menandakan DHCP gagal.</li>
+      <li>Server DHCP liar dapat mengacaukan seluruh jaringan.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Berapa lama lease time yang cocok untuk kelas dengan banyak tamu? Mengapa?</li>
+      <li>Perangkat apa saja di sekolah yang sebaiknya tidak memakai alamat acak dari DHCP?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Fungsi utama DHCP adalah …</p>
+      <ol>
+        <li>memberi pengaturan IP otomatis</li>
+        <li>menerjemahkan nama domain</li>
+        <li>menyaring virus</li>
+        <li>mengenkripsi Wi-Fi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: DHCP juga memberi mask, gateway, dan DNS.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Urutan proses DHCP yang benar adalah …</p>
+      <ol>
+        <li>Discover, Offer, Request, Acknowledge</li>
+        <li>Discover, Request, Offer, Acknowledge</li>
+        <li>Offer, Discover, Request, Acknowledge</li>
+        <li>Request, Offer, Discover, Acknowledge</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Disingkat DORA.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Pesan pertama yang dikirim client adalah …</p>
+      <ol>
+        <li>Release</li>
+        <li>Discover</li>
+        <li>Acknowledge</li>
+        <li>Offer</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Client mencari server dengan broadcast Discover.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Port UDP yang dipakai server DHCP adalah …</p>
+      <ol>
+        <li>80</li>
+        <li>53</li>
+        <li>67</li>
+        <li>68</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Server memakai 67 dan client memakai 68.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>5. Rentang alamat yang boleh dibagikan disebut …</p>
+      <ol>
+        <li>lease</li>
+        <li>gateway</li>
+        <li>trunk</li>
+        <li>pool</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pool disebut juga scope.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>6. Lama client boleh memakai alamat disebut …</p>
+      <ol>
+        <li>uptime</li>
+        <li>lease time</li>
+        <li>TTL DNS</li>
+        <li>ping time</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Client memperpanjang sebelum masa sewa habis.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Perintah Cisco agar alamat router tidak dibagikan adalah …</p>
+      <ol>
+        <li>default-router</li>
+        <li>ip dhcp binding</li>
+        <li>no ip address</li>
+        <li>ip dhcp excluded-address</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Alamat itu dikeluarkan dari pembagian.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Di pool DHCP Cisco, gateway ditentukan dengan …</p>
+      <ol>
+        <li>dns-server</li>
+        <li>default-gateway</li>
+        <li>ip route</li>
+        <li>default-router</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: default-router dikirim ke client sebagai gateway.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Client mendapat 169.254.8.20. Langkah pertama adalah …</p>
+      <ol>
+        <li>membeli router baru</li>
+        <li>memasang ulang peramban</li>
+        <li>memeriksa sambungan ke server DHCP</li>
+        <li>mengganti DNS</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: APIPA berarti server DHCP tidak menjawab.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Agar printer selalu mendapat IP yang sama dari DHCP, gunakan …</p>
+      <ol>
+        <li>loopback</li>
+        <li>flooding</li>
+        <li>reservation</li>
+        <li>APIPA</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Reservation mengikat alamat IP dengan MAC.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Seluruh PC tiba-tiba mendapat IP 192.168.0.x, padahal jaringan sekolah 192.168.10.x. Penyebabnya …</p>
+      <ol>
+        <li>monitor rusak</li>
+        <li>ada DHCP server liar</li>
+        <li>kabel straight</li>
+        <li>DNS lambat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router lain ikut membagikan alamat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Perintah Windows untuk meminta alamat baru adalah …</p>
+      <ol>
+        <li>ipconfig /renew</li>
+        <li>ipconfig /flushdns</li>
+        <li>tracert</li>
+        <li>ping renew</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Biasanya dijalankan setelah ipconfig /release.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

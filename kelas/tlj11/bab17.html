@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 17 – Mini Project | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Merencanakan proyek jaringan kecil secara berkelompok.</li>
+      <li>Memasang router, switch, PC, dan access point.</li>
+      <li>Mengonfigurasi DHCP dan akses internet.</li>
+      <li>Menguji dan mendokumentasikan hasil proyek.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Pembagian peran</a></li><li><a href="#b">B. Rancangan</a></li><li><a href="#c">C. Pemasangan dan konfigurasi</a></li><li><a href="#d">D. Penilaian</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Kelompok membangun jaringan kecil yang nyata: <strong>1 router, 1 switch, beberapa PC, 1 access point, DHCP, dan internet</strong>. Kalau perangkat terbatas, gunakan Packet Tracer atau bergantian.</p>
+    <h2 id="a">A. Pembagian peran</h2>
+    <div class="kb-tabel"><table><tr><th>Peran</th><th>Tugas</th></tr><tr><td>Ketua</td><td>Mengatur jadwal dan memeriksa kemajuan</td></tr><tr><td>Teknisi kabel</td><td>Membuat dan menguji kabel UTP</td></tr><tr><td>Admin jaringan</td><td>Mengatur router, DHCP, dan AP</td></tr><tr><td>Dokumentasi</td><td>Membuat diagram, tabel IP, foto, dan log</td></tr></table></div>
+    <p>Setiap anggota harus bisa menjelaskan seluruh jaringan, bukan hanya bagiannya.</p>
+    <h2 id="b">B. Rancangan</h2>
+    <ol class="kb-alur"><li><b>Internet</b>Modem atau jaringan sekolah</li><li><b>Router</b>ether1 WAN, ether2 LAN</li><li><b>Switch</b>Pusat LAN</li><li><b>PC dan AP</b>Mendapat IP dari DHCP</li></ol>
+    <div class="kb-tabel"><table><tr><th>Perangkat</th><th>Alamat</th><th>Keterangan</th></tr><tr><td>Router ether1</td><td>Otomatis dari atas</td><td>Menuju internet</td></tr><tr><td>Router ether2</td><td>192.168.50.1/24</td><td>Gateway LAN</td></tr><tr><td>Access point</td><td>192.168.50.2/24</td><td>Mode AP, DHCP mati</td></tr><tr><td>PC dan HP</td><td>192.168.50.100 – .200</td><td>DHCP</td></tr></table></div>
+    <div class="kb-catatan kuning"><p><strong>Sebelum memilih 192.168.50.0/24,</strong> pastikan jaringan sekolah tidak memakai alamat yang sama. Kalau alamat WAN dan LAN sama, router tidak bisa menentukan jalur.</p></div>
+    <h3>Alat dan bahan</h3>
+    <p>Router MikroTik, switch, AP, minimal 2 PC, kabel UTP Cat5e, konektor RJ45, tang crimping, LAN tester, dan label.</p>
+    <h2 id="c">C. Pemasangan dan konfigurasi</h2>
+    <ol><li>Buat kabel straight T568B dan uji semuanya dengan LAN tester.</li><li>Pasang perangkat, lalu beri label.</li><li>Buka WinBox dan hubungkan lewat alamat MAC. Pastikan router latihan tidak memakai konfigurasi bawaan yang bentrok.</li><li>Atur router dengan perintah berikut:</li></ol>
+<pre>/system identity set name=RT-KEL1
+/ip dhcp-client add interface=ether1 disabled=no
+/ip address add address=192.168.50.1/24 interface=ether2
+/ip pool add name=pool-lan ranges=192.168.50.100-192.168.50.200
+/ip dhcp-server add name=dhcp-lan interface=ether2 address-pool=pool-lan disabled=no
+/ip dhcp-server network add address=192.168.50.0/24 gateway=192.168.50.1 dns-server=192.168.50.1
+/ip dns set allow-remote-requests=yes servers=8.8.8.8,1.1.1.1
+/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade</pre>
+    <p>Perintah terakhir adalah <strong>NAT masquerade</strong>. Tanpa itu, PC mendapat IP dan bisa ping router, tetapi tidak bisa internet.</p>
+    <ol><li>Amankan router: beri kata sandi admin dan tolak DNS dari arah internet.</li></ol>
+<pre>/user set admin password="GantiSandiIni123"
+/ip firewall filter add chain=input in-interface=ether1 protocol=udp dst-port=53 action=drop
+/ip firewall filter add chain=input in-interface=ether1 protocol=tcp dst-port=53 action=drop</pre>
+    <ol><li>Atur AP: mode Access Point, IP 192.168.50.2, DHCP mati, SSID nama kelompok, dan WPA2/WPA3.</li></ol>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun pengujian dari yang paling dasar", "isi": ["Semua kabel lulus LAN tester", "PC mendapat IP 192.168.50.x", "Ping 192.168.50.1 berhasil", "Ping 8.8.8.8 berhasil", "Situs web terbuka", "HP lewat Wi-Fi juga bisa internet"]}</script></div>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Proyek bermasalah. Bagian mana yang diperiksa?", "pengantar": "Pilih bagian yang paling mungkin.", "pilihan": ["Kabel", "DHCP", "NAT", "DNS", "Access point"], "soal": [["PC mendapat 169.254.x.x padahal lampu port menyala", 1, "PC tidak menerima alamat dari server."], ["PC bisa ping router, router bisa ping 8.8.8.8, PC tidak bisa ping 8.8.8.8", 2, "Alamat lokal belum diterjemahkan ke alamat WAN."], ["Ping 8.8.8.8 dari PC berhasil, tetapi situs tidak terbuka", 3, "Terjemahan nama gagal."], ["PC kabel lancar, HP tidak menemukan SSID", 4, "Radio atau SSID di AP belum aktif."], ["Lampu port switch untuk satu PC mati", 0, "Sambungan fisiknya bermasalah."]]}</script></div>
+    <h2 id="d">D. Penilaian</h2>
+    <div class="kb-tabel"><table><tr><th>Bagian</th><th>Bobot</th></tr><tr><td>Rancangan dan pembagian IP</td><td>15%</td></tr><tr><td>Kerapian kabel dan label</td><td>20%</td></tr><tr><td>Konfigurasi berjalan</td><td>30%</td></tr><tr><td>Pengujian dan perbaikan</td><td>15%</td></tr><tr><td>Dokumentasi</td><td>10%</td></tr><tr><td>Kerja sama</td><td>10%</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Pertemuan 1: bagi peran, gambar rancangan, dan minta persetujuan guru.</li><li>Pertemuan 2: buat dan uji kabel, pasang perangkat, lalu beri label.</li><li>Pertemuan 3: konfigurasikan router, DHCP, NAT, dan AP.</li><li>Pertemuan 4: jalankan seluruh pengujian, perbaiki, lalu cadangkan konfigurasi.</li><li>Kumpulkan laporan berisi diagram, tabel IP, foto, hasil uji, log gangguan, dan peran setiap anggota. Hapus kata sandi dari laporan.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Rancangan disetujui sebelum perangkat dipasang.</li>
+      <li>Alamat LAN tidak boleh sama dengan alamat WAN.</li>
+      <li>NAT masquerade membuat IP privat bisa mengakses internet.</li>
+      <li>AP memakai DHCP dari router, jadi DHCP di AP dimatikan.</li>
+      <li>Pengujian berurutan memudahkan pencarian kesalahan.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Apa kontribusi terbesarmu dalam kelompok?</li>
+      <li>Kalau proyek diulang, apa yang akan kamu lakukan lebih awal?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Perangkat yang menghubungkan LAN proyek ke internet adalah …</p>
+      <ol>
+        <li>LAN tester</li>
+        <li>router</li>
+        <li>patch panel</li>
+        <li>switch</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router memiliki sisi WAN dan LAN.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>2. PC mendapat IP dan bisa ping router, router bisa internet, tetapi PC tidak bisa. Yang belum diatur biasanya …</p>
+      <ol>
+        <li>SSID</li>
+        <li>label kabel</li>
+        <li>hostname</li>
+        <li>NAT masquerade</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: IP privat harus diterjemahkan ke alamat WAN.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Aturan NAT masquerade dipasang pada interface keluar menuju …</p>
+      <ol>
+        <li>access point</li>
+        <li>internet (ether1)</li>
+        <li>LAN (ether2)</li>
+        <li>printer</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: out-interface adalah sisi WAN.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. AP dalam proyek ini memakai DHCP …</p>
+      <ol>
+        <li>miliknya sendiri</li>
+        <li>dari switch unmanaged</li>
+        <li>dari router</li>
+        <li>dari PC siswa</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: DHCP di AP dimatikan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. WAN mendapat 192.168.50.20/24 dan LAN juga 192.168.50.0/24. Tindakannya …</p>
+      <ol>
+        <li>ganti jaringan LAN</li>
+        <li>ganti SSID</li>
+        <li>matikan switch</li>
+        <li>tambah kabel</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dua sisi router harus berbeda jaringan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Alat untuk memastikan kabel UTP benar adalah …</p>
+      <ol>
+        <li>obeng</li>
+        <li>tang potong</li>
+        <li>WinBox</li>
+        <li>LAN tester</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dilakukan sebelum kabel dipasang.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Aplikasi untuk mengatur router MikroTik adalah …</p>
+      <ol>
+        <li>VirtualBox</li>
+        <li>WinBox</li>
+        <li>diagrams.net</li>
+        <li>PuTTYgen</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: WinBox bisa terhubung lewat alamat MAC.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. Pool 192.168.50.100–192.168.50.200 menyediakan …</p>
+      <ol>
+        <li>101 alamat</li>
+        <li>100 alamat</li>
+        <li>99 alamat</li>
+        <li>200 alamat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 200 − 100 + 1 = 101.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. Alamat AP 192.168.50.2 aman dari bentrok karena …</p>
+      <ol>
+        <li>memakai Wi-Fi</li>
+        <li>termasuk broadcast</li>
+        <li>sama dengan gateway</li>
+        <li>berada di luar pool DHCP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pool dimulai dari .100.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. DNS dari arah internet ditolak di router agar …</p>
+      <ol>
+        <li>Wi-Fi lebih jauh</li>
+        <li>kabel lebih awet</li>
+        <li>router tidak disalahgunakan orang luar</li>
+        <li>PC tidak dapat IP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: allow-remote-requests harus dilindungi firewall.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Pengujian setelah PC mendapat IP adalah …</p>
+      <ol>
+        <li>membuka situs</li>
+        <li>mengganti kabel</li>
+        <li>ping gateway</li>
+        <li>mencetak laporan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Uji dari yang terdekat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Laporan proyek tidak boleh memuat …</p>
+      <ol>
+        <li>kata sandi router dan Wi-Fi</li>
+        <li>diagram jaringan</li>
+        <li>tabel IP</li>
+        <li>foto pemasangan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kata sandi adalah rahasia.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 18 – Final Project | ASJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/asj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Merencanakan server produksi untuk kebutuhan sekolah.</li>
+      <li>Mengintegrasikan SSH, DHCP, DNS, web, database, FTP, dan Samba.</li>
+      <li>Mengamankan, mencadangkan, dan menguji seluruh layanan.</li>
+      <li>Mendokumentasikan serta mempresentasikan server.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Skenario</a></li><li><a href="#b">B. Rancangan</a></li><li><a href="#c">C. Pengujian akhir</a></li><li><a href="#d">D. Laporan dan penilaian</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Proyek akhir menggabungkan seluruh materi menjadi satu <strong>server sekolah</strong> yang siap dipakai. Nilainya bukan hanya dari layanan yang menyala, tetapi juga keamanan, pengujian, dan dokumentasinya.</p>
+    <h2 id="a">A. Skenario</h2>
+    <p>SMK Sekolahku memerlukan server untuk satu lab. Siswa harus otomatis mendapat IP, membuka www.sekolahku.sch.id, dan mengumpulkan tugas di folder bersama. Administrator mengelola server dari jauh.</p>
+    <div class="kb-tabel"><table><tr><th>Layanan</th><th>Program</th><th>Hasil yang diminta</th><th>Bab</th></tr><tr><td>Remote</td><td>OpenSSH</td><td>Login dengan kunci</td><td>7</td></tr><tr><td>DHCP</td><td>ISC DHCP atau Kea</td><td>IP .100 – .150</td><td>9</td></tr><tr><td>DNS</td><td>BIND9</td><td>www dan ftp dikenali</td><td>10</td></tr><tr><td>Web dan database</td><td>Apache, PHP, MariaDB</td><td>Data tampil dari database</td><td>11</td></tr><tr><td>FTP</td><td>vsftpd</td><td>Unggah berhasil, anonim ditolak</td><td>13</td></tr><tr><td>Folder bersama</td><td>Samba</td><td>Hanya grup siswa</td><td>13</td></tr><tr><td>Backup</td><td>Skrip dan cron</td><td>Pemulihan terbukti</td><td>15</td></tr><tr><td>Firewall</td><td>UFW</td><td>Hanya port yang perlu</td><td>17</td></tr></table></div>
+    <h2 id="b">B. Rancangan</h2>
+    <div class="kb-tabel"><table><tr><th>Bagian</th><th>Nilai</th></tr><tr><td>Hostname</td><td>asj-server01</td></tr><tr><td>Sistem operasi</td><td>Ubuntu Server 26.04 LTS</td></tr><tr><td>enp0s3</td><td>NAT, internet</td></tr><tr><td>enp0s8</td><td>Internal Network, 192.168.10.1/24</td></tr><tr><td>Domain latihan</td><td>sekolahku.sch.id</td></tr><tr><td>Pool DHCP</td><td>192.168.10.100 – .150</td></tr><tr><td>VM server</td><td>Disarankan 2 inti CPU, 2–4 GB RAM, disk 25 GB</td></tr></table></div>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun urutan membangun server", "isi": ["Snapshot awal dan pembaruan sistem", "IP statis dan SSH", "DHCP dan DNS", "Apache, PHP, dan MariaDB", "FTP dan Samba", "Firewall", "Backup dan uji pemulihan", "Pengujian menyeluruh dari client"]}</script></div>
+    <p>Uji setiap layanan <strong>sebelum</strong> memasang yang berikutnya. Firewall dinyalakan setelah layanan terbukti berjalan, agar penyebab masalah mudah ditemukan.</p>
+    <div class="kb-catatan"><p>Satu server untuk semua layanan cocok untuk belajar. Di dunia kerja, layanan penting biasanya dipisah ke beberapa server agar satu gangguan tidak menghentikan semuanya.</p></div>
+    <h3>Aturan firewall proyek</h3>
+<pre>sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw limit OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow from 192.168.10.0/24 to any port 53
+sudo ufw allow in on enp0s8 to any port 67 proto udp
+sudo ufw allow from 192.168.10.0/24 to any app Samba
+sudo ufw allow from 192.168.10.0/24 to any port 21 proto tcp
+sudo ufw allow from 192.168.10.0/24 to any port 40000:40100 proto tcp
+sudo ufw enable</pre>
+    <h2 id="c">C. Pengujian akhir</h2>
+    <div class="kb-tabel"><table><tr><th>No.</th><th>Uji dari client</th><th>Hasil yang benar</th></tr><tr><td>1</td><td><code>ipconfig /all</code></td><td>IP .100–.150, DNS 192.168.10.1</td></tr><tr><td>2</td><td><code>nslookup www.sekolahku.sch.id</code></td><td>192.168.10.1</td></tr><tr><td>3</td><td>Buka http://www.sekolahku.sch.id</td><td>Data dari MariaDB tampil</td></tr><tr><td>4</td><td><code>ssh khalid@192.168.10.1</code></td><td>Login dengan kunci</td></tr><tr><td>5</td><td>FileZilla sebagai anonymous</td><td>Ditolak</td></tr><tr><td>6</td><td><code>\\192.168.10.1\tugas</code> sebagai siswa</td><td>Bisa menyimpan</td></tr><tr><td>7</td><td>Samba dengan akun di luar grup</td><td>Ditolak</td></tr><tr><td>8</td><td>Port 3306 dari client</td><td>Tertutup</td></tr><tr><td>9</td><td>Restart server</td><td>Semua layanan menyala sendiri</td></tr><tr><td>10</td><td>Pulihkan backup ke database uji</td><td>Jumlah data sama</td></tr></table></div>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Pemeriksaan sebelum presentasi", "pengantar": "Pastikan server siap setelah dinyalakan ulang.", "langkah": [{"p": "khalid@asj-server01:~$", "t": "Tampilkan daftar layanan yang gagal.", "j": ["systemctl --failed", "sudo systemctl --failed"], "h": "0 loaded units listed."}, {"p": "khalid@asj-server01:~$", "t": "Periksa pemakaian disk.", "j": ["df -h"], "h": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  7.1G   17G  31% /"}, {"p": "khalid@asj-server01:~$", "t": "Lihat port yang sedang dipakai layanan.", "j": ["sudo ss -tulpn", "sudo ss -tulnp", "sudo ss -tunlp"], "h": "(SSH 22, DNS 53, DHCP 67, HTTP 80, FTP 21, Samba 445, MariaDB 127.0.0.1:3306)"}, {"p": "khalid@asj-server01:~$", "t": "Periksa aturan firewall.", "j": ["sudo ufw status", "sudo ufw status verbose", "sudo ufw status numbered"], "h": "Status: active"}]}</script></div>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Server bermasalah. Layanan mana yang diperiksa?", "pengantar": "Pilih yang paling mungkin.", "pilihan": ["DHCP", "DNS", "Apache/PHP", "MariaDB", "Firewall"], "soal": [["Client mendapat 169.254.x.x", 0, "Tidak ada alamat dari server."], ["http://192.168.10.1 terbuka, www.sekolahku.sch.id tidak", 1, "Nama tidak diterjemahkan."], ["Halaman menampilkan Access denied for user webapp", 3, "Akun atau kata sandi database salah."], ["Samba berjalan sampai UFW dinyalakan", 4, "Port Samba belum diizinkan."], ["Peramban menampilkan kode PHP sebagai teks", 2, "Modul PHP belum aktif."]]}</script></div>
+    <h2 id="d">D. Laporan dan penilaian</h2>
+    <p>Laporan memuat: rancangan, tabel IP dan port, berkas konfigurasi, tabel hasil uji, kendala dan solusinya, serta cara backup dan pemulihan. <strong>Sensor kata sandi dan jangan menyertakan private key.</strong></p>
+    <div class="kb-tabel"><table><tr><th>Aspek</th><th>Bobot</th></tr><tr><td>Layanan berfungsi</td><td>35%</td></tr><tr><td>Keamanan (izin, SSH, firewall)</td><td>20%</td></tr><tr><td>Pengujian dan troubleshooting</td><td>15%</td></tr><tr><td>Backup dan pemulihan</td><td>10%</td></tr><tr><td>Dokumentasi</td><td>10%</td></tr><tr><td>Presentasi dan tanya jawab</td><td>10%</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Tahap 1: buat rancangan, tabel IP, dan tabel port. Minta persetujuan guru.</li><li>Tahap 2: bangun server sesuai urutan. Buat snapshot setelah setiap tahap berhasil.</li><li>Tahap 3: terapkan firewall dan backup, lalu jalankan sepuluh uji akhir.</li><li>Tahap 4: tukar server dengan kelompok lain untuk diuji. Perbaiki temuan mereka.</li><li>Tahap 5: presentasikan hasil dan kumpulkan laporan PDF.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Bangun layanan bertahap dan uji satu per satu.</li>
+      <li>DHCP memberi DNS, DNS mengenalkan nama web, dan web membaca database.</li>
+      <li>Buka hanya port yang diperlukan dan batasi untuk LAN.</li>
+      <li>Layanan harus tetap menyala setelah server dinyalakan ulang.</li>
+      <li>Dokumentasi dan pemulihan adalah bagian dari server yang siap pakai.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Layanan mana yang paling kamu kuasai? Mana yang perlu dilatih sebelum PKL?</li>
+      <li>Kalau server ini dipakai sungguhan, apa yang akan kamu perbaiki lebih dulu?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Langkah pertama proyek server adalah …</p>
+      <ol>
+        <li>membuat presentasi</li>
+        <li>memasang semua layanan sekaligus</li>
+        <li>menyalakan firewall</li>
+        <li>membuat rancangan dan tabel IP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Rancangan mengurangi kesalahan saat pemasangan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Client mengenali www.sekolahku.sch.id karena …</p>
+      <ol>
+        <li>FTP anonim</li>
+        <li>DHCP memberi alamat DNS server</li>
+        <li>Samba aktif</li>
+        <li>MariaDB terbuka</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Client bertanya kepada DNS yang diberikan DHCP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>3. Alasan memasang layanan satu per satu adalah …</p>
+      <ol>
+        <li>server lebih lambat</li>
+        <li>tidak perlu pengujian</li>
+        <li>disk lebih penuh</li>
+        <li>penyebab masalah mudah ditemukan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Uji layanan sebelum melanjutkan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. Situs terbuka lewat IP, tetapi tidak lewat nama. Periksa …</p>
+      <ol>
+        <li>DNS</li>
+        <li>Samba</li>
+        <li>cron</li>
+        <li>MariaDB</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Web server sudah bekerja.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Samba berhenti bisa diakses tepat setelah UFW dinyalakan. Penyebabnya …</p>
+      <ol>
+        <li>DNS salah</li>
+        <li>port Samba belum diizinkan</li>
+        <li>disk rusak</li>
+        <li>PHP belum terpasang</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tambahkan aturan Samba untuk LAN.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Hasil uji port 3306 dari client yang benar adalah …</p>
+      <ol>
+        <li>tertutup</li>
+        <li>meminta kata sandi FTP</li>
+        <li>terbuka</li>
+        <li>menampilkan web</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Database hanya diakses dari server sendiri.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Agar layanan menyala setelah server restart, gunakan …</p>
+      <ol>
+        <li>ufw deny</li>
+        <li>systemctl enable</li>
+        <li>apt remove</li>
+        <li>systemctl stop</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: enable mengaktifkan layanan saat boot.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Perintah untuk melihat layanan yang gagal adalah …</p>
+      <ol>
+        <li>ls -l</li>
+        <li>df -h</li>
+        <li>whoami</li>
+        <li>systemctl --failed</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Daftar kosong berarti tidak ada unit yang gagal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Bukti bahwa backup berhasil adalah …</p>
+      <ol>
+        <li>disk masih kosong</li>
+        <li>cron terpasang</li>
+        <li>data dapat dipulihkan ke database uji</li>
+        <li>berkasnya bernama backup</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pemulihan adalah pengujian yang sebenarnya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Yang tidak boleh dimasukkan ke laporan adalah …</p>
+      <ol>
+        <li>diagram</li>
+        <li>hasil pengujian</li>
+        <li>private key dan kata sandi</li>
+        <li>tabel port</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Keduanya memberi akses ke server.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Di dunia kerja, layanan sering dipisah ke beberapa server agar …</p>
+      <ol>
+        <li>satu gangguan tidak menghentikan semuanya</li>
+        <li>kata sandi sama</li>
+        <li>tidak perlu backup</li>
+        <li>kabel lebih banyak</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Risikonya tersebar.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. Setelah proyek diuji kelompok lain dan ada temuan, langkahnya …</p>
+      <ol>
+        <li>mengabaikannya</li>
+        <li>menghapus temuan</li>
+        <li>memperbaiki, menguji ulang, lalu mencatat</li>
+        <li>mengganti kelompok</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Perbaikan harus dibuktikan dan didokumentasikan.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

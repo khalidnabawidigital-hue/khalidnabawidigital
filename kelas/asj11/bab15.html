@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 15 &amp; 16 – Backup, Restore &amp; Monitoring | ASJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/asj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menyusun rencana backup dengan aturan 3-2-1.</li>
+      <li>Mencadangkan database, website, dan konfigurasi.</li>
+      <li>Memulihkan data dan membuktikan hasilnya.</li>
+      <li>Memantau CPU, RAM, dan penyimpanan server.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Rencana backup</a></li><li><a href="#b">B. Mencadangkan</a></li><li><a href="#c">C. Memulihkan</a></li><li><a href="#d">D. Monitoring</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Disk bisa rusak, berkas bisa terhapus, dan ransomware bisa mengunci data. <strong>Backup</strong> adalah salinan untuk memulihkan data. Backup yang belum pernah diuji belum bisa dipercaya.</p>
+    <h2 id="a">A. Rencana backup</h2>
+    <p><strong>Aturan 3-2-1:</strong> tiga salinan data, di dua jenis media, dan satu di lokasi berbeda.</p>
+    <div class="kb-tabel"><table><tr><th>Jenis</th><th>Yang disalin</th><th>Kelebihan</th><th>Kekurangan</th></tr><tr><td>Full</td><td>Semua data</td><td>Pemulihan mudah</td><td>Lama dan besar</td></tr><tr><td>Incremental</td><td>Perubahan sejak backup terakhir</td><td>Cepat dan kecil</td><td>Pemulihan perlu seluruh rangkaian</td></tr><tr><td>Differential</td><td>Perubahan sejak full terakhir</td><td>Pemulihan perlu dua berkas</td><td>Makin lama makin besar</td></tr></table></div>
+    <ul><li><strong>RPO</strong>: berapa banyak data yang boleh hilang. Backup harian berarti maksimal sekitar satu hari.</li><li><strong>RTO</strong>: berapa lama layanan boleh berhenti sampai pulih.</li></ul>
+    <p>Snapshot VM berguna sebelum mencoba perubahan, tetapi tidak menggantikan backup karena berada di disk yang sama.</p>
+    <h2 id="b">B. Mencadangkan</h2>
+    <h3>Database</h3>
+<pre>sudo mkdir -p /var/backups/sekolah
+sudo chmod 700 /var/backups/sekolah
+sudo sh -c 'mariadb-dump --single-transaction sekolah &gt; /var/backups/sekolah/sekolah.sql'</pre>
+    <h3>Website dan konfigurasi</h3>
+<pre>sudo tar -czf /var/backups/sekolah/web.tar.gz -C /var/www sekolahku
+sudo tar -czf /var/backups/sekolah/etc.tar.gz -C / etc</pre>
+    <div class="kb-tabel"><table><tr><th>Pilihan tar</th><th>Artinya</th></tr><tr><td>c</td><td>Membuat arsip</td></tr><tr><td>x</td><td>Membuka arsip</td></tr><tr><td>t</td><td>Melihat isi arsip</td></tr><tr><td>z</td><td>Kompresi gzip</td></tr><tr><td>f</td><td>Nama berkas arsip</td></tr></table></div>
+    <h3>Backup otomatis</h3>
+    <p>Buat <code>/usr/local/sbin/backup-sekolah.sh</code>:</p>
+<pre>#!/bin/bash
+set -euo pipefail
+umask 077
+TUJUAN=/var/backups/sekolah
+TANGGAL=$(date +%F_%H%M)
+mkdir -p "$TUJUAN"
+mariadb-dump --single-transaction sekolah &gt; "$TUJUAN/db_$TANGGAL.sql"
+tar -czf "$TUJUAN/web_$TANGGAL.tar.gz" -C /var/www sekolahku
+tar -czf "$TUJUAN/etc_$TANGGAL.tar.gz" -C / etc
+find "$TUJUAN" -type f -mtime +7 -delete
+echo "Backup selesai: $TANGGAL"</pre>
+<pre>sudo chmod 700 /usr/local/sbin/backup-sekolah.sh
+sudo /usr/local/sbin/backup-sekolah.sh
+sudo crontab -e</pre>
+    <p>Tambahkan baris ini agar berjalan setiap hari pukul 01.00:</p>
+<pre>0 1 * * * /usr/local/sbin/backup-sekolah.sh &gt;&gt; /var/log/backup-sekolah.log 2&gt;&amp;1</pre>
+    <p>Urutan kolom cron: menit, jam, tanggal, bulan, hari. Baris <code>find</code> menghapus backup yang lebih tua dari tujuh hari.</p>
+    <div class="kb-catatan kuning"><p>Backup berisi data pribadi dan kata sandi. Batasi izinnya, lalu salin juga ke perangkat lain, misalnya: <code>rsync -av /var/backups/sekolah/ khalid@192.168.10.5:/data/backup/</code>.</p></div>
+    <h2 id="c">C. Memulihkan</h2>
+    <p>Uji ke database lain dulu agar data asli tidak tertimpa.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan pemulihan", "pengantar": "Berkas /var/backups/sekolah/sekolah.sql tersedia. Kamu masuk sebagai root di lab.", "langkah": [{"p": "root@asj-server01:~#", "t": "Lihat isi arsip /var/backups/sekolah/web.tar.gz tanpa membukanya.", "j": ["tar -tzf /var/backups/sekolah/web.tar.gz", "tar tzf /var/backups/sekolah/web.tar.gz"], "h": "sekolahku/\nsekolahku/index.php"}, {"p": "root@asj-server01:~#", "t": "Buat database uji_pulih langsung dari terminal dengan mariadb -e.", "j": ["mariadb -e 'CREATE DATABASE uji_pulih'", "mariadb -e \"CREATE DATABASE uji_pulih\"", "mariadb -e 'CREATE DATABASE uji_pulih;'", "mariadb -e \"CREATE DATABASE uji_pulih;\""], "h": ""}, {"p": "root@asj-server01:~#", "t": "Pulihkan sekolah.sql ke database uji_pulih.", "j": ["mariadb uji_pulih < /var/backups/sekolah/sekolah.sql"], "h": ""}, {"p": "root@asj-server01:~#", "t": "Hitung jumlah baris tabel siswa di uji_pulih.", "j": ["mariadb -e 'SELECT COUNT(*) FROM uji_pulih.siswa'", "mariadb -e \"SELECT COUNT(*) FROM uji_pulih.siswa\"", "mariadb -e 'SELECT COUNT(*) FROM uji_pulih.siswa;'", "mariadb -e \"SELECT COUNT(*) FROM uji_pulih.siswa;\""], "h": "COUNT(*)\n2"}]}</script></div>
+    <p>Untuk website, buka arsip ke folder sementara, lalu bandingkan:</p>
+<pre>mkdir /tmp/pulih
+sudo tar -xzf /var/backups/sekolah/web.tar.gz -C /tmp/pulih
+sudo diff -r /tmp/pulih/sekolahku /var/www/sekolahku</pre>
+    <p>Tidak ada keluaran dari <code>diff</code> berarti keduanya sama.</p>
+    <h2 id="d">D. Monitoring</h2>
+    <div class="kb-tabel"><table><tr><th>Perintah</th><th>Yang dipantau</th><th>Perhatikan</th></tr><tr><td><code>htop</code></td><td>CPU, RAM, dan proses</td><td>Proses yang terus memakai CPU tinggi</td></tr><tr><td><code>uptime</code></td><td>Load average</td><td>Bandingkan dengan jumlah inti CPU (<code>nproc</code>)</td></tr><tr><td><code>free -h</code></td><td>RAM</td><td>Kolom <strong>available</strong>, bukan free</td></tr><tr><td><code>df -h</code></td><td>Penyimpanan</td><td>Use% di atas 80% perlu tindakan</td></tr><tr><td><code>du -sh /var/*</code></td><td>Ukuran folder</td><td>Folder yang membengkak</td></tr><tr><td><code>journalctl -p err -b</code></td><td>Kesalahan sejak boot</td><td>Pesan yang berulang</td></tr></table></div>
+    <details class="kb-cek"><summary>Data: 2 inti CPU, load average 5,8. RAM available 150 MB. Disk 94%. Apa yang diprioritaskan?</summary><p><strong>Disk lebih dulu</strong>, karena server yang penuh dapat menghentikan database dan log. Cari penyebab dengan <code>du</code>, lalu hapus yang memang aman. Setelah itu periksa proses dengan <code>htop</code>: load 5,8 pada 2 inti berarti banyak pekerjaan mengantre, dan RAM yang tipis mungkin penyebabnya.</p></details>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Perintah mana yang dipakai?", "pengantar": "Pilih perintah yang paling langsung menjawab.", "pilihan": ["df -h", "free -h", "htop", "journalctl"], "soal": [["Apakah penyimpanan hampir penuh?", 0, "df menampilkan pemakaian disk."], ["Berapa RAM yang masih tersedia?", 1, "Lihat kolom available."], ["Proses mana yang memakai CPU paling banyak?", 2, "htop menampilkan proses secara langsung."], ["Mengapa layanan gagal menyala tadi malam?", 3, "Penyebabnya tercatat di log."]]}</script></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Buat skrip backup, jalankan, lalu periksa ukuran dan izin berkasnya.</li><li>Pulihkan database ke <code>uji_pulih</code> dan website ke <code>/tmp/pulih</code>. Buktikan isinya sama.</li><li>Jadwalkan backup beberapa menit ke depan dengan cron. Setelah terbukti, ubah menjadi pukul 01.00.</li><li>Salin hasil backup ke komputer lain.</li><li>Pantau CPU, RAM, dan disk tiga kali dalam satu jam. Kumpulkan tabel pemantauan, skrip, dan bukti pemulihan.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Aturan 3-2-1: tiga salinan, dua media, satu di lokasi lain.</li>
+      <li>mariadb-dump mencadangkan database, tar mengarsipkan folder.</li>
+      <li>Backup harus diuji dengan pemulihan.</li>
+      <li>Cron menjalankan backup sesuai jadwal.</li>
+      <li>Pantau CPU, RAM, disk, dan log secara rutin.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Data apa di sekolah yang paling merugikan bila hilang? Berapa RPO yang wajar?</li>
+      <li>Mengapa banyak orang baru memikirkan backup setelah kehilangan data?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Aturan 3-2-1 berarti …</p>
+      <ol>
+        <li>3 disk, 2 RAM, 1 CPU</li>
+        <li>3 server, 2 admin, 1 kata sandi</li>
+        <li>3 hari, 2 jam, 1 menit</li>
+        <li>3 salinan, 2 media, 1 di lokasi lain</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tujuannya agar satu bencana tidak merusak semuanya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. Backup yang menyalin perubahan sejak backup terakhir disebut …</p>
+      <ol>
+        <li>full</li>
+        <li>snapshot</li>
+        <li>incremental</li>
+        <li>differential</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Differential dihitung sejak full terakhir.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>3. Perintah mencadangkan database MariaDB adalah …</p>
+      <ol>
+        <li>htop</li>
+        <li>df -h</li>
+        <li>apt purge</li>
+        <li>mariadb-dump</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hasilnya berupa berkas SQL.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. Pilihan tar untuk melihat isi arsip adalah …</p>
+      <ol>
+        <li>c</li>
+        <li>t</li>
+        <li>z</li>
+        <li>x</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: c membuat dan x membuka arsip.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Jadwal cron 0 1 * * * berarti …</p>
+      <ol>
+        <li>setiap hari pukul 01.00</li>
+        <li>setiap tanggal 1</li>
+        <li>setiap jam</li>
+        <li>setiap menit pertama</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kolom pertama menit, kedua jam.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>6. Cara membuktikan backup berguna adalah …</p>
+      <ol>
+        <li>melihat namanya</li>
+        <li>mencoba memulihkannya</li>
+        <li>menghapus data asli</li>
+        <li>mengganti ekstensinya</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Backup yang tidak bisa dipulihkan tidak berguna.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>7. Pemulihan pertama sebaiknya dilakukan ke …</p>
+      <ol>
+        <li>database uji</li>
+        <li>server orang lain</li>
+        <li>database asli</li>
+        <li>tempat sampah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Data asli tidak berisiko tertimpa.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. Perintah untuk melihat pemakaian disk adalah …</p>
+      <ol>
+        <li>free -h</li>
+        <li>df -h</li>
+        <li>whoami</li>
+        <li>uptime</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Perhatikan kolom Use%.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>9. Pada free -h, RAM yang masih bisa dipakai terlihat pada kolom …</p>
+      <ol>
+        <li>available</li>
+        <li>swap</li>
+        <li>shared</li>
+        <li>total</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Linux memakai RAM kosong untuk cache yang bisa dilepas.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Server dengan 4 inti memiliki load average 8. Artinya …</p>
+      <ol>
+        <li>disk kosong</li>
+        <li>server menganggur</li>
+        <li>RAM bertambah</li>
+        <li>pekerjaan mengantre</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Load melebihi jumlah inti CPU.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Snapshot VM tidak menggantikan backup karena …</p>
+      <ol>
+        <li>tidak punya nama</li>
+        <li>terlalu cepat</li>
+        <li>tersimpan di disk yang sama</li>
+        <li>hanya untuk Windows</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Jika disk rusak, snapshot ikut hilang.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. RPO satu hari berarti …</p>
+      <ol>
+        <li>server mati satu hari</li>
+        <li>backup setahun sekali</li>
+        <li>maksimal data satu hari boleh hilang</li>
+        <li>pemulihan harus satu menit</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: RTO yang mengatur lama pemulihan.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

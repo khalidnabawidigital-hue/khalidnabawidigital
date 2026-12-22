@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 10 – Router Dasar | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan fungsi router dan tabel routing.</li>
+      <li>Mengonfigurasi interface router Cisco dan MikroTik.</li>
+      <li>Menghubungkan dua jaringan yang berbeda.</li>
+      <li>Menambahkan rute statis dan rute default.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Fungsi router</a></li><li><a href="#b">B. Menghubungkan dua jaringan</a></li><li><a href="#c">C. Tabel routing</a></li><li><a href="#d">D. Rute statis</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <h2 id="a">A. Fungsi router</h2>
+    <p><strong>Router</strong> menghubungkan jaringan yang berbeda dan memilih jalur berdasarkan alamat IP tujuan. Setiap interface router berada di jaringan yang berbeda dan menjadi <strong>gateway</strong> bagi komputer di jaringan itu.</p>
+    <div class="kb-tabel"><table><tr><th></th><th>Switch</th><th>Router</th></tr><tr><td>Lapisan</td><td>2 (Data Link)</td><td>3 (Network)</td></tr><tr><td>Alamat yang dibaca</td><td>MAC</td><td>IP</td></tr><tr><td>Menghubungkan</td><td>Perangkat dalam satu jaringan</td><td>Jaringan yang berbeda</td></tr><tr><td>Broadcast</td><td>Diteruskan</td><td>Dihentikan</td></tr></table></div>
+    <h3>Kapan komputer memakai gateway?</h3>
+    <p>Komputer membandingkan IP tujuan dengan subnet mask miliknya. Kalau satu jaringan, data dikirim langsung. Kalau berbeda, data dikirim ke gateway.</p>
+    <h2 id="b">B. Menghubungkan dua jaringan</h2>
+    <p>Rancangan: satu router dengan dua LAN.</p>
+    <div class="kb-tabel"><table><tr><th>Jaringan</th><th>Interface router</th><th>PC</th><th>Gateway PC</th></tr><tr><td>192.168.10.0/24 (Lab)</td><td>G0/0: 192.168.10.1</td><td>192.168.10.11</td><td>192.168.10.1</td></tr><tr><td>192.168.20.0/24 (Guru)</td><td>G0/1: 192.168.20.1</td><td>192.168.20.11</td><td>192.168.20.1</td></tr></table></div>
+    <h3>Konfigurasi Cisco</h3>
+<pre>Router&gt; enable
+Router# configure terminal
+Router(config)# hostname R1
+R1(config)# interface g0/0
+R1(config-if)# description LAN-Lab
+R1(config-if)# ip address 192.168.10.1 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# exit
+R1(config)# interface g0/1
+R1(config-if)# description LAN-Guru
+R1(config-if)# ip address 192.168.20.1 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# end
+R1# show ip route
+R1# copy running-config startup-config</pre>
+    <p>Interface router Cisco <strong>mati secara bawaan</strong>, jadi <code>no shutdown</code> wajib diketik.</p>
+    <h3>Konfigurasi MikroTik</h3>
+    <p>Hubungkan WinBox ke router, lalu buka <strong>New Terminal</strong>. Di sini ether2 menuju Lab dan ether3 menuju Ruang Guru. Pastikan keduanya tidak menjadi anggota bridge.</p>
+<pre>/system identity set name=R1
+/ip address add address=192.168.10.1/24 interface=ether2 comment="LAN Lab"
+/ip address add address=192.168.20.1/24 interface=ether3 comment="LAN Guru"
+/ip address print
+/ip route print</pre>
+    <div class="kb-catatan kuning"><p><strong>Buat cadangan sebelum mereset MikroTik.</strong> Perintah reset menghapus semua pengaturan dan dapat memutus jaringan sekolah. Gunakan hanya router latihan.</p></div>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan konfigurasi router", "pengantar": "Atur interface G0/0 pada router Cisco.", "langkah": [{"p": "Router>", "t": "Masuk ke mode Privileged EXEC.", "j": ["enable", "en"], "h": ""}, {"p": "Router#", "t": "Masuk ke konfigurasi global.", "j": ["configure terminal", "conf t", "config t"], "h": ""}, {"p": "Router(config)#", "t": "Masuk ke interface GigabitEthernet0/0.", "j": ["interface g0/0", "interface gigabitethernet0/0", "interface gigabitethernet 0/0", "int g0/0", "int gig0/0", "interface gig0/0"], "h": ""}, {"p": "Router(config-if)#", "t": "Beri alamat 192.168.10.1 dengan mask /24.", "j": ["ip address 192.168.10.1 255.255.255.0", "ip add 192.168.10.1 255.255.255.0"], "h": ""}, {"p": "Router(config-if)#", "t": "Nyalakan interface.", "j": ["no shutdown", "no shut"], "h": "%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up"}, {"p": "Router(config-if)#", "t": "Kembali ke Privileged EXEC.", "j": ["end"], "h": ""}, {"p": "Router#", "t": "Tampilkan ringkasan interface.", "j": ["show ip interface brief", "sh ip int br", "show ip int brief", "sh ip int brief"], "h": "Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0     192.168.10.1    YES manual up                    up\nGigabitEthernet0/1     unassigned      YES unset  administratively down down"}, {"p": "Router#", "t": "Tampilkan tabel routing.", "j": ["show ip route", "sh ip route"], "h": "C    192.168.10.0/24 is directly connected, GigabitEthernet0/0\nL    192.168.10.1/32 is directly connected, GigabitEthernet0/0"}], "kecil": true}</script></div>
+    <h2 id="c">C. Tabel routing</h2>
+    <div class="kb-tabel"><table><tr><th>Kode Cisco</th><th>Artinya</th></tr><tr><td>C</td><td>Jaringan yang terhubung langsung</td></tr><tr><td>L</td><td>Alamat interface router itu sendiri</td></tr><tr><td>S</td><td>Rute statis yang ditulis administrator</td></tr><tr><td>S*</td><td>Rute default</td></tr></table></div>
+    <p>Router memilih rute yang <strong>paling spesifik</strong>, yaitu prefix terpanjang. Rute ke 192.168.10.0/24 lebih diutamakan daripada rute default 0.0.0.0/0.</p>
+    <h2 id="d">D. Rute statis</h2>
+    <p>Kalau ada dua router, masing-masing harus diberi tahu jaringan yang tidak terhubung langsung.</p>
+    <ol class="kb-alur"><li><b>LAN Lab</b>192.168.10.0/24</li><li><b>R1</b>10.0.0.1/30</li><li><b>R2</b>10.0.0.2/30</li><li><b>LAN Guru</b>192.168.20.0/24</li></ol>
+<pre>R1(config)# ip route 192.168.20.0 255.255.255.0 10.0.0.2
+R2(config)# ip route 192.168.10.0 255.255.255.0 10.0.0.1</pre>
+    <p>Di MikroTik, rute yang sama untuk R1 ditulis:</p>
+<pre>/ip route add dst-address=192.168.20.0/24 gateway=10.0.0.2</pre>
+    <p>Rute harus dibuat di <strong>kedua arah</strong>. Kalau R2 tidak tahu jalan pulang, ping tetap gagal walaupun paket berangkatnya sampai.</p>
+    <p><strong>Rute default</strong> dipakai untuk semua tujuan yang tidak dikenal, biasanya menuju internet: <code>ip route 0.0.0.0 0.0.0.0 10.0.0.2</code>.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Di Packet Tracer, buat dua LAN dengan satu router 2911, dua switch, dan empat PC sesuai rancangan bagian B.</li><li>Konfigurasikan kedua interface dan gateway setiap PC. Uji ping antar-LAN.</li><li>Hapus gateway pada satu PC, lalu ping lagi. Catat dan jelaskan hasilnya.</li><li>Tambahkan router kedua dengan jaringan 10.0.0.0/30, lalu buat rute statis di kedua router.</li><li>Hapus rute di salah satu router. Buktikan bahwa rute pulang juga diperlukan. Kumpulkan file .pkt dan hasil <code>show ip route</code>.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Router menghubungkan jaringan berbeda dan membaca alamat IP.</li>
+      <li>Alamat interface router menjadi gateway bagi LAN tersebut.</li>
+      <li>Interface router Cisco harus dinyalakan dengan no shutdown.</li>
+      <li>Rute statis diperlukan untuk jaringan yang tidak terhubung langsung, di kedua arah.</li>
+      <li>Router memilih rute dengan prefix paling panjang.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Bagaimana kamu membedakan masalah gateway di PC dengan masalah rute di router?</li>
+      <li>Apa risikonya kalau rute statis dipakai pada jaringan dengan puluhan router?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Perangkat yang menghubungkan dua jaringan berbeda adalah …</p>
+      <ol>
+        <li>hub</li>
+        <li>router</li>
+        <li>switch</li>
+        <li>repeater</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router bekerja di lapisan 3.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. PC di LAN 192.168.20.0/24 sebaiknya memakai gateway …</p>
+      <ol>
+        <li>192.168.20.0</li>
+        <li>192.168.20.255</li>
+        <li>192.168.20.1</li>
+        <li>192.168.10.1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Gateway adalah IP interface router di LAN yang sama.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. Interface router Cisco berstatus administratively down. Perbaikannya …</p>
+      <ol>
+        <li>ketik no shutdown</li>
+        <li>hapus tabel MAC</li>
+        <li>pasang DNS</li>
+        <li>ganti hostname</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Interface router Cisco mati secara bawaan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. Kode C pada show ip route berarti …</p>
+      <ol>
+        <li>terhubung langsung</li>
+        <li>rute default</li>
+        <li>rute rusak</li>
+        <li>rute statis</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: C berasal dari connected.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Perintah menampilkan ringkasan status interface adalah …</p>
+      <ol>
+        <li>show clock</li>
+        <li>show ip interface brief</li>
+        <li>show version</li>
+        <li>show mac address-table</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Perintah ini menampilkan IP, status, dan protokol.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>6. Rute statis ke 192.168.30.0/24 melalui 10.0.0.2 di Cisco ditulis …</p>
+      <ol>
+        <li>route add 192.168.30.0 via 10.0.0.2</li>
+        <li>ip route 192.168.30.0 255.255.255.0 10.0.0.2</li>
+        <li>ip address 192.168.30.0 10.0.0.2</li>
+        <li>ip route 10.0.0.2 192.168.30.0 255.255.255.0</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Urutannya: jaringan tujuan, mask, lalu next hop.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Perintah MikroTik untuk memberi IP pada ether2 adalah …</p>
+      <ol>
+        <li>/ip route add ether2</li>
+        <li>ip address 192.168.10.1 255.255.255.0</li>
+        <li>/ip address add address=192.168.10.1/24 interface=ether2</li>
+        <li>/interface add ip=192.168.10.1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: MikroTik memakai notasi CIDR.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Rute default ditulis sebagai …</p>
+      <ol>
+        <li>10.0.0.0/8</li>
+        <li>255.255.255.255/32</li>
+        <li>127.0.0.0/8</li>
+        <li>0.0.0.0/0</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 0.0.0.0/0 cocok dengan semua tujuan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. R1 punya rute ke LAN R2, tetapi R2 tidak punya rute ke LAN R1. Hasil ping dari LAN R1 adalah …</p>
+      <ol>
+        <li>mengubah IP PC</li>
+        <li>berhasil separuh</li>
+        <li>berhasil penuh</li>
+        <li>gagal karena tidak ada jalan pulang</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Balasan ping memerlukan rute sebaliknya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>10. Router memiliki rute 192.168.1.0/24 dan 0.0.0.0/0. Paket ke 192.168.1.9 memakai rute …</p>
+      <ol>
+        <li>192.168.1.0/24</li>
+        <li>0.0.0.0/0</li>
+        <li>keduanya bergantian</li>
+        <li>tidak keduanya</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Prefix terpanjang lebih spesifik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Yang terjadi pada broadcast saat sampai di router adalah …</p>
+      <ol>
+        <li>diubah menjadi DNS</li>
+        <li>digandakan</li>
+        <li>tidak diteruskan</li>
+        <li>diteruskan ke internet</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router memisahkan broadcast domain.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>12. PC akan mengirim data ke gateway apabila …</p>
+      <ol>
+        <li>tidak memiliki MAC</li>
+        <li>DNS kosong</li>
+        <li>IP tujuan satu jaringan</li>
+        <li>IP tujuan berada di jaringan lain</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: PC membandingkan IP tujuan dengan mask miliknya.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

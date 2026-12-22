@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 8 – Konfigurasi Jaringan Dasar | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Mengatur alamat IP, subnet mask, gateway, dan DNS di Windows.</li>
+      <li>Membedakan pengaturan IP statis dan otomatis.</li>
+      <li>Menguji sambungan dengan ping, tracert, dan nslookup.</li>
+      <li>Menghubungkan dua komputer dalam satu jaringan.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Empat pengaturan wajib</a></li><li><a href="#b">B. Mengatur IP di Windows</a></li><li><a href="#c">C. DNS</a></li><li><a href="#d">D. Ping, tracert, dan nslookup</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <h2 id="a">A. Empat pengaturan wajib</h2>
+    <div class="kb-tabel"><table><tr><th>Pengaturan</th><th>Fungsi</th><th>Kalau salah</th></tr><tr><td>Alamat IP</td><td>Identitas perangkat</td><td>Bentrok atau tidak terhubung</td></tr><tr><td>Subnet mask</td><td>Menentukan batas jaringan lokal</td><td>Salah mengira tujuan lokal atau bukan</td></tr><tr><td>Gateway</td><td>Jalan keluar ke jaringan lain</td><td>LAN berjalan, internet tidak</td></tr><tr><td>DNS</td><td>Menerjemahkan nama domain</td><td>Bisa ping IP, tetapi situs tidak terbuka</td></tr></table></div>
+    <p>Gateway harus berada di <strong>subnet yang sama</strong> dengan komputer. Komputer 192.168.10.5/24 tidak bisa memakai gateway 192.168.20.1.</p>
+    <h3>Statis atau otomatis?</h3>
+    <ul><li><strong>Statis</strong> diisi manual. Cocok untuk server, printer, router, dan access point yang alamatnya harus tetap.</li><li><strong>Otomatis (DHCP)</strong> diberikan server. Cocok untuk laptop, HP, dan PC siswa.</li></ul>
+    <h2 id="b">B. Mengatur IP di Windows</h2>
+    <ol><li>Tekan <strong>Windows + R</strong>, ketik <code>ncpa.cpl</code>, lalu tekan Enter.</li><li>Klik kanan <strong>Ethernet</strong>, pilih <strong>Properties</strong>.</li><li>Pilih <strong>Internet Protocol Version 4 (TCP/IPv4)</strong>, lalu klik <strong>Properties</strong>.</li><li>Pilih <strong>Use the following IP address</strong> dan isi alamatnya.</li><li>Isi DNS pada bagian <strong>Use the following DNS server addresses</strong>.</li><li>Klik OK dua kali.</li></ol>
+    <div class="kb-tabel"><table><tr><th></th><th>PC 1</th><th>PC 2</th></tr><tr><td>IP address</td><td>192.168.10.11</td><td>192.168.10.12</td></tr><tr><td>Subnet mask</td><td>255.255.255.0</td><td>255.255.255.0</td></tr><tr><td>Default gateway</td><td>Kosongkan bila tanpa router</td><td>Kosongkan bila tanpa router</td></tr></table></div>
+    <p>Dua PC dapat dihubungkan lewat switch, atau langsung dengan satu kabel. Kartu jaringan modern mendukung <strong>Auto MDI-X</strong>, sehingga kabel straight pun bisa dipakai. Perangkat lama memerlukan kabel cross.</p>
+    <h2 id="c">C. DNS</h2>
+    <p>DNS mengubah nama seperti example.com menjadi alamat IP. Contoh server DNS publik adalah 8.8.8.8 (Google) dan 1.1.1.1 (Cloudflare). Sekolah juga bisa memakai DNS dari router atau servernya sendiri.</p>
+    <h2 id="d">D. Ping, tracert, dan nslookup</h2>
+    <div class="kb-tabel"><table><tr><th>Perintah</th><th>Kegunaan</th></tr><tr><td><code>ipconfig /all</code></td><td>Melihat IP, mask, gateway, DNS, dan MAC</td></tr><tr><td><code>ping alamat</code></td><td>Menguji apakah tujuan bisa dicapai dan berapa lama</td></tr><tr><td><code>tracert alamat</code></td><td>Melihat router yang dilewati menuju tujuan</td></tr><tr><td><code>nslookup nama</code></td><td>Menguji apakah DNS bekerja</td></tr></table></div>
+    <h3>Urutan pengujian</h3>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Urutan memeriksa sambungan dari yang terdekat", "isi": ["ping 127.0.0.1 (kartu jaringan dan TCP/IP sendiri)", "ping IP komputer sendiri", "ping gateway", "ping 8.8.8.8 (internet tanpa DNS)", "ping example.com (internet dengan DNS)"]}</script></div>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan Command Prompt", "pengantar": "Kamu memeriksa PC lab yang tidak bisa membuka situs. Ketik perintah Windows yang tepat.", "langkah": [{"p": "C:\\>", "t": "Tampilkan alamat IP, mask, dan gateway secara ringkas.", "j": ["ipconfig", "ipconfig /all"], "h": "Ethernet adapter Ethernet:\n   IPv4 Address. . . . . . : 192.168.10.11\n   Subnet Mask . . . . . . : 255.255.255.0\n   Default Gateway . . . . : 192.168.10.1"}, {"p": "C:\\>", "t": "Uji sambungan ke gateway.", "j": ["ping 192.168.10.1"], "h": "Reply from 192.168.10.1: bytes=32 time<1ms TTL=64\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)"}, {"p": "C:\\>", "t": "Uji sambungan ke internet memakai alamat 8.8.8.8.", "j": ["ping 8.8.8.8"], "h": "Reply from 8.8.8.8: bytes=32 time=18ms TTL=115\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)"}, {"p": "C:\\>", "t": "Uji apakah nama example.com bisa diterjemahkan.", "j": ["nslookup example.com"], "h": "DNS request timed out.\n*** Request to UnKnown timed-out"}, {"p": "C:\\>", "t": "DNS bermasalah dan sudah kamu perbaiki. Hapus simpanan DNS lama.", "j": ["ipconfig /flushdns"], "h": "Successfully flushed the DNS Resolver Cache."}], "kecil": true}</script></div>
+    <h3>Membaca hasil ping</h3>
+    <div class="kb-tabel"><table><tr><th>Hasil</th><th>Artinya</th></tr><tr><td>Reply from …</td><td>Berhasil; time adalah waktu bolak-balik</td></tr><tr><td>Request timed out</td><td>Tidak ada jawaban: tujuan mati, diblokir firewall, atau rute balik bermasalah</td></tr><tr><td>Destination host unreachable</td><td>Tidak ada jalan ke tujuan, atau host lokal tidak menjawab</td></tr><tr><td>Could not find host</td><td>Nama tidak bisa diterjemahkan DNS</td></tr></table></div>
+    <div class="kb-catatan kuning"><p><strong>Ping antar-Windows gagal padahal kabel dan IP benar?</strong> Windows Defender Firewall biasanya memblokir ping. Aktifkan aturan <strong>File and Printer Sharing (Echo Request - ICMPv4-In)</strong> di Windows Defender Firewall with Advanced Security. Jangan mematikan firewall seluruhnya.</p></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Hubungkan dua PC melalui switch atau kabel langsung. Atur IP sesuai tabel.</li><li>Uji ping dua arah. Kalau gagal, periksa firewall dengan langkah di atas.</li><li>Ubah IP PC 2 menjadi 192.168.20.12, lalu ping lagi. Catat pesannya dan jelaskan penyebabnya.</li><li>Kembalikan pengaturannya. Hubungkan PC ke jaringan sekolah dengan IP otomatis, lalu jalankan <code>tracert 8.8.8.8</code>. Berapa router yang dilewati?</li><li>Kumpulkan tangkapan layar <code>ipconfig /all</code> dan hasil ping. Tutupi alamat MAC jika diminta guru.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Setiap komputer memerlukan IP, mask, gateway, dan DNS yang benar.</li>
+      <li>IP statis untuk server dan perangkat jaringan; DHCP untuk perangkat pengguna.</li>
+      <li>Uji dari yang terdekat: diri sendiri, gateway, internet, lalu nama domain.</li>
+      <li>Ping IP berhasil tetapi nama gagal berarti masalahnya di DNS.</li>
+      <li>Firewall Windows dapat memblokir ping walaupun jaringannya baik.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Pesan ping mana yang sebelumnya sering kamu salah artikan?</li>
+      <li>Mengapa urutan pengujian lebih baik dimulai dari yang terdekat?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Pengaturan yang menjadi jalan keluar menuju jaringan lain adalah …</p>
+      <ol>
+        <li>alamat MAC</li>
+        <li>gateway</li>
+        <li>DNS</li>
+        <li>subnet mask</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Gateway biasanya adalah alamat router.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Perangkat yang sebaiknya memakai IP statis adalah …</p>
+      <ol>
+        <li>printer jaringan</li>
+        <li>laptop tamu</li>
+        <li>HP siswa</li>
+        <li>tablet pengunjung</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Alamat printer harus tetap agar selalu ditemukan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. PC 192.168.10.5/24 memakai gateway 192.168.20.1. Masalahnya …</p>
+      <ol>
+        <li>mask terlalu besar</li>
+        <li>gateway beda subnet</li>
+        <li>DNS kosong</li>
+        <li>IP terlalu pendek</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Gateway harus berada di subnet yang sama dengan PC.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. Perintah Windows untuk membuka daftar koneksi jaringan adalah …</p>
+      <ol>
+        <li>ncpa.cpl</li>
+        <li>ping.cpl</li>
+        <li>dns.msc</li>
+        <li>cmd.exe</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: ncpa.cpl membuka Network Connections.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Ping 8.8.8.8 berhasil, tetapi example.com gagal. Yang bermasalah adalah …</p>
+      <ol>
+        <li>DNS</li>
+        <li>gateway</li>
+        <li>kartu jaringan</li>
+        <li>kabel</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Internet tercapai, hanya terjemahan nama yang gagal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Perintah untuk melihat router yang dilewati menuju tujuan adalah …</p>
+      <ol>
+        <li>nslookup</li>
+        <li>ping</li>
+        <li>ipconfig</li>
+        <li>tracert</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Di Linux perintahnya traceroute.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Ping ke 127.0.0.1 dipakai untuk menguji …</p>
+      <ol>
+        <li>server DNS</li>
+        <li>kabel ke switch</li>
+        <li>TCP/IP di komputer sendiri</li>
+        <li>router sekolah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 127.0.0.1 adalah alamat loopback.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Pesan yang menunjukkan nama tidak bisa diterjemahkan adalah …</p>
+      <ol>
+        <li>Request timed out</li>
+        <li>Reply from</li>
+        <li>0% loss</li>
+        <li>Could not find host</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Nama domain gagal diubah menjadi alamat IP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Perintah untuk menghapus simpanan DNS di Windows adalah …</p>
+      <ol>
+        <li>ping /flush</li>
+        <li>ipconfig /flushdns</li>
+        <li>ipconfig /release</li>
+        <li>nslookup /clear</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Berguna setelah pengaturan DNS diperbaiki.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Dua PC terhubung baik, tetapi ping gagal di Windows. Penyebab umum selain IP adalah …</p>
+      <ol>
+        <li>monitor mati</li>
+        <li>printer belum dipasang</li>
+        <li>jam komputer salah</li>
+        <li>firewall memblokir ICMP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Aktifkan aturan Echo Request, bukan mematikan firewall.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Alamat MAC komputer dapat dilihat dengan …</p>
+      <ol>
+        <li>nslookup</li>
+        <li>ping 8.8.8.8</li>
+        <li>ipconfig /all</li>
+        <li>tracert</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Bagian Physical Address menunjukkan alamat MAC.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. Pengujian yang dilakukan sebelum ping ke internet adalah …</p>
+      <ol>
+        <li>mengganti router</li>
+        <li>memasang ulang Windows</li>
+        <li>ping gateway</li>
+        <li>membuka YouTube</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pastikan jalan keluar jaringan berfungsi dulu.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 14 – Troubleshooting Dasar | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menerapkan langkah troubleshooting yang sistematis.</li>
+      <li>Mengenali gejala kabel putus, IP conflict, gateway error, dan DNS error.</li>
+      <li>Memakai alat dan perintah yang tepat untuk setiap gangguan.</li>
+      <li>Mencatat gangguan dan solusinya.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Langkah troubleshooting</a></li><li><a href="#b">B. Empat gangguan utama</a></li><li><a href="#c">C. Pohon keputusan</a></li><li><a href="#d">D. Mencatat gangguan</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <h2 id="a">A. Langkah troubleshooting</h2>
+    <ol class="kb-alur"><li><b>Kenali</b>Tanya apa, siapa, sejak kapan</li><li><b>Duga</b>Mulai dari penyebab sederhana</li><li><b>Uji</b>Ubah satu hal setiap kali</li><li><b>Perbaiki</b>Terapkan solusi</li><li><b>Buktikan</b>Pastikan pengguna bisa bekerja</li><li><b>Catat</b>Tulis penyebab dan solusinya</li></ol>
+    <p>Pertanyaan pertama yang paling berguna: <strong>“Hanya satu komputer atau semuanya?”</strong> Kalau hanya satu, periksa komputer dan kabelnya. Kalau semua, periksa switch, router, atau penyedia internet.</p>
+    <h3>Tiga pendekatan</h3>
+    <ul><li><strong>Bottom-up</strong>: mulai dari kabel menuju aplikasi. Cocok jika lampu port mati.</li><li><strong>Top-down</strong>: mulai dari aplikasi. Cocok jika hanya satu aplikasi yang bermasalah.</li><li><strong>Divide and conquer</strong>: mulai dari tengah, misalnya ping gateway, lalu tentukan arahnya.</li></ul>
+    <h2 id="b">B. Empat gangguan utama</h2>
+    <h3>1. Kabel putus</h3>
+    <p><strong>Gejala:</strong> lampu port mati, muncul tanda “Network cable unplugged”.</p>
+    <p><strong>Pemeriksaan:</strong> pindahkan ke port switch lain, coba kabel yang pasti baik, lalu uji dengan LAN tester.</p>
+    <div class="kb-tabel"><table><tr><th>Hasil LAN tester</th><th>Artinya</th><th>Tindakan</th></tr><tr><td>1–8 menyala berurutan</td><td>Kabel straight normal</td><td>Periksa bagian lain</td></tr><tr><td>Satu nomor tidak menyala</td><td>Pin itu terputus</td><td>Crimping ulang</td></tr><tr><td>Nomor menyala tertukar</td><td>Urutan warna salah</td><td>Potong dan pasang ulang konektor</td></tr></table></div>
+    <h3>2. IP conflict</h3>
+    <p><strong>Gejala:</strong> muncul pesan konflik alamat IP dan koneksi putus-sambung.</p>
+    <p><strong>Penyebab:</strong> dua perangkat memakai alamat yang sama, sering karena IP statis berada di dalam pool DHCP.</p>
+    <p><strong>Tindakan:</strong> ubah salah satunya, gunakan <code>ipconfig /release</code> dan <code>/renew</code>, lalu keluarkan alamat statis dari pool. Perintah <code>arp -a</code> membantu mencari MAC pemilik alamat itu.</p>
+    <h3>3. Gateway error</h3>
+    <p><strong>Gejala:</strong> bisa membuka folder teman satu ruangan, tetapi tidak bisa internet atau jaringan lain.</p>
+    <p><strong>Tindakan:</strong> bandingkan gateway di <code>ipconfig</code> dengan IP router, lalu ping gateway. Kalau gateway tidak menjawab dari semua PC, periksa router.</p>
+    <h3>4. DNS error</h3>
+    <p><strong>Gejala:</strong> aplikasi tertentu masih berjalan, <code>ping 8.8.8.8</code> berhasil, tetapi situs tidak terbuka dengan pesan DNS_PROBE_FINISHED.</p>
+    <p><strong>Tindakan:</strong> uji <code>nslookup example.com 1.1.1.1</code>. Kalau berhasil, server DNS yang lama bermasalah. Ganti DNS lalu jalankan <code>ipconfig /flushdns</code>.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Tebak penyebabnya", "pengantar": "Pilih penyebab yang paling mungkin.", "pilihan": ["Kabel putus", "IP conflict", "Gateway error", "DNS error"], "soal": [["Lampu port switch dan kartu jaringan mati", 0, "Tidak ada sambungan fisik."], ["Ping 8.8.8.8 berhasil, ping example.com gagal", 3, "Internet tercapai, terjemahan nama gagal."], ["Folder PC sebelah terbuka, ping 8.8.8.8 gagal hanya di PC ini", 2, "LAN normal, tetapi jalan keluarnya salah."], ["Koneksi putus-sambung sejak printer diberi IP statis yang sama", 1, "Dua perangkat berebut satu alamat."], ["LAN tester: nomor 3 tidak menyala", 0, "Salah satu pin terputus."], ["Gateway di ipconfig 192.168.1.1, padahal routernya 192.168.10.1", 2, "Alamat gateway tidak sesuai."]]}</script></div>
+    <h2 id="c">C. Pohon keputusan</h2>
+    <div class="kb-tabel"><table><tr><th>Uji</th><th>Gagal</th><th>Berhasil</th></tr><tr><td>Lampu port menyala?</td><td>Periksa kabel dan port</td><td>Lanjut</td></tr><tr><td>IP bukan 169.254.x.x?</td><td>Periksa DHCP</td><td>Lanjut</td></tr><tr><td>Ping gateway?</td><td>Periksa IP, mask, kabel, router</td><td>Lanjut</td></tr><tr><td>Ping 8.8.8.8?</td><td>Periksa router atau penyedia internet</td><td>Lanjut</td></tr><tr><td>nslookup example.com?</td><td>Periksa DNS</td><td>Periksa peramban, proksi, atau firewall</td></tr></table></div>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Kasus: PC Lab 07 tidak bisa membuka situs", "pengantar": "Lampu port menyala dan PC lain normal. Cari penyebabnya.", "langkah": [{"p": "C:\\>", "t": "Lihat konfigurasi IP.", "j": ["ipconfig", "ipconfig /all"], "h": "   IPv4 Address. . . . . . : 192.168.10.27\n   Subnet Mask . . . . . . : 255.255.255.0\n   Default Gateway . . . . : 192.168.10.1"}, {"p": "C:\\>", "t": "Uji gateway.", "j": ["ping 192.168.10.1"], "h": "Reply from 192.168.10.1: bytes=32 time<1ms TTL=64"}, {"p": "C:\\>", "t": "Uji internet dengan alamat 8.8.8.8.", "j": ["ping 8.8.8.8"], "h": "Reply from 8.8.8.8: bytes=32 time=20ms TTL=115"}, {"p": "C:\\>", "t": "Uji nama example.com memakai DNS yang sekarang.", "j": ["nslookup example.com"], "h": "DNS request timed out."}, {"p": "C:\\>", "t": "Uji lagi, kali ini memakai server DNS 1.1.1.1.", "j": ["nslookup example.com 1.1.1.1"], "h": "Server:  one.one.one.one\nName:    example.com\n(alamat IP ditampilkan)"}, {"p": "C:\\>", "t": "DNS PC sudah diganti. Bersihkan simpanan lama.", "j": ["ipconfig /flushdns"], "h": "Successfully flushed the DNS Resolver Cache.\nKesimpulan: server DNS lama yang diisi pada PC ini bermasalah."}], "kecil": true}</script></div>
+    <h2 id="d">D. Mencatat gangguan</h2>
+    <div class="kb-tabel"><table><tr><th>Tanggal</th><th>Lokasi</th><th>Gejala</th><th>Penyebab</th><th>Solusi</th></tr><tr><td>12 Jan</td><td>Lab 07</td><td>Situs tidak terbuka</td><td>DNS salah isi</td><td>DNS diganti, cache dihapus</td></tr></table></div>
+    <p>Catatan ini mempercepat perbaikan saat gangguan yang sama muncul lagi.</p>
+    <div class="kb-catatan kuning"><p>Jangan mengubah banyak pengaturan sekaligus. Kalau jaringan pulih, kamu tidak tahu perubahan mana yang berhasil. Kalau bertambah rusak, kamu sulit mengembalikannya.</p></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Kelompok A membuat satu gangguan rahasia di PC latihan atau Packet Tracer: kabel dilepas, IP kembar, gateway salah, atau DNS salah.</li><li>Kelompok B mencari penyebabnya dengan pohon keputusan. Batas waktu 10 menit.</li><li>Catat setiap pengujian beserta hasilnya, termasuk dugaan yang keliru.</li><li>Tukar peran sampai keempat gangguan dicoba.</li><li>Kumpulkan log gangguan dalam bentuk tabel.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Tanyakan dulu apakah gangguan terjadi di satu komputer atau semuanya.</li>
+      <li>Lampu port mati mengarah ke kabel atau port.</li>
+      <li>Bisa LAN tetapi tidak internet mengarah ke gateway atau router.</li>
+      <li>Ping IP berhasil tetapi nama gagal mengarah ke DNS.</li>
+      <li>Ubah satu hal setiap kali, buktikan, lalu catat.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Dugaan mana yang ternyata salah saat praktik? Apa petunjuk yang kamu lewatkan?</li>
+      <li>Bagaimana cara menjelaskan gangguan kepada pengguna yang tidak paham jaringan?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Pertanyaan awal untuk mempersempit gangguan adalah …</p>
+      <ol>
+        <li>terjadi di satu komputer atau semuanya?</li>
+        <li>berapa umur pengguna?</li>
+        <li>apa merek monitornya?</li>
+        <li>apa warna kabelnya?</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Jawabannya menentukan bagian yang diperiksa.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. Lampu port mati dan muncul Network cable unplugged. Periksa …</p>
+      <ol>
+        <li>lease time</li>
+        <li>peramban</li>
+        <li>kabel dan port</li>
+        <li>server DNS</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Gangguan berada di lapisan fisik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Ping 8.8.8.8 berhasil, example.com gagal. Penyebabnya …</p>
+      <ol>
+        <li>gateway error</li>
+        <li>IP conflict</li>
+        <li>DNS error</li>
+        <li>kabel putus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hanya terjemahan nama yang gagal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. PC bisa membuka folder teman, tetapi tidak bisa internet, sedangkan PC lain normal. Kemungkinan utama …</p>
+      <ol>
+        <li>gateway salah</li>
+        <li>switch mati</li>
+        <li>penyedia internet mati</li>
+        <li>kabel putus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: LAN berjalan, jalan keluarnya salah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Dua perangkat memakai 192.168.10.25. Gangguan ini disebut …</p>
+      <ol>
+        <li>loop</li>
+        <li>IP conflict</li>
+        <li>flooding</li>
+        <li>DNS error</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Alamat IP harus unik dalam satu jaringan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Cara mencegah IP conflict dengan printer statis adalah …</p>
+      <ol>
+        <li>mematikan switch</li>
+        <li>mengganti DNS</li>
+        <li>memakai kabel cross</li>
+        <li>mengeluarkan alamat printer dari pool DHCP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Bisa juga memakai reservation.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Perintah untuk melihat pasangan IP dan MAC adalah …</p>
+      <ol>
+        <li>tracert</li>
+        <li>arp -a</li>
+        <li>ping -t</li>
+        <li>hostname</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Berguna mencari pemilik alamat yang bentrok.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. LAN tester menunjukkan nomor 5 tidak menyala. Artinya …</p>
+      <ol>
+        <li>kabel normal</li>
+        <li>router mati</li>
+        <li>IP salah</li>
+        <li>pin 5 terputus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Crimping ulang konektornya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Memeriksa mulai dari kabel menuju aplikasi disebut …</p>
+      <ol>
+        <li>divide and conquer</li>
+        <li>bottom-up</li>
+        <li>trial</li>
+        <li>top-down</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dimulai dari lapisan fisik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Alasan mengubah satu hal setiap kali adalah …</p>
+      <ol>
+        <li>menghemat listrik</li>
+        <li>agar lebih lama</li>
+        <li>menambah log</li>
+        <li>tahu perubahan mana yang berhasil</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Perubahan juga mudah dikembalikan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Semua PC gagal ping gateway secara bersamaan. Yang diperiksa lebih dulu …</p>
+      <ol>
+        <li>peramban satu PC</li>
+        <li>keyboard</li>
+        <li>router dan switch</li>
+        <li>DNS satu PC</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Gangguan bersama berasal dari perangkat bersama.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Setelah solusi diterapkan, langkah berikutnya adalah …</p>
+      <ol>
+        <li>membuktikan hasil dan mencatatnya</li>
+        <li>mereset router</li>
+        <li>menghapus log</li>
+        <li>mengganti semua kabel</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pengguna harus dipastikan bisa bekerja kembali.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

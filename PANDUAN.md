@@ -113,7 +113,17 @@ File `gaya.css` di tiap folder kelas hanya menyesuaikan halaman materi lama deng
 
 ## Alat interaktif siap pakai
 
-Tambahkan `<div class="kb-alat" data-alat="biner"></div>` di isi materi, lalu `<script src="../../assets/js/alat.js"></script>` tepat sebelum baris `master.js`. Pilihannya: `biner`, `caesar`, `statistik`, `robot`, `privasi`, `tuts` (contoh di Bab 4–9 kelas VII), `phishing`, `rute`, `pivot`, `lukis`, `hoaks`, `hitung` (contoh di Bab 5–9 kelas VIII), `elemen`, `konverter`, `kuadrat`, `parity`, `ancaman`, `kekuatan`, `lampu`, `sensor`, dan `garis` (contoh di Bab 1, 7, 8, dan 9 kelas IX).
+Tambahkan `<div class="kb-alat" data-alat="biner"></div>` di isi materi, lalu `<script src="../../assets/js/alat.js"></script>` tepat sebelum baris `master.js`. Pilihannya: `biner`, `caesar`, `statistik`, `robot`, `privasi`, `tuts` (contoh di Bab 4–9 kelas VII), `phishing`, `rute`, `pivot`, `lukis`, `hoaks`, `hitung` (contoh di Bab 5–9 kelas VIII), `elemen`, `konverter`, `kuadrat`, `parity`, `ancaman`, `kekuatan`, `lampu`, `sensor`, `garis` (contoh di Bab 1, 7, 8, dan 9 kelas IX), `topologi`, `subnet`, `mac`, `kanal` (contoh di Bab 5, 7, 9, dan 12 TLJ kelas XI), dan `izin` (Bab 6 ASJ kelas XI).
+
+Tiga alat lain isinya bisa Anda tulis sendiri di halaman: `terminal` (latihan perintah), `urutan` (menyusun langkah), dan `kategori` (memilih jawaban). Contoh `urutan`:
+
+```html
+<div class="kb-alat" data-alat="urutan"><script type="application/json">
+{ "judul": "Susun proses DORA", "isi": ["Discover", "Offer", "Request", "Acknowledge"] }
+</script></div>
+```
+
+Tulis `isi` dalam urutan yang benar; halaman akan mengacaknya. Untuk `terminal` dan `kategori`, salin contoh dari Bab 14 TLJ kelas XI lalu ganti isinya.
 
 ## Kalau ada yang tidak muncul
 

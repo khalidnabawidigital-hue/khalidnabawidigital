@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 6 – Dasar TCP/IP | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan fungsi tujuh lapisan OSI dan empat lapisan TCP/IP.</li>
+      <li>Menjelaskan proses enkapsulasi dan dekapsulasi data.</li>
+      <li>Membedakan TCP dan UDP serta mengenal nomor port umum.</li>
+      <li>Membaca struktur alamat IPv4 dan mengenal IPv6.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Model OSI</a></li><li><a href="#b">B. Model TCP/IP</a></li><li><a href="#c">C. IPv4</a></li><li><a href="#d">D. IPv6 (pengenalan)</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Agar perangkat dari berbagai merek bisa berkomunikasi, semuanya memakai aturan yang sama, yaitu <strong>protokol</strong>. Model berlapis membagi pekerjaan itu menjadi bagian kecil sehingga lebih mudah dipelajari dan diperbaiki.</p>
+    <h2 id="a">A. Model OSI</h2>
+    <div class="kb-tabel"><table><tr><th>No.</th><th>Lapisan</th><th>Tugas</th><th>Contoh</th></tr><tr><td>7</td><td>Application</td><td>Layanan untuk aplikasi pengguna</td><td>HTTP, DNS, DHCP</td></tr><tr><td>6</td><td>Presentation</td><td>Format, kompresi, enkripsi</td><td>JPEG, UTF-8, TLS</td></tr><tr><td>5</td><td>Session</td><td>Membuka dan menutup sesi</td><td>RPC, NetBIOS</td></tr><tr><td>4</td><td>Transport</td><td>Mengirim antaraplikasi, memakai port</td><td>TCP, UDP</td></tr><tr><td>3</td><td>Network</td><td>Alamat IP dan pemilihan rute</td><td>IP, ICMP, router</td></tr><tr><td>2</td><td>Data Link</td><td>Pengiriman dalam satu jaringan, memakai MAC</td><td>Ethernet, switch</td></tr><tr><td>1</td><td>Physical</td><td>Bit menjadi sinyal</td><td>Kabel UTP, konektor, hub</td></tr></table></div>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun lapisan OSI dari 1 sampai 7", "isi": ["Physical", "Data Link", "Network", "Transport", "Session", "Presentation", "Application"]}</script></div>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Di lapisan mana ini bekerja?", "pengantar": "Pilih lapisan OSI yang paling tepat.", "pilihan": ["Physical", "Data Link", "Network", "Transport", "Application"], "soal": [["Kabel UTP dan konektor RJ45", 0, "Media dan sinyal berada di lapisan 1."], ["Router memilih jalur berdasarkan alamat IP", 2, "Alamat IP dan routing bekerja di lapisan 3."], ["Switch meneruskan frame berdasarkan alamat MAC", 1, "Alamat MAC dipakai di lapisan 2."], ["TCP meminta ulang data yang hilang", 3, "Keandalan pengiriman diatur di lapisan 4."], ["Peramban meminta halaman dengan HTTP", 4, "HTTP melayani aplikasi di lapisan 7."]]}</script></div>
+    <h2 id="b">B. Model TCP/IP</h2>
+    <p>Internet memakai model TCP/IP yang lebih ringkas.</p>
+    <div class="kb-tabel"><table><tr><th>TCP/IP</th><th>Setara dengan OSI</th><th>Nama data</th></tr><tr><td>Application</td><td>5, 6, 7</td><td>Data</td></tr><tr><td>Transport</td><td>4</td><td>Segment (TCP) atau datagram (UDP)</td></tr><tr><td>Internet</td><td>3</td><td>Packet</td></tr><tr><td>Network Access</td><td>1, 2</td><td>Frame, lalu bit</td></tr></table></div>
+    <h3>Enkapsulasi</h3>
+    <p>Setiap lapisan menambahkan header miliknya. Proses ini disebut <strong>enkapsulasi</strong>. Penerima membukanya dengan urutan terbalik, disebut <strong>dekapsulasi</strong>.</p>
+    <ol class="kb-alur"><li><b>Data</b>Isi halaman web</li><li><b>Segment</b>Ditambah nomor port</li><li><b>Packet</b>Ditambah alamat IP</li><li><b>Frame</b>Ditambah alamat MAC</li><li><b>Bit</b>Menjadi sinyal di kabel</li></ol>
+    <h3>TCP dan UDP</h3>
+    <div class="kb-tabel"><table><tr><th></th><th>TCP</th><th>UDP</th></tr><tr><td>Cara kerja</td><td>Membuat koneksi dan memastikan data sampai</td><td>Langsung mengirim tanpa memastikan</td></tr><tr><td>Kelebihan</td><td>Andal dan berurutan</td><td>Cepat dan ringan</td></tr><tr><td>Contoh</td><td>Web, email, unduhan</td><td>Panggilan video, gim daring, DNS</td></tr></table></div>
+    <p>TCP memulai koneksi dengan <strong>three-way handshake</strong>: SYN, SYN-ACK, lalu ACK.</p>
+    <h3>Port yang perlu dihafal</h3>
+    <div class="kb-tabel"><table><tr><th>Port</th><th>Protokol</th><th>Kegunaan</th></tr><tr><td>20, 21</td><td>FTP</td><td>Transfer berkas</td></tr><tr><td>22</td><td>SSH</td><td>Remote yang aman</td></tr><tr><td>53</td><td>DNS</td><td>Menerjemahkan nama domain</td></tr><tr><td>67, 68</td><td>DHCP</td><td>Memberi IP otomatis</td></tr><tr><td>80</td><td>HTTP</td><td>Web</td></tr><tr><td>443</td><td>HTTPS</td><td>Web terenkripsi</td></tr></table></div>
+    <h2 id="c">C. IPv4</h2>
+    <p>Alamat IPv4 terdiri atas <strong>32 bit</strong> yang ditulis sebagai empat angka 0–255 (oktet), misalnya 192.168.10.5. Sebagian bit menunjukkan jaringan dan sisanya menunjukkan host. <strong>Subnet mask</strong> menentukan batasnya.</p>
+<pre>IP    192.168.10.5     11000000.10101000.00001010.00000101
+Mask  255.255.255.0    11111111.11111111.11111111.00000000
+                       |---- bagian jaringan ----||-host-|</pre>
+    <h3>Alamat privat dan alamat khusus</h3>
+    <div class="kb-tabel"><table><tr><th>Rentang</th><th>Keterangan</th></tr><tr><td>10.0.0.0 – 10.255.255.255</td><td>Privat</td></tr><tr><td>172.16.0.0 – 172.31.255.255</td><td>Privat</td></tr><tr><td>192.168.0.0 – 192.168.255.255</td><td>Privat</td></tr><tr><td>127.0.0.0/8</td><td>Loopback, perangkat itu sendiri</td></tr><tr><td>169.254.0.0/16</td><td>APIPA, muncul saat DHCP gagal</td></tr></table></div>
+    <p>Alamat privat dipakai di jaringan lokal dan tidak bisa langsung diakses dari internet. Router menerjemahkannya menjadi alamat publik dengan NAT, yang akan dibahas di kelas XII.</p>
+    <h2 id="d">D. IPv6 (pengenalan)</h2>
+    <p>IPv4 hanya memiliki sekitar 4,3 miliar alamat. <strong>IPv6</strong> memakai <strong>128 bit</strong> dan ditulis dalam heksadesimal, misalnya 2001:0db8:0000:0000:0000:0000:0000:0001.</p>
+    <p>Aturan menyingkat:</p>
+    <ol><li>Nol di depan setiap kelompok boleh dihapus: 0db8 menjadi db8.</li><li>Satu deretan kelompok nol boleh diganti <code>::</code>, dan hanya boleh sekali.</li></ol>
+    <p>Hasilnya: <code>2001:db8::1</code>. Alamat yang berawalan <code>fe80::</code> adalah link-local, yaitu hanya berlaku di jaringan setempat.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Di Packet Tracer, hubungkan satu PC dan satu Server ke switch. Isi IP PC 192.168.10.10 dan server 192.168.10.1 dengan mask 255.255.255.0.</li><li>Pastikan layanan HTTP di server menyala, lalu ubah ke mode <strong>Simulation</strong>.</li><li>Di PC, buka Web Browser dan akses http://192.168.10.1. Tekan <strong>Capture/Forward</strong> satu per satu.</li><li>Klik amplop paket, lalu amati tab OSI Model dan PDU Details. Catat port, alamat IP, dan alamat MAC-nya.</li><li>Buat diagram alir perjalanan data dari PC ke server, lengkap dengan nama data di setiap lapisan.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>OSI memiliki tujuh lapisan, sedangkan TCP/IP memiliki empat.</li>
+      <li>Data dibungkus menjadi segment, packet, frame, lalu bit.</li>
+      <li>TCP andal dan berurutan; UDP cepat tanpa jaminan sampai.</li>
+      <li>IPv4 berukuran 32 bit dan IPv6 berukuran 128 bit.</li>
+      <li>Lapisan membantu teknisi mencari letak gangguan secara bertahap.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Lapisan mana yang paling sulit kamu bayangkan? Contoh nyata apa yang bisa membantumu?</li>
+      <li>Mengapa panggilan video memilih UDP walaupun sebagian data bisa hilang?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Lapisan OSI yang mengatur alamat IP dan rute adalah …</p>
+      <ol>
+        <li>Session</li>
+        <li>Transport</li>
+        <li>Data Link</li>
+        <li>Network</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router bekerja di lapisan 3, Network.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Alamat MAC dipakai pada lapisan …</p>
+      <ol>
+        <li>Application</li>
+        <li>Data Link</li>
+        <li>Physical</li>
+        <li>Network</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Switch membaca MAC di lapisan 2.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Urutan enkapsulasi yang benar adalah …</p>
+      <ol>
+        <li>data, packet, segment, frame, bit</li>
+        <li>bit, frame, packet, segment, data</li>
+        <li>data, segment, packet, frame, bit</li>
+        <li>data, frame, packet, segment, bit</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Data dibungkus dari lapisan atas ke bawah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>4. Nama data pada lapisan Network adalah …</p>
+      <ol>
+        <li>segment</li>
+        <li>frame</li>
+        <li>bit</li>
+        <li>packet</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Packet memuat alamat IP pengirim dan tujuan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Protokol yang memastikan data sampai secara berurutan adalah …</p>
+      <ol>
+        <li>TCP</li>
+        <li>ICMP</li>
+        <li>IP</li>
+        <li>UDP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: TCP mengirim ulang data yang hilang.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Urutan three-way handshake adalah …</p>
+      <ol>
+        <li>SYN, SYN-ACK, ACK</li>
+        <li>SYN, ACK, FIN</li>
+        <li>ACK, SYN, SYN-ACK</li>
+        <li>SYN-ACK, SYN, ACK</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Ketiga langkah itu membuka koneksi TCP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Port standar HTTPS adalah …</p>
+      <ol>
+        <li>53</li>
+        <li>443</li>
+        <li>22</li>
+        <li>80</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: HTTP memakai 80 dan HTTPS memakai 443.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. Panjang alamat IPv4 adalah …</p>
+      <ol>
+        <li>128 bit</li>
+        <li>32 bit</li>
+        <li>48 bit</li>
+        <li>64 bit</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: IPv4 terdiri atas empat oktet × 8 bit.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>9. Alamat yang termasuk IP privat adalah …</p>
+      <ol>
+        <li>172.20.5.1</li>
+        <li>172.40.5.1</li>
+        <li>8.8.8.8</li>
+        <li>11.0.0.1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Rentang privat kelas B adalah 172.16.0.0 sampai 172.31.255.255.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. PC mendapat alamat 169.254.10.7. Artinya …</p>
+      <ol>
+        <li>DNS berhasil</li>
+        <li>PC memakai IP publik</li>
+        <li>DHCP gagal memberi alamat</li>
+        <li>kabel fiber terpasang</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Alamat APIPA muncul saat tidak ada jawaban dari server DHCP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>11. Bentuk singkat dari 2001:0db8:0000:0000:0000:0000:0000:0001 adalah …</p>
+      <ol>
+        <li>2001:db8:1</li>
+        <li>2001::db8::1</li>
+        <li>2001:0db8:1::</li>
+        <li>2001:db8::1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Nol di depan dihapus dan satu deret nol diganti dua titik dua.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. Lapisan TCP/IP yang mencakup Session, Presentation, dan Application pada OSI adalah …</p>
+      <ol>
+        <li>Network Access</li>
+        <li>Transport</li>
+        <li>Application</li>
+        <li>Internet</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Model TCP/IP menggabungkan tiga lapisan teratas.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

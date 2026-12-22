@@ -61,7 +61,7 @@ DATA_KELAS["asj11"] = {
       judul: "User dan Permission",
       ikon: "fa-users-gear",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       materi: ["useradd", "groupadd", "chmod", "chown"],
       praktik: "Membuat banyak user dan mengatur hak akses (Read, Write, Execute)."
     },
@@ -70,7 +70,7 @@ DATA_KELAS["asj11"] = {
       judul: "Package Management & Remote Server",
       ikon: "fa-box-open",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Manajemen aplikasi dan kontrol jarak jauh.",
       materi: ["apt update", "apt install", "ssh", "putty"],
       praktik: "Install software & mengontrol server secara remote dari komputer host."
@@ -80,7 +80,7 @@ DATA_KELAS["asj11"] = {
       judul: "DHCP Server",
       ikon: "fa-address-card",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Belajar membuat server yang memberikan IP Address secara otomatis ke klien.",
       praktik: "Komputer client mendapatkan IP otomatis dari server Linux kita."
     },
@@ -89,7 +89,7 @@ DATA_KELAS["asj11"] = {
       judul: "DNS Server",
       ikon: "fa-globe",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Menerjemahkan IP Address menjadi nama domain (misal: www.sekolahku.sch.id).",
       praktik: "Client dapat mengakses server menggunakan nama domain sendiri, bukan menghafal IP."
     },
@@ -98,7 +98,7 @@ DATA_KELAS["asj11"] = {
       judul: "Web & Database Server",
       ikon: "fa-database",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Membangun layanan hosting website dan menyimpan data pada tabel database.",
       materi: ["Apache", "PHP", "MariaDB"],
       praktik: "Website dinamis berhasil berjalan di server dan terhubung ke database."
@@ -108,7 +108,7 @@ DATA_KELAS["asj11"] = {
       judul: "FTP & Samba File Server",
       ikon: "fa-folder-tree",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["FTP: Upload/download file web ke server.", "Samba: Membuat folder sharing lintas OS."],
       praktik: "Komputer Windows client dapat membuka dan mentransfer file ke folder Linux."
     },
@@ -117,7 +117,7 @@ DATA_KELAS["asj11"] = {
       judul: "Backup, Restore & Monitoring",
       ikon: "fa-gauge-high",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Menjaga data tetap aman dan mengecek resource server (CPU, RAM, Storage) secara real-time.",
       praktik: "Mengetahui kondisi kesehatan server dan melakukan simulasi backup database."
     },
@@ -126,7 +126,7 @@ DATA_KELAS["asj11"] = {
       judul: "Firewall Dasar",
       ikon: "fa-shield-halved",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Allow", "Deny", "Ports"],
       praktik: "Mengamankan server dengan menutup port yang tidak digunakan (iptables / ufw)."
     },
@@ -136,7 +136,7 @@ DATA_KELAS["asj11"] = {
       sub: "Ujian Praktik Akhir Tahun: Integrasi Seluruh Layanan",
       ikon: "fa-trophy",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Siswa akan membangun sebuah Production Server dari nol yang memiliki seluruh layanan berikut berjalan secara bersamaan.",
       materi: ["Ubuntu", "SSH", "DHCP", "DNS", "Apache", "PHP", "MariaDB", "FTP", "Samba", "Firewall"]
     }

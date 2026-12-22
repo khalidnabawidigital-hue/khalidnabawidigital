@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 15 – Dokumentasi Jaringan | TLJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan manfaat dokumentasi jaringan.</li>
+      <li>Membuat diagram fisik dan logis.</li>
+      <li>Menerapkan aturan penamaan dan label perangkat.</li>
+      <li>Menyusun tabel IP dan mencadangkan konfigurasi.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Apa saja yang dicatat</a></li><li><a href="#b">B. Membuat diagram</a></li><li><a href="#c">C. Label perangkat dan kabel</a></li><li><a href="#d">D. Dokumentasi konfigurasi</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>Dokumentasi jaringan</strong> adalah catatan lengkap tentang perangkat, sambungan, alamat, dan pengaturannya. Tanpa dokumentasi, teknisi baru harus menebak kabel mana menuju ke mana.</p>
+    <h2 id="a">A. Apa saja yang dicatat</h2>
+    <div class="kb-grid"><div class="kb-kartu"><h3>Diagram fisik</h3><p>Letak perangkat, jalur kabel, dan nomor port.</p></div><div class="kb-kartu"><h3>Diagram logis</h3><p>Alamat jaringan, gateway, dan hubungan antarjaringan.</p></div><div class="kb-kartu"><h3>Tabel alamat IP</h3><p>IP, MAC, nama, dan lokasi perangkat.</p></div><div class="kb-kartu"><h3>Inventaris</h3><p>Merek, model, nomor seri, dan tanggal beli.</p></div><div class="kb-kartu"><h3>Konfigurasi</h3><p>Salinan pengaturan router, switch, dan AP.</p></div><div class="kb-kartu"><h3>Log perubahan</h3><p>Apa yang diubah, oleh siapa, dan kapan.</p></div></div>
+    <h2 id="b">B. Membuat diagram</h2>
+    <p>Gunakan diagrams.net, Cisco Packet Tracer, atau kertas berpetak. Diagram yang baik memuat:</p>
+    <ol><li>judul, lokasi, tanggal, dan nama pembuat;</li><li>simbol yang seragam untuk router, switch, AP, dan PC;</li><li>nama perangkat dan alamat IP;</li><li>nomor port di kedua ujung kabel;</li><li>keterangan warna dan jenis garis.</li></ol>
+    <div class="kb-tabel"><table><tr><th></th><th>Diagram fisik</th><th>Diagram logis</th></tr><tr><td>Pertanyaan</td><td>Di mana dan lewat mana?</td><td>Bagaimana data mengalir?</td></tr><tr><td>Isi</td><td>Ruang, rak, port, panjang kabel</td><td>Subnet, gateway, IP, DHCP</td></tr><tr><td>Dipakai saat</td><td>Mencari kabel atau port</td><td>Mencari masalah alamat dan rute</td></tr></table></div>
+    <h2 id="c">C. Label perangkat dan kabel</h2>
+    <p>Gunakan pola nama yang konsisten: <strong>JENIS-LOKASI-NOMOR</strong>.</p>
+    <div class="kb-tabel"><table><tr><th>Label</th><th>Artinya</th></tr><tr><td>RT-SRV-01</td><td>Router pertama di ruang server</td></tr><tr><td>SW-LAB1-01</td><td>Switch pertama di Lab 1</td></tr><tr><td>AP-PERPUS-01</td><td>Access point pertama di perpustakaan</td></tr><tr><td>PC-LAB1-07</td><td>PC nomor 7 di Lab 1</td></tr><tr><td>SW-LAB1-01/P07 – PC-LAB1-07</td><td>Kabel dari port 7 switch menuju PC 7</td></tr></table></div>
+    <p>Tempel label di <strong>kedua ujung</strong> kabel, sekitar 5 cm dari konektor. Gunakan label yang tahan lama, bukan kertas biasa.</p>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun pekerjaan dokumentasi", "isi": ["Mendata semua perangkat di lokasi", "Memberi nama dan label", "Menggambar diagram dan mengisi tabel IP", "Mencadangkan konfigurasi perangkat", "Meminta teman memeriksa kecocokannya", "Memperbarui catatan setiap ada perubahan"]}</script></div>
+    <h2 id="d">D. Dokumentasi konfigurasi</h2>
+    <h3>Tabel alamat IP</h3>
+    <div class="kb-tabel"><table><tr><th>Nama</th><th>IP</th><th>Interface</th><th>Keterangan</th></tr><tr><td>RT-SRV-01</td><td>192.168.10.1/24</td><td>G0/0</td><td>Gateway Lab</td></tr><tr><td>SW-LAB1-01</td><td>192.168.10.2/24</td><td>VLAN 1</td><td>IP manajemen</td></tr><tr><td>AP-LAB1-01</td><td>192.168.10.3/24</td><td>LAN</td><td>Mode AP</td></tr><tr><td>PRN-LAB1-01</td><td>192.168.10.5/24</td><td>LAN</td><td>Printer</td></tr><tr><td>DHCP</td><td>192.168.10.100–200</td><td>–</td><td>Pool siswa</td></tr></table></div>
+    <h3>Mencadangkan konfigurasi</h3>
+    <p>Cisco, salin hasil perintah berikut ke berkas teks:</p>
+<pre>SW-LAB# terminal length 0
+SW-LAB# show running-config</pre>
+    <p>MikroTik:</p>
+<pre>/export file=RT-SRV-01-2027-01-12
+/system backup save name=RT-SRV-01-2027-01-12</pre>
+    <p>Berkas <strong>.rsc</strong> dari export berupa teks yang bisa dibaca. Berkas <strong>.backup</strong> untuk memulihkan perangkat yang sama. Unduh keduanya dari menu Files dan simpan di tempat lain.</p>
+    <div class="kb-catatan kuning"><p><strong>Dokumentasi adalah informasi rahasia.</strong> Jangan menulis kata sandi di diagram atau label, dan jangan mengunggah konfigurasi ke tempat umum. Simpan kata sandi di pengelola kata sandi.</p></div>
+    <h3>Log perubahan</h3>
+    <div class="kb-tabel"><table><tr><th>Tanggal</th><th>Perangkat</th><th>Perubahan</th><th>Oleh</th><th>Cara mengembalikan</th></tr><tr><td>12 Jan</td><td>RT-SRV-01</td><td>Pool DHCP diperluas sampai .220</td><td>Tim A</td><td>Kembalikan ke .200</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Data perangkat jaringan di lab: nama, merek, jumlah port, dan lokasi.</li><li>Tentukan pola nama, lalu buat label untuk minimal satu switch dan lima kabel.</li><li>Gambar diagram fisik dan diagram logis lab.</li><li>Isi tabel alamat IP. Cocokkan dengan hasil <code>ipconfig /all</code> pada tiga PC.</li><li>Tukar dokumen dengan kelompok lain. Minta mereka menemukan satu kabel hanya dari dokumenmu, lalu perbaiki bagian yang membingungkan.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Dokumentasi mempercepat perbaikan dan serah terima.</li>
+      <li>Diagram fisik menunjukkan letak, diagram logis menunjukkan alamat dan aliran.</li>
+      <li>Nama perangkat memakai pola yang konsisten dan label di kedua ujung kabel.</li>
+      <li>Konfigurasi dicadangkan dan setiap perubahan dicatat.</li>
+      <li>Kata sandi tidak ditulis di diagram atau label.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Informasi apa yang paling sering ditanyakan kelompok lain tentang dokumenmu?</li>
+      <li>Siapa yang sebaiknya boleh melihat dokumentasi jaringan sekolah?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Diagram yang menunjukkan letak perangkat dan jalur kabel adalah …</p>
+      <ol>
+        <li>diagram fisik</li>
+        <li>diagram pie</li>
+        <li>diagram logis</li>
+        <li>flowchart</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Diagram logis menunjukkan alamat dan aliran data.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. Subnet dan gateway digambarkan pada …</p>
+      <ol>
+        <li>diagram fisik</li>
+        <li>daftar inventaris</li>
+        <li>diagram logis</li>
+        <li>denah kursi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Diagram logis membantu mencari masalah alamat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Label SW-LAB1-01 paling mungkin berarti …</p>
+      <ol>
+        <li>server Wi-Fi</li>
+        <li>switch pertama di Lab 1</li>
+        <li>kabel nomor 1</li>
+        <li>software Lab 1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Polanya jenis, lokasi, lalu nomor.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Label kabel sebaiknya ditempel di …</p>
+      <ol>
+        <li>dalam dinding</li>
+        <li>kardus kabel</li>
+        <li>kedua ujung kabel</li>
+        <li>tengah kabel saja</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Teknisi bisa mengenalinya dari sisi mana pun.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Informasi yang tidak boleh ditulis pada diagram adalah …</p>
+      <ol>
+        <li>nomor port</li>
+        <li>kata sandi admin</li>
+        <li>nama perangkat</li>
+        <li>tanggal pembuatan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Simpan kata sandi di pengelola kata sandi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Perintah MikroTik yang menghasilkan konfigurasi berbentuk teks adalah …</p>
+      <ol>
+        <li>/export file=nama</li>
+        <li>/system backup save</li>
+        <li>/system reboot</li>
+        <li>/ip address print</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hasil export adalah berkas .rsc.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Perintah Cisco untuk melihat konfigurasi yang sedang berjalan adalah …</p>
+      <ol>
+        <li>show version</li>
+        <li>reload</li>
+        <li>show running-config</li>
+        <li>show clock</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hasilnya disalin sebagai cadangan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Manfaat log perubahan adalah …</p>
+      <ol>
+        <li>menggantikan router</li>
+        <li>menambah kecepatan internet</li>
+        <li>menghapus virus</li>
+        <li>mengetahui apa yang diubah sebelum gangguan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Perubahan terakhir sering menjadi petunjuk.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. Tabel alamat IP membantu mencegah …</p>
+      <ol>
+        <li>layar rusak</li>
+        <li>listrik padam</li>
+        <li>kabel terlalu panjang</li>
+        <li>IP conflict</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Alamat yang sudah dipakai terlihat jelas.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Dokumentasi harus diperbarui ketika …</p>
+      <ol>
+        <li>printer mencetak</li>
+        <li>internet lambat</li>
+        <li>tahun ajaran berakhir saja</li>
+        <li>ada perubahan jaringan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dokumen lama yang salah dapat menyesatkan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Nomor seri dan tanggal beli dicatat pada …</p>
+      <ol>
+        <li>inventaris</li>
+        <li>diagram logis</li>
+        <li>tabel routing</li>
+        <li>pool DHCP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Berguna untuk garansi dan pergantian perangkat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>12. Cara terbaik menguji dokumentasi adalah …</p>
+      <ol>
+        <li>menghitung halamannya</li>
+        <li>meminta orang lain menemukan perangkat dengannya</li>
+        <li>mewarnai diagram</li>
+        <li>menyimpannya di laci</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dokumen yang baik bisa dipakai orang lain.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

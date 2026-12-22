@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 7 &amp; 8 – Package Management &amp; Remote Server | ASJ Kelas XI</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/asj11.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan fungsi repository dan package manager APT.</li>
+      <li>Memperbarui sistem serta memasang dan menghapus paket.</li>
+      <li>Mengelola server dari jauh dengan SSH dan PuTTY.</li>
+      <li>Mengamankan SSH dengan kunci dan pengaturan yang tepat.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Package management</a></li><li><a href="#b">B. Mengelola layanan</a></li><li><a href="#c">C. Remote server dengan SSH</a></li><li><a href="#d">D. Mengamankan SSH</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <h2 id="a">A. Package management</h2>
+    <p>Perangkat lunak di Ubuntu dibagikan sebagai <strong>paket</strong> berformat .deb. Paket diambil dari <strong>repository</strong>, yaitu gudang resmi. <strong>APT</strong> mengunduh paket beserta semua paket lain yang diperlukan (<strong>dependensi</strong>).</p>
+    <div class="kb-tabel"><table><tr><th>Perintah</th><th>Kegunaan</th></tr><tr><td><code>sudo apt update</code></td><td>Memperbarui daftar paket</td></tr><tr><td><code>sudo apt upgrade</code></td><td>Memasang versi terbaru dari paket yang ada</td></tr><tr><td><code>apt search kata</code></td><td>Mencari paket</td></tr><tr><td><code>apt show nama</code></td><td>Melihat keterangan paket</td></tr><tr><td><code>sudo apt install nama</code></td><td>Memasang paket</td></tr><tr><td><code>sudo apt remove nama</code></td><td>Menghapus program, pengaturannya tetap ada</td></tr><tr><td><code>sudo apt purge nama</code></td><td>Menghapus program dan pengaturan sistemnya</td></tr><tr><td><code>sudo apt autoremove</code></td><td>Menghapus dependensi yang tidak dipakai lagi</td></tr></table></div>
+    <div class="kb-catatan"><p><strong>update bukan upgrade.</strong> <code>apt update</code> hanya memperbarui daftar, belum mengubah program. Karena itu, jalankan update sebelum install atau upgrade.</p></div>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan APT", "pengantar": "Pasang program pemantau htop.", "langkah": [{"p": "khalid@asj-server01:~$", "t": "Perbarui daftar paket.", "j": ["sudo apt update"], "h": "Reading package lists... Done"}, {"p": "khalid@asj-server01:~$", "t": "Lihat keterangan paket htop.", "j": ["apt show htop", "sudo apt show htop"], "h": "Package: htop\nDescription: interactive processes viewer"}, {"p": "khalid@asj-server01:~$", "t": "Pasang htop.", "j": ["sudo apt install htop", "sudo apt install -y htop", "sudo apt install htop -y"], "h": "Setting up htop ..."}, {"p": "khalid@asj-server01:~$", "t": "Hapus htop beserta pengaturan sistemnya.", "j": ["sudo apt purge htop", "sudo apt purge -y htop", "sudo apt remove --purge htop"], "h": "Removing htop ..."}, {"p": "khalid@asj-server01:~$", "t": "Bersihkan dependensi yang tidak dipakai.", "j": ["sudo apt autoremove", "sudo apt autoremove -y"], "h": ""}]}</script></div>
+    <div class="kb-tabel"><table><tr><th>Pesan</th><th>Artinya dan tindakan</th></tr><tr><td>Unable to locate package</td><td>Salah ketik atau belum <code>apt update</code></td></tr><tr><td>Could not resolve …</td><td>DNS atau internet server bermasalah</td></tr><tr><td>Could not get lock</td><td>APT lain sedang berjalan, tunggu sampai selesai</td></tr><tr><td>Permission denied</td><td>Lupa memakai sudo</td></tr></table></div>
+    <h2 id="b">B. Mengelola layanan</h2>
+    <p>Program server berjalan sebagai <strong>service</strong> yang diatur <code>systemctl</code>.</p>
+<pre>sudo systemctl status ssh
+sudo systemctl start ssh
+sudo systemctl restart ssh
+sudo systemctl enable ssh      menyala otomatis saat boot
+sudo journalctl -u ssh -n 20   melihat 20 catatan terakhir</pre>
+    <h2 id="c">C. Remote server dengan SSH</h2>
+    <p><strong>SSH (Secure Shell)</strong> memberi akses terminal dari jauh melalui TCP port <strong>22</strong>. Semua data dienkripsi, berbeda dengan Telnet yang mengirim kata sandi sebagai teks biasa.</p>
+<pre>sudo apt update
+sudo apt install openssh-server
+sudo systemctl enable --now ssh
+ip a</pre>
+    <h3>Menghubungkan laptop ke VM</h3>
+    <div class="kb-tabel"><table><tr><th>Mode jaringan VM</th><th>Cara terhubung</th></tr><tr><td>Bridged</td><td><code>ssh khalid@alamat-IP-VM</code></td></tr><tr><td>NAT dengan port forwarding 2222 ke 22</td><td><code>ssh -p 2222 khalid@127.0.0.1</code></td></tr></table></div>
+    <p>Port forwarding diatur di VirtualBox: Settings, Network, Advanced, Port Forwarding. Isi Host Port 2222 dan Guest Port 22.</p>
+    <h3>Memakai PuTTY</h3>
+    <ol><li>Isi <strong>Host Name</strong> dengan IP server dan <strong>Port</strong> 22.</li><li>Pilih <strong>SSH</strong>, simpan dengan nama di Saved Sessions, lalu klik <strong>Open</strong>.</li><li>Pada sambungan pertama, cocokkan fingerprint dengan milik server, lalu terima.</li><li>Masukkan username dan password. Password memang tidak terlihat saat diketik.</li></ol>
+    <p>Untuk melihat fingerprint di server: <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>.</p>
+    <h3>Menyalin berkas</h3>
+<pre>scp laporan.txt khalid@192.168.10.1:/home/khalid/
+scp khalid@192.168.10.1:/home/khalid/data.txt .</pre>
+    <div class="kb-catatan"><p><strong>Ganti 192.168.10.1 dengan IP servermu</strong> (lihat <code>ip a</code>). Bila memakai NAT dengan port forwarding, tulis <code>scp -P 2222 laporan.txt khalid@127.0.0.1:/home/khalid/</code>. Pada scp, huruf P ditulis besar. Untuk <code>ssh-copy-id</code> tambahkan <code>-p 2222</code>.</p></div>
+    <h2 id="d">D. Mengamankan SSH</h2>
+    <p>Kunci SSH lebih kuat daripada password. <strong>Private key</strong> tetap di laptop, sedangkan <strong>public key</strong> disalin ke server.</p>
+<pre>ssh-keygen -t ed25519
+ssh-copy-id khalid@192.168.10.1
+ssh khalid@192.168.10.1</pre>
+    <p><code>ssh-copy-id</code> tersedia di Linux dan Git Bash. Setelah login dengan kunci terbukti berhasil, buat berkas <code>/etc/ssh/sshd_config.d/10-sekolah.conf</code>:</p>
+<pre>PermitRootLogin no
+PasswordAuthentication no</pre>
+<pre>sudo sshd -t
+sudo systemctl restart ssh</pre>
+    <div class="kb-catatan kuning"><p><strong>Jangan menutup sesi SSH yang sedang terbuka</strong> sebelum mencoba login baru dari jendela lain. Kalau pengaturannya salah, sesi lama masih bisa dipakai untuk memperbaiki.</p></div>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun langkah mengamankan SSH", "isi": ["Membuat pasangan kunci di laptop", "Menyalin public key ke server", "Membuktikan login dengan kunci berhasil", "Mematikan login dengan password", "Memeriksa konfigurasi dengan sshd -t", "Restart SSH dan mencoba dari jendela baru"]}</script></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Perbarui daftar paket, lalu pasang <code>htop</code> dan <code>tree</code>. Catat dependensi yang ikut terpasang.</li><li>Pasang OpenSSH Server dan pastikan statusnya active.</li><li>Hubungkan laptop ke VM dengan PuTTY atau perintah <code>ssh</code>.</li><li>Salin satu berkas dari laptop ke server dengan <code>scp</code> atau WinSCP.</li><li>Buat kunci SSH dan buktikan bisa login tanpa password akun. Kumpulkan tangkapan layar; jangan mengumpulkan private key.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>APT memasang paket dari repository beserta dependensinya.</li>
+      <li>apt update memperbarui daftar, apt upgrade memperbarui program.</li>
+      <li>systemctl mengatur layanan server.</li>
+      <li>SSH memakai TCP port 22 dan mengenkripsi seluruh komunikasi.</li>
+      <li>Private key tidak boleh dibagikan kepada siapa pun.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Mengapa memasang program dari repository resmi lebih aman?</li>
+      <li>Apa yang harus dilakukan kalau laptop yang menyimpan private key hilang?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>1. Perintah untuk memperbarui daftar paket adalah …</p>
+      <ol>
+        <li>sudo apt purge</li>
+        <li>sudo apt install</li>
+        <li>sudo apt update</li>
+        <li>sudo apt upgrade</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Program belum berubah pada langkah ini.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. Perbedaan purge dan remove adalah …</p>
+      <ol>
+        <li>purge hanya mencari paket</li>
+        <li>remove menghapus sistem</li>
+        <li>purge juga menghapus pengaturan sistem</li>
+        <li>keduanya sama</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Remove menyisakan berkas konfigurasi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. Paket lain yang diperlukan sebuah program disebut …</p>
+      <ol>
+        <li>dependensi</li>
+        <li>kernel</li>
+        <li>repository</li>
+        <li>daemon</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: APT memasangnya secara otomatis.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>4. Pesan Unable to locate package paling sering diatasi dengan …</p>
+      <ol>
+        <li>menghapus /etc</li>
+        <li>mengganti kata sandi</li>
+        <li>mematikan server</li>
+        <li>memeriksa ejaan dan menjalankan apt update</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Daftar paket mungkin belum diperbarui.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>5. Port standar SSH adalah …</p>
+      <ol>
+        <li>443</li>
+        <li>21</li>
+        <li>80</li>
+        <li>22</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: SSH memakai TCP port 22.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. SSH lebih aman daripada Telnet karena …</p>
+      <ol>
+        <li>komunikasinya dienkripsi</li>
+        <li>lebih berwarna</li>
+        <li>hanya untuk Windows</li>
+        <li>tidak memerlukan IP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Telnet mengirim teks biasa.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Perintah agar layanan menyala otomatis saat boot adalah …</p>
+      <ol>
+        <li>sudo systemctl status ssh</li>
+        <li>sudo systemctl enable ssh</li>
+        <li>sudo apt show ssh</li>
+        <li>sudo systemctl stop ssh</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: enable mengatur layanan saat sistem menyala.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. VM memakai NAT dengan port forwarding 2222 ke 22. Perintah dari laptop adalah …</p>
+      <ol>
+        <li>ssh khalid@8.8.8.8</li>
+        <li>scp 2222 khalid</li>
+        <li>ssh -p 22 khalid@2222</li>
+        <li>ssh -p 2222 khalid@127.0.0.1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Laptop meneruskan port 2222 ke port 22 di VM.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Kunci yang disalin ke server adalah …</p>
+      <ol>
+        <li>host password</li>
+        <li>root key</li>
+        <li>public key</li>
+        <li>private key</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Private key tetap di laptop pemilik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>10. Aplikasi Windows untuk membuka terminal SSH adalah …</p>
+      <ol>
+        <li>WinBox</li>
+        <li>PuTTY</li>
+        <li>Paint</li>
+        <li>Notepad</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: PuTTY mendukung SSH dan Serial.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Sebelum mematikan login dengan password, pastikan …</p>
+      <ol>
+        <li>server sudah di-upgrade</li>
+        <li>login dengan kunci sudah berhasil</li>
+        <li>SSH dihapus</li>
+        <li>semua pengguna logout</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kalau tidak, administrator bisa terkunci.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Perintah untuk menyalin berkas melalui SSH adalah …</p>
+      <ol>
+        <li>scp</li>
+        <li>mv</li>
+        <li>cat</li>
+        <li>cp</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: scp bekerja di atas SSH.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>
