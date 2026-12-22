@@ -212,3 +212,7 @@ html.dark .kb-umum li { background: #3b2f12; color: #fbe5ae; }
 .kb-lukis { display: block; width: 100%; max-width: 300px; margin: 18px auto; } .kb-lukis path { fill: none; stroke: var(--kb-primer); stroke-width: 1.6; stroke-linejoin: round; }
 .kb-alat button:disabled { opacity: .4; cursor: not-allowed; } .kb-alat .kb-grafik div { grid-template-columns: 90px 1fr 64px; }
 .kb-soal, .kb-alat { overflow-wrap: anywhere; }
+.kb-lukis line { stroke: var(--kb-teks2); stroke-width: .6; } .kb-lukis > circle { fill: #d97706; } .kb-garis > path { stroke: var(--kb-teks); stroke-width: 9; } .kb-garis rect { fill: #1d4ed8; } .kb-garis g circle { fill: #fbc95c; stroke: #17213a; stroke-width: .8; } .kb-garis g circle.on { fill: #dc2626; }
+.kb-bit .rusak { outline: 3px solid var(--kb-merah); outline-offset: -3px; } .kb-bit button:disabled { opacity: 1; cursor: default; }
+.kb-lampu { display: grid; gap: 8px; width: 76px; margin: 14px 0; padding: 12px; border-radius: 18px; background: #17213a; } .kb-lampu i { width: 52px; aspect-ratio: 1; border-radius: 50%; background: #3a4663; } .kb-lampu .l-m.on { background: #ef4444; } .kb-lampu .l-k.on { background: #facc15; } .kb-lampu .l-h.on { background: #22c55e; }
+@media (max-width: 420px) { .kb-bit small { font-size: 10px; } }

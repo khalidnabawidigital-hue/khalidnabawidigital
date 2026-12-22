@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 8 – Dampak Sosial Informatika | Informatika Kelas IX</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tik9.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Capaian dan tujuan</h2>
+    <div class="kb-catatan"><p><strong>Capaian pembelajaran:</strong> Siswa mampu mengidentifikasi ancaman keamanan data dan menerapkan langkah perlindungan informasi.</p></div>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan pentingnya keamanan data dan informasi.</li>
+      <li>Mengidentifikasi ancaman seperti phishing, malware, dan rekayasa sosial.</li>
+      <li>Memilih perkakas untuk melindungi data.</li>
+      <li>Menerapkan autentikasi, enkripsi dasar, serta pengelolaan cookie dan privasi.</li>
+      <li>Merancang sistem autentikasi sederhana.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Keamanan data dan informasi</a></li><li><a href="#b">B. Perkakas pelindung data</a></li><li><a href="#c">C. Autentikasi</a></li><li><a href="#d">D. Cookie dan privasi</a></li><li><a href="#e">E. Meningkatkan keamanan</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+<h2 id="a">A. Keamanan data dan informasi</h2>
+<p><strong>Keamanan informasi</strong> berarti menjaga data dari akses, perubahan, dan kerusakan yang tidak diizinkan. Tujuannya ada tiga:</p>
+<div class="kb-tabel"><table><tr><th>Tujuan</th><th>Artinya</th><th>Contoh pelanggaran</th></tr><tr><td>Kerahasiaan</td><td>Hanya orang berhak yang bisa melihat</td><td>Isi obrolanmu dibaca orang lain</td></tr><tr><td>Keutuhan</td><td>Data tidak diubah tanpa izin</td><td>Nilai rapor diubah seseorang</td></tr><tr><td>Ketersediaan</td><td>Data dapat dibuka saat diperlukan</td><td>Situs pendaftaran lumpuh karena serangan</td></tr></table></div>
+<h3>Ragam ancaman</h3>
+<div class="kb-tabel"><table><tr><th>Ancaman</th><th>Cara kerjanya</th></tr><tr><td>Peretasan (hacking tanpa izin)</td><td>Masuk ke sistem orang lain dengan memanfaatkan kelemahannya</td></tr><tr><td>Phishing</td><td>Menyamar lewat pesan atau situs palsu untuk mencuri data</td></tr><tr><td>Rekayasa sosial (social engineering)</td><td>Memanipulasi rasa percaya, takut, atau kasihan korban</td></tr><tr><td>Malware</td><td>Program jahat yang merusak, memata-matai, atau mengunci data</td></tr><tr><td>Pencurian informasi (information theft)</td><td>Mengambil data untuk dijual atau dipakai menyamar</td></tr><tr><td>Penipuan (fraud)</td><td>Menipu untuk memperoleh uang atau keuntungan</td></tr></table></div>
+<p>Rekayasa sosial adalah cara, dan phishing adalah salah satu bentuknya. Teknologi yang kuat pun bisa ditembus kalau orangnya berhasil dibujuk.</p>
+<h3>Jenis malware</h3>
+<div class="kb-grid"><div class="kb-kartu"><h3>Virus</h3><p>Menempel pada file dan menyebar saat file dibuka.</p></div><div class="kb-kartu"><h3>Worm</h3><p>Menyebar sendiri melalui jaringan.</p></div><div class="kb-kartu"><h3>Trojan</h3><p>Menyamar sebagai aplikasi yang berguna.</p></div><div class="kb-kartu"><h3>Ransomware</h3><p>Mengunci file dan meminta tebusan.</p></div><div class="kb-kartu"><h3>Spyware</h3><p>Diam-diam merekam aktivitas, termasuk ketikan.</p></div></div>
+<div class="kb-alat" data-alat="ancaman"></div>
+<div class="kb-catatan kuning"><p><strong>Mencoba masuk ke akun orang lain adalah pelanggaran,</strong> walaupun hanya iseng. UU ITE melarang akses tanpa izin. Kalau ingin belajar keamanan, gunakan sistem latihan milikmu sendiri atau yang memang mengizinkan.</p></div>
+
+<h2 id="b">B. Perkakas pelindung data</h2>
+<div class="kb-tabel"><table><tr><th>Perkakas</th><th>Fungsi</th><th>Batasnya</th></tr><tr><td>Antivirus</td><td>Mendeteksi dan menghapus malware</td><td>Harus diperbarui dan tidak mengenali semua ancaman</td></tr><tr><td>Firewall</td><td>Menyaring lalu lintas jaringan</td><td>Tidak mencegahmu mengisi situs palsu</td></tr><tr><td>Pengelola kata sandi</td><td>Membuat dan menyimpan sandi yang berbeda</td><td>Sandi utamanya harus sangat kuat</td></tr><tr><td>Cadangan data</td><td>Memulihkan file yang hilang atau terkunci</td><td>Perlu dilakukan rutin dan diuji</td></tr><tr><td>Pembaruan sistem</td><td>Menutup celah keamanan</td><td>Tidak berguna bila terus ditunda</td></tr></table></div>
+<p>Untuk cadangan, gunakan aturan <strong>3-2-1</strong>: tiga salinan data, di dua jenis media, dan satu disimpan di tempat lain.</p>
+<h3>Enkripsi</h3>
+<p>Enkripsi mengubah data menjadi kode yang hanya bisa dibaca dengan kunci. Kamu memakainya setiap hari pada situs https dan aplikasi pesan yang memakai enkripsi ujung ke ujung (end-to-end).</p>
+<ol class="kb-alur"><li><b>Pesan asli</b>Sampai jumpa</li><li><b>Enkripsi</b>Dikunci di HP pengirim</li><li><b>Perjalanan</b>Hanya kode acak yang terlihat</li><li><b>Dekripsi</b>Dibuka di HP penerima</li></ol>
+<div class="kb-catatan"><p><strong>Gembok atau https bukan jaminan situs jujur.</strong> Tanda itu berarti koneksinya terenkripsi. Penipu juga bisa membuat situs https.</p></div>
+
+<h2 id="c">C. Autentikasi</h2>
+<p><strong>Autentikasi</strong> adalah proses membuktikan bahwa kamu benar pemilik akun. Buktinya terbagi tiga:</p>
+<div class="kb-grid"><div class="kb-kartu"><h3>Yang kamu ketahui</h3><p>Kata sandi, PIN, atau pola.</p></div><div class="kb-kartu"><h3>Yang kamu miliki</h3><p>HP, kartu, kode dari aplikasi autentikator.</p></div><div class="kb-kartu"><h3>Yang ada pada dirimu</h3><p>Sidik jari, wajah, atau suara.</p></div></div>
+<p><strong>Autentikasi multifaktor</strong> memakai bukti dari dua jenis atau lebih, misalnya kata sandi dan kode dari HP. Kata sandi ditambah PIN bukan dua faktor karena keduanya sama-sama hal yang kamu ketahui.</p>
+<p><strong>Otorisasi</strong> berbeda dengan autentikasi. Autentikasi menjawab “siapa kamu?”, sedangkan otorisasi menjawab “apa yang boleh kamu lakukan?”. Contohnya, siswa dan guru sama-sama bisa masuk, tetapi hanya guru yang boleh mengubah nilai.</p>
+<div class="kb-alat" data-alat="kekuatan"></div>
+<p>Setiap karakter tambahan melipatgandakan kemungkinan. Karena itu, sandi panjang dari beberapa kata acak lebih kuat dan lebih mudah diingat daripada sandi pendek yang rumit.</p>
+
+<h2 id="d">D. Cookie dan privasi</h2>
+<p><strong>Cookie</strong> adalah data kecil yang disimpan situs di perambanmu.</p>
+<div class="kb-tabel"><table><tr><th>Jenis</th><th>Kegunaan</th><th>Sikapmu</th></tr><tr><td>Cookie penting</td><td>Menjaga kamu tetap masuk dan mengingat isi keranjang</td><td>Diperlukan agar situs berjalan</td></tr><tr><td>Cookie preferensi</td><td>Mengingat bahasa dan tema</td><td>Boleh diterima bila berguna</td></tr><tr><td>Cookie analitik</td><td>Menghitung kunjungan</td><td>Boleh ditolak</td></tr><tr><td>Cookie iklan dari pihak ketiga</td><td>Melacak kunjunganmu di berbagai situs</td><td>Sebaiknya ditolak</td></tr></table></div>
+<p>Saat muncul permintaan cookie, cari pilihan <strong>Tolak semua</strong> atau <strong>Atur pilihan</strong>, bukan langsung menekan Terima.</p>
+<h3>Izin aplikasi</h3>
+<p>Periksa apakah izin sesuai dengan kegunaannya. Aplikasi senter tidak memerlukan daftar kontak atau lokasimu.</p>
+
+<h2 id="e">E. Meningkatkan keamanan</h2>
+<ol><li>Aktifkan verifikasi dua langkah, mulai dari email.</li><li>Gunakan sandi panjang dan berbeda untuk setiap akun.</li><li>Jangan pernah memberikan OTP kepada siapa pun.</li><li>Kunci layar setiap meninggalkan perangkat.</li><li>Buat cadangan rutin dan pasang pembaruan.</li><li>Periksa perangkat yang sedang masuk ke akunmu.</li></ol>
+<h3>Kalau akun terlanjur diambil alih</h3>
+<ol class="kb-alur"><li><b>Amankan</b>Ganti sandi dari perangkat aman</li><li><b>Keluarkan</b>Akhiri semua sesi masuk</li><li><b>Beri tahu</b>Peringatkan kontakmu</li><li><b>Laporkan</b>Ke layanan, orang tua, atau guru</li></ol>
+<details class="kb-cek"><summary>Studi kasus: mengapa akun email paling penting diamankan?</summary><p>Hampir semua layanan mengirim tautan “lupa kata sandi” ke email. Siapa pun yang menguasai emailmu dapat mengatur ulang sandi akun lainnya.</p></details>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol>
+      <li>Eksplorasi cookie: buka tiga situs yang berbeda dalam mode samaran. Catat pilihan cookie yang ditawarkan dan apakah mudah ditolak.</li>
+      <li>Di pengaturan peramban, lihat jumlah cookie sebuah situs. Hapus, muat ulang halamannya, lalu catat yang berubah.</li>
+      <li>Periksa izin lima aplikasi di HP. Cabut izin yang tidak masuk akal.</li>
+      <li>Rancang autentikasi Ruang Rahasia: kelompokmu menjaga ruang penyimpanan soal ujian. Tentukan siapa yang boleh masuk, minimal dua faktor berbeda, dan yang dilakukan bila kartu hilang.</li>
+      <li>Tukar rancangan dengan kelompok lain. Cari satu kelemahannya di atas kertas, lalu usulkan perbaikan.</li>
+    </ol>
+
+    <h2 id="proyek">Proyek</h2>
+<p><strong>Rancangan Ruang Rahasia.</strong> Kumpulkan rancangan autentikasi kelompokmu yang berisi diagram alir masuk, tabel hak akses, alasan memilih setiap faktor, dan perbaikan setelah menerima masukan. Boleh ditambah simulasi login dengan Scratch. Jangan memakai kata sandi asli.</p>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Keamanan informasi menjaga kerahasiaan, keutuhan, dan ketersediaan data.</li>
+      <li>Ancaman umum meliputi peretasan, phishing, rekayasa sosial, malware, pencurian informasi, dan penipuan.</li>
+      <li>Antivirus, firewall, cadangan, pembaruan, dan enkripsi saling melengkapi.</li>
+      <li>Autentikasi multifaktor memakai bukti dari jenis yang berbeda.</li>
+      <li>Cookie dan izin aplikasi perlu diatur agar privasi terjaga.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <p>Jawab di buku catatanmu:</p>
+    <ul>
+      <li>Pernahkah kamu atau keluargamu mengalami ancaman siber? Apa yang bisa dicegah?</li>
+      <li>Satu langkah keamanan apa yang akan kamu lakukan hari ini?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 15 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>1. Nilai rapor diubah seseorang tanpa izin. Tujuan keamanan yang dilanggar adalah …</p>
+      <ol>
+        <li>kecepatan</li>
+        <li>kerahasiaan</li>
+        <li>keutuhan</li>
+        <li>ketersediaan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Keutuhan berarti data tidak diubah tanpa izin.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>2. Situs pendaftaran tidak dapat dibuka karena serangan. Yang terganggu adalah …</p>
+      <ol>
+        <li>kerahasiaan</li>
+        <li>keutuhan</li>
+        <li>autentikasi</li>
+        <li>ketersediaan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Ketersediaan berarti data dan layanan bisa dipakai saat diperlukan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Memanipulasi rasa percaya korban agar menyerahkan data disebut …</p>
+      <ol>
+        <li>otorisasi</li>
+        <li>rekayasa sosial</li>
+        <li>pembaruan</li>
+        <li>enkripsi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sasarannya manusia, bukan kelemahan komputer.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. Malware yang mengunci file dan meminta tebusan adalah …</p>
+      <ol>
+        <li>spyware</li>
+        <li>ransomware</li>
+        <li>firewall</li>
+        <li>worm</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Ransom berarti tebusan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Aplikasi edit foto gratis ternyata berisi program jahat. Jenis malware ini adalah …</p>
+      <ol>
+        <li>trojan</li>
+        <li>adblock</li>
+        <li>worm</li>
+        <li>cookie</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Trojan menyamar sebagai aplikasi yang berguna.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>6. Perkakas yang menyaring lalu lintas jaringan adalah …</p>
+      <ol>
+        <li>pengolah kata</li>
+        <li>cookie</li>
+        <li>firewall</li>
+        <li>pemindai dokumen</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Firewall mengizinkan atau memblokir koneksi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Cara terbaik memulihkan file setelah terkena ransomware adalah …</p>
+      <ol>
+        <li>mematikan layar</li>
+        <li>mengganti wallpaper</li>
+        <li>membayar tebusan</li>
+        <li>memakai cadangan data</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Membayar tidak menjamin file kembali. Cadangan yang terpisah lebih dapat diandalkan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. Aturan cadangan 3-2-1 berarti tiga salinan, dua jenis media, dan …</p>
+      <ol>
+        <li>satu di tempat lain</li>
+        <li>satu kali saja</li>
+        <li>satu kata sandi</li>
+        <li>satu orang pemilik</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Salinan di tempat lain aman dari kebakaran atau pencurian.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. Pasangan yang termasuk dua faktor berbeda adalah …</p>
+      <ol>
+        <li>PIN dan pola</li>
+        <li>kata sandi dan PIN</li>
+        <li>sidik jari dan wajah</li>
+        <li>kata sandi dan sidik jari</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kata sandi diketahui, sidik jari ada pada diri.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>10. Siswa dan guru dapat masuk, tetapi hanya guru yang boleh mengubah nilai. Aturan ini disebut …</p>
+      <ol>
+        <li>otorisasi</li>
+        <li>phishing</li>
+        <li>autentikasi</li>
+        <li>enkripsi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Otorisasi mengatur yang boleh dilakukan setelah masuk.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Tanda https pada alamat situs berarti …</p>
+      <ol>
+        <li>situsnya milik pemerintah</li>
+        <li>tidak memakai cookie</li>
+        <li>koneksinya terenkripsi</li>
+        <li>situsnya pasti jujur</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Situs penipu pun bisa memakai https.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. Pola sandi acak yang paling sulit ditebak dengan mencoba semua kemungkinan adalah …</p>
+      <ol>
+        <li>8 angka</li>
+        <li>8 huruf kecil</li>
+        <li>16 huruf kecil</li>
+        <li>6 huruf dan simbol</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Panjang sangat berpengaruh: 26 pangkat 16 jauh lebih besar daripada pilihan lain.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>13. Cookie yang melacak kunjunganmu di berbagai situs untuk iklan adalah cookie …</p>
+      <ol>
+        <li>pihak ketiga</li>
+        <li>preferensi bahasa</li>
+        <li>penting</li>
+        <li>keranjang belanja</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Cookie iklan pihak ketiga sebaiknya ditolak.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>14. Aplikasi senter meminta akses kontak dan lokasi. Sikap yang tepat adalah …</p>
+      <ol>
+        <li>mengirim kontak lewat email</li>
+        <li>menolak izinnya</li>
+        <li>mengizinkan semuanya</li>
+        <li>membagikan ke teman</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Izin itu tidak berhubungan dengan fungsi senter.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>15. Akunmu diambil alih. Langkah pertama yang tepat adalah …</p>
+      <ol>
+        <li>memberi OTP kepada penolong</li>
+        <li>mengganti sandi dari perangkat aman</li>
+        <li>membuat unggahan marah</li>
+        <li>menunggu sampai pelaku bosan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setelah itu keluarkan semua sesi, beri tahu kontak, dan laporkan.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 9 – Praktik Lintas Bidang | Informatika Kelas IX</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tik9.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Capaian dan tujuan</h2>
+    <div class="kb-catatan"><p><strong>Capaian pembelajaran:</strong> Siswa mampu merancang dan memprogram sistem IoT sederhana serta robot line follower.</p></div>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan IoT serta alur sensor, pengolah, dan aktuator.</li>
+      <li>Merangkai Arduino dengan LED dan sensor secara aman.</li>
+      <li>Memprogram Arduino memakai PictoBlox.</li>
+      <li>Menentukan ambang batas sensor melalui kalibrasi.</li>
+      <li>Merancang dan menguji robot line follower bersama tim.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. IoT, Arduino, dan PictoBlox</a></li><li><a href="#b">B. Proyek 1: lampu lalu lintas</a></li><li><a href="#c">C. Proyek 2: sensor cahaya tanaman</a></li><li><a href="#d">D. Proyek 3: sensor kelembapan tanah</a></li><li><a href="#e">E. Proyek 4: robot line follower</a></li><li><a href="#f">F. Bekerja sebagai tim</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+<h2 id="a">A. IoT, Arduino, dan PictoBlox</h2>
+<p><strong>Internet of Things (IoT)</strong> adalah benda sehari-hari yang dilengkapi sensor dan program sehingga dapat mengumpulkan data, bertindak, dan bertukar data lewat jaringan.</p>
+<ol class="kb-alur"><li><b>Sensor</b>Membaca keadaan: cahaya, kelembapan, garis</li><li><b>Pengolah</b>Arduino memutuskan dengan program</li><li><b>Aktuator</b>Bertindak: LED, pompa, motor</li><li><b>Jaringan</b>Mengirim data ke HP atau internet</li></ol>
+<div class="kb-catatan"><p><strong>Catatan:</strong> Arduino Uno tidak punya Wi-Fi. Keempat proyek di sini melatih bagian sensor, pengolah, dan aktuator. Agar tersambung ke internet, dibutuhkan modul Wi-Fi atau papan seperti ESP32.</p></div>
+<h3>Mengenal komponen</h3>
+<div class="kb-tabel"><table><tr><th>Komponen</th><th>Kegunaan</th></tr><tr><td>Arduino Uno</td><td>Papan mikrokontroler yang menjalankan program</td></tr><tr><td>Pin digital 0–13</td><td>Bernilai HIGH (5 volt) atau LOW (0 volt)</td></tr><tr><td>Pin analog A0–A5</td><td>Membaca tegangan sebagai angka 0 sampai 1023</td></tr><tr><td>Breadboard</td><td>Papan merangkai tanpa solder</td></tr><tr><td>Resistor</td><td>Membatasi arus agar komponen tidak rusak</td></tr><tr><td>LED</td><td>Lampu kecil; kaki panjang positif, kaki pendek negatif</td></tr></table></div>
+<h3>Memulai PictoBlox</h3>
+<p><strong>PictoBlox</strong> adalah aplikasi pemrograman blok yang mirip Scratch dan mendukung papan seperti Arduino.</p>
+<ol><li>Pasang dan buka PictoBlox, lalu buat proyek blok baru.</li><li>Pilih papan Arduino Uno pada menu Board.</li><li>Sambungkan Arduino dengan kabel USB, lalu pilih port pada menu Connect.</li><li>Gunakan <strong>Upload Mode</strong> agar program tersimpan di Arduino dan tetap berjalan tanpa laptop.</li></ol>
+<p>Nama menu bisa sedikit berbeda antarversi.</p>
+<div class="kb-catatan kuning"><p><strong>Aturan keselamatan:</strong> lepaskan USB sebelum mengubah rangkaian. Jangan menghubungkan pin 5V langsung ke GND karena terjadi hubung singkat. Jangan menyambungkan proyek ke stopkontak. Jauhkan air dari papan dan kabel. Hentikan jika ada komponen yang panas atau berbau, lalu panggil guru.</p></div>
+
+<h2 id="b">B. Proyek 1: lampu lalu lintas</h2>
+<p><strong>Alat:</strong> Arduino Uno, breadboard, LED merah, kuning, dan hijau, tiga resistor 220 ohm, dan kabel jumper.</p>
+<div class="kb-tabel"><table><tr><th>Dari Arduino</th><th>Melalui</th><th>Ke</th></tr><tr><td>Pin 13</td><td>Resistor 220 ohm</td><td>Kaki panjang LED merah</td></tr><tr><td>Pin 12</td><td>Resistor 220 ohm</td><td>Kaki panjang LED kuning</td></tr><tr><td>Pin 11</td><td>Resistor 220 ohm</td><td>Kaki panjang LED hijau</td></tr><tr><td>GND</td><td>Kabel</td><td>Kaki pendek ketiga LED</td></tr></table></div>
+<ul class="kb-blok"><li><span class="b-kejadian">ketika Arduino dinyalakan</span></li><li><span>selamanya</span><ul><li><span class="b-musik">atur pin 13 HIGH, pin 12 LOW, pin 11 LOW</span></li><li><span>tunggu 5 detik</span></li><li><span class="b-musik">atur pin 13 LOW, pin 11 HIGH</span></li><li><span>tunggu 4 detik</span></li><li><span class="b-musik">atur pin 11 LOW, pin 12 HIGH</span></li><li><span>tunggu 2 detik</span></li></ul></li></ul>
+<p>Di PictoBlox, setiap perubahan pin memakai satu blok “set digital pin … output as …”.</p>
+<div class="kb-alat" data-alat="lampu"></div>
+<p><strong>Kembangkan:</strong> tambahkan tombol penyeberang jalan, atau buat dua lampu untuk perempatan yang tidak pernah hijau bersamaan.</p>
+
+<h2 id="c">C. Proyek 2: sensor cahaya tanaman</h2>
+<p>Tanaman memerlukan cahaya cukup. Sensor <strong>LDR</strong> adalah resistor yang hambatannya turun saat terkena cahaya.</p>
+<div class="kb-tabel"><table><tr><th>Sambungan</th><th>Keterangan</th></tr><tr><td>5V ke satu kaki LDR</td><td>Sumber tegangan</td></tr><tr><td>Kaki LDR lainnya ke A0</td><td>Titik yang dibaca Arduino</td></tr><tr><td>A0 ke GND melalui resistor 10 kilo-ohm</td><td>Membentuk pembagi tegangan</td></tr><tr><td>Pin 9 ke LED melalui resistor 220 ohm, lalu GND</td><td>Lampu tanaman</td></tr></table></div>
+<p>Dengan susunan ini, <strong>makin terang, makin besar</strong> angka di A0.</p>
+<ul class="kb-blok"><li><span>selamanya</span><ul><li><span class="b-var">atur cahaya ke baca pin analog A0</span></li><li><span>jika cahaya &lt; 400 maka</span><ul><li><span class="b-musik">atur pin 9 HIGH</span></li></ul></li><li><span>jika tidak</span><ul><li><span class="b-musik">atur pin 9 LOW</span></li></ul></li><li><span>tunggu 1 detik</span></li></ul></li></ul>
+<h3>Menentukan ambang batas</h3>
+<p>Angka 400 hanya contoh. Lakukan <strong>kalibrasi</strong>: catat angka saat sensor terkena cahaya dan saat ditutup tangan, lalu ambil nilai di tengahnya. Kalau terang 800 dan gelap 200, ambangnya (800 + 200) : 2 = 500.</p>
+
+<h2 id="d">D. Proyek 3: sensor kelembapan tanah</h2>
+<p>Sensor kelembapan memperkirakan kadar air dengan mengukur sifat listrik tanah. Banyak modul memberi angka <strong>besar saat kering</strong> dan kecil saat basah, tetapi ada juga yang sebaliknya. Karena itu, kalibrasi wajib dilakukan.</p>
+<div class="kb-tabel"><table><tr><th>Modul sensor</th><th>Arduino</th></tr><tr><td>VCC</td><td>5V</td></tr><tr><td>GND</td><td>GND</td></tr><tr><td>AO (keluaran analog)</td><td>A0</td></tr></table></div>
+<ol><li>Catat angka saat sensor di tanah kering.</li><li>Catat angka saat sensor di tanah yang baru disiram.</li><li>Ambil nilai tengah sebagai ambang batas.</li><li>Nyalakan LED di pin 9 sebagai tanda “perlu disiram”.</li></ol>
+<p>Kalau memakai pompa kecil, jangan menghubungkannya langsung ke pin Arduino karena arusnya terlalu besar. Gunakan modul relay dan sumber daya baterai terpisah dengan bantuan guru.</p>
+<div class="kb-alat" data-alat="sensor"></div>
+<details class="kb-cek"><summary>Coba pikirkan: mengapa pompa bisa menyala dan mati terus-menerus?</summary><p>Saat kelembapan tepat di sekitar ambang, angkanya naik turun sedikit sehingga keputusan terus berubah. Gunakan dua ambang: menyala di atas 650 dan baru mati di bawah 550. Cara ini disebut <strong>histeresis</strong>.</p></details>
+
+<h2 id="e">E. Proyek 4: robot line follower</h2>
+<p><strong>Robot line follower</strong> bergerak mengikuti garis hitam di lantai putih. Dua sensor <strong>inframerah (IR)</strong> dipasang di kiri dan kanan garis. Permukaan putih memantulkan cahaya inframerah, sedangkan hitam menyerapnya.</p>
+<p><strong>Alat:</strong> Arduino Uno, dua modul sensor IR, modul driver motor (misalnya L298N), dua motor DC dengan roda, satu roda bebas, rangka, dan baterai.</p>
+<p>Arduino tidak cukup kuat menggerakkan motor. <strong>Driver motor</strong> mengalirkan daya baterai ke motor sesuai perintah Arduino. Hubungkan semua GND menjadi satu.</p>
+<div class="kb-tabel"><table><tr><th>Sensor kiri</th><th>Sensor kanan</th><th>Gerakan</th></tr><tr><td>Putih</td><td>Putih</td><td>Maju, garis berada di antara sensor</td></tr><tr><td>Hitam</td><td>Putih</td><td>Belok kiri</td></tr><tr><td>Putih</td><td>Hitam</td><td>Belok kanan</td></tr><tr><td>Hitam</td><td>Hitam</td><td>Sesuai rancangan: berhenti di garis akhir atau maju di persimpangan</td></tr></table></div>
+<p>Pada simulasi berikut, robot memilih maju bila kedua sensor membaca hitam.</p>
+<div class="kb-alat" data-alat="garis"></div>
+<h3>Kalau robot belum berjalan baik</h3>
+<div class="kb-tabel"><table><tr><th>Gejala</th><th>Yang diperiksa</th></tr><tr><td>Keluar jalur di tikungan</td><td>Kurangi kecepatan atau perhalus tikungan</td></tr><tr><td>Berbelok ke arah terbalik</td><td>Tukar sensor kiri dan kanan, atau kabel motor</td></tr><tr><td>Tidak membedakan hitam dan putih</td><td>Putar potensiometer modul IR dan atur jaraknya ke lantai</td></tr><tr><td>Motor diam</td><td>Baterai, sambungan driver, dan GND bersama</td></tr></table></div>
+
+<h2 id="f">F. Bekerja sebagai tim</h2>
+<div class="kb-tabel"><table><tr><th>Pertemuan</th><th>Kegiatan</th></tr><tr><td>1</td><td>Mengenal alat dan proyek lampu lalu lintas</td></tr><tr><td>2</td><td>Sensor cahaya tanaman</td></tr><tr><td>3</td><td>Sensor kelembapan tanah</td></tr><tr><td>4–5</td><td>Merakit dan memprogram robot</td></tr><tr><td>6</td><td>Uji lintasan, presentasi, dan refleksi</td></tr></table></div>
+<div class="kb-catatan"><p><strong>Belum punya Arduino?</strong> Rangkaian LED dan LDR bisa dicoba di simulator Tinkercad Circuits. Untuk robot, gunakan simulasi di halaman ini lalu perankan robotnya di lantai kelas.</p></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol>
+      <li>Rangkai lampu lalu lintas, ubah lama nyalanya, lalu catat hasilnya.</li>
+      <li>Kalibrasi sensor cahaya di tiga tempat berbeda. Catat angkanya dalam tabel dan tentukan ambang batas.</li>
+      <li>Uji sensor kelembapan pada tanah kering, lembap, dan basah. Buat grafik batangnya.</li>
+      <li>Uji robot line follower tiga kali pada tiga kecepatan. Catat waktu tempuh dan jumlah keluar jalur.</li>
+    </ol>
+
+    <h2 id="proyek">Proyek</h2>
+<p>Bersama tim, selesaikan keempat modul, lalu kembangkan <strong>satu</strong> menjadi karya akhir yang menjawab masalah nyata di sekolah, misalnya pengingat menyiram kebun atau robot pengantar kertas.</p>
+<p>Kumpulkan video demo paling lama dua menit, foto rangkaian, file program, tabel hasil uji, dan laporan satu halaman.</p>
+<h3>Penilaian proyek</h3>
+<div class="kb-tabel"><table><tr><th>Aspek</th><th>Karya yang baik</th></tr><tr><td>Rangkaian</td><td>Rapi, aman, dan sesuai skema</td></tr><tr><td>Program</td><td>Benar, modular, dan ambangnya hasil kalibrasi</td></tr><tr><td>Pengujian</td><td>Ada data, analisis, dan perbaikan</td></tr><tr><td>Manfaat</td><td>Menjawab kebutuhan pengguna nyata</td></tr><tr><td>Kerja sama dan presentasi</td><td>Setiap anggota berperan dan dapat menjelaskan</td></tr></table></div>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>IoT menghubungkan sensor, pengolah, aktuator, dan jaringan.</li>
+      <li>Pin digital bernilai HIGH atau LOW, sedangkan pin analog membaca 0 sampai 1023.</li>
+      <li>Resistor melindungi LED, dan driver atau relay diperlukan untuk motor serta pompa.</li>
+      <li>Ambang batas ditentukan lewat kalibrasi, bukan ditebak.</li>
+      <li>Line follower berbelok ke arah sensor yang membaca garis hitam.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <p>Jawab di buku catatanmu:</p>
+    <ul>
+      <li>Mana yang lebih menantang: merangkai perangkat keras atau memprogram sensornya? Mengapa?</li>
+      <li>Bagaimana hasil target belajar yang kamu tulis di Bab 1?</li>
+      <li>Karya apa yang ingin kamu buat setelah lulus SMP?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 15 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Benda yang dilengkapi sensor dan dapat bertukar data lewat jaringan disebut …</p>
+      <ol>
+        <li>Internet Service Provider</li>
+        <li>Internet of Things</li>
+        <li>sistem operasi</li>
+        <li>Local Area Network</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: IoT menghubungkan benda dengan jaringan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Komponen yang bertugas bertindak, seperti motor dan lampu, disebut …</p>
+      <ol>
+        <li>resistor</li>
+        <li>aktuator</li>
+        <li>breadboard</li>
+        <li>sensor</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sensor membaca, aktuator bertindak.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. Pin analog Arduino Uno membaca nilai …</p>
+      <ol>
+        <li>0 sampai 1023</li>
+        <li>0 sampai 100</li>
+        <li>0 sampai 5</li>
+        <li>HIGH dan LOW saja</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tegangan 0–5 volt diubah menjadi angka 0–1023.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. Fungsi resistor pada rangkaian LED adalah …</p>
+      <ol>
+        <li>membatasi arus</li>
+        <li>menyimpan program</li>
+        <li>mengubah warna</li>
+        <li>menambah tegangan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanpa resistor, arus berlebih dapat merusak LED atau pin.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>5. Kaki LED yang lebih panjang adalah kaki …</p>
+      <ol>
+        <li>ground</li>
+        <li>negatif</li>
+        <li>analog</li>
+        <li>positif</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kaki panjang (anoda) dihubungkan ke sisi positif.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Sebelum mengubah rangkaian, yang harus dilakukan adalah …</p>
+      <ol>
+        <li>melepas kabel USB</li>
+        <li>menyiram tanaman</li>
+        <li>menambah baterai</li>
+        <li>menekan tombol simpan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Melepas daya mencegah hubung singkat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Agar program tetap berjalan tanpa laptop, PictoBlox memakai …</p>
+      <ol>
+        <li>mode pesawat</li>
+        <li>Upload Mode</li>
+        <li>mode samaran</li>
+        <li>Stage Mode</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pada Upload Mode, program disimpan di Arduino.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>8. Urutan yang benar pada lampu lalu lintas adalah …</p>
+      <ol>
+        <li>merah, kuning, merah</li>
+        <li>hijau, merah, kuning</li>
+        <li>merah, hijau, kuning</li>
+        <li>kuning, hijau, merah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setelah hijau, kuning menjadi tanda bersiap berhenti, lalu kembali ke merah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. Pada rangkaian LDR di bab ini, saat ruangan makin terang nilai A0 …</p>
+      <ol>
+        <li>selalu nol</li>
+        <li>selalu 1023</li>
+        <li>makin kecil</li>
+        <li>makin besar</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hambatan LDR turun sehingga tegangan di A0 naik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>10. Sensor membaca 900 saat terang dan 300 saat gelap. Ambang batas di tengahnya adalah …</p>
+      <ol>
+        <li>600</li>
+        <li>300</li>
+        <li>1.200</li>
+        <li>900</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: (900 + 300) : 2 = 600.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Sensor tanah membaca 850 saat kering dan 350 saat basah. Syarat menyalakan tanda “perlu disiram” yang tepat adalah …</p>
+      <ol>
+        <li>nilai < 350</li>
+        <li>nilai < 600</li>
+        <li>nilai > 600</li>
+        <li>nilai = 350</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Angka besar berarti kering, jadi alat menyala saat nilai di atas ambang.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>12. Pompa tidak boleh dihubungkan langsung ke pin Arduino karena …</p>
+      <ol>
+        <li>programnya terlalu pendek</li>
+        <li>arusnya terlalu besar</li>
+        <li>warnanya berbeda</li>
+        <li>pompanya terlalu ringan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Gunakan relay dan sumber daya terpisah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>13. Sensor inframerah membedakan garis hitam dan lantai putih berdasarkan …</p>
+      <ol>
+        <li>suara roda</li>
+        <li>berat permukaan</li>
+        <li>suhu udara</li>
+        <li>banyaknya pantulan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Putih memantulkan inframerah, hitam menyerapnya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>14. Sensor kiri membaca hitam dan sensor kanan membaca putih. Robot harus …</p>
+      <ol>
+        <li>mundur</li>
+        <li>belok kanan</li>
+        <li>belok kiri</li>
+        <li>maju lurus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Garis berada di sebelah kiri, jadi robot berbelok ke kiri.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>15. Robot selalu keluar jalur di tikungan tajam. Perbaikan pertama yang masuk akal adalah …</p>
+      <ol>
+        <li>menambah berat robot</li>
+        <li>melepas satu sensor</li>
+        <li>mengurangi kecepatan</li>
+        <li>menghapus garis</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Robot yang lebih lambat punya waktu untuk berbelok.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

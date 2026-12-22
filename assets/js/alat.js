@@ -1,5 +1,6 @@
 /* alat.js — alat interaktif untuk halaman materi. Pakai: <div class="kb-alat" data-alat="biner"></div>
-   Pilihan: biner, caesar, statistik, robot, privasi, tuts, phishing, rute, pivot, lukis, hoaks, hitung */
+   Pilihan: biner, caesar, statistik, robot, privasi, tuts, phishing, rute, pivot, lukis, hoaks, hitung,
+   elemen, ancaman, konverter, kuadrat, parity, kekuatan, lampu, sensor, garis */
 (function () {
   "use strict";
   var ALAT = {};
@@ -190,6 +191,153 @@
       var ol = el.querySelector(".jejak"); ol.textContent = ""; j.forEach(function (t) { var l = document.createElement("li"); l.textContent = t; ol.appendChild(l); });
     };
     el.querySelector(".kb-tombol").click();
+  };
+
+  // Latihan memilih kategori. Soal: [teks, nomor pilihan benar, penjelasan]
+  function pilihKategori(judul, pengantar, pilihan, S) {
+    return function (el) {
+      var i = 0, skor = 0;
+      el.innerHTML = "<h3>" + judul + "</h3><p>" + pengantar + '</p><p class="soal"></p><div class="kb-tombol-baris">' + pilihan.map(function (p, k) { return '<button type="button" class="kb-tombol kb-tombol-sepi" data-b="' + k + '">' + p + "</button>"; }).join("") + '</div><p role="status"></p><div class="kb-tombol-baris"><button type="button" class="kb-tombol" data-n hidden></button></div>';
+      var q = el.querySelector(".soal"), st = el.querySelector("[role=status]"), n = el.querySelector("[data-n]"), P = el.querySelectorAll("[data-b]");
+      function kunci(v) { P.forEach(function (b) { b.disabled = v; }); }
+      function tampil() { q.innerHTML = "<b>" + (i + 1) + " dari " + S.length + ":</b> " + S[i][0]; st.textContent = ""; n.hidden = true; kunci(false); }
+      P.forEach(function (b) { b.onclick = function () { var ok = +b.dataset.b === S[i][1]; if (ok) skor++; st.textContent = (ok ? "Tepat. " : "Jawabannya " + pilihan[S[i][1]] + ". ") + S[i][2]; kunci(true); n.hidden = false; n.textContent = i < S.length - 1 ? "Berikutnya" : "Lihat hasil"; n.focus(); }; });
+      n.onclick = function () { if (i >= S.length) { i = skor = 0; tampil(); return; } i++; if (i < S.length) { tampil(); return; } q.textContent = "Kamu tepat " + skor + " dari " + S.length + "."; st.textContent = ""; n.textContent = "Ulangi"; };
+      tampil();
+    };
+  }
+
+  ALAT.elemen = pilihKategori("Coba: elemen mana yang paling berperan?", "Baca kegiatannya, lalu pilih satu elemen Informatika yang paling utama.", ["BK", "TIK", "SK", "JKI", "AD", "AP", "DSI", "PLB"], [
+    ["Memecah persiapan pentas seni menjadi tugas-tugas kecil yang berurutan.", 0, "Memecah masalah dan menyusun langkah adalah Berpikir Komputasional."],
+    ["Menyusun proposal dan slide presentasi OSIS.", 1, "Memakai aplikasi perkantoran termasuk Teknologi Informasi dan Komunikasi."],
+    ["Memilih RAM yang sesuai agar laptop tidak tersendat.", 2, "Perangkat keras dan cara kerjanya dipelajari di Sistem Komputer."],
+    ["Mencari tahu mengapa Wi-Fi tersambung tetapi internet tidak jalan.", 3, "Ini urusan Jaringan Komputer dan Internet."],
+    ["Membuat grafik jenis sampah di kantin dan menarik kesimpulan.", 4, "Mengolah dan menyajikan data termasuk Analisis Data."],
+    ["Membuat gim kuis dengan Scratch.", 5, "Menyusun program termasuk Algoritma dan Pemrograman."],
+    ["Menimbang apakah foto teman boleh diunggah tanpa izin.", 6, "Etika dan privasi dipelajari di Dampak Sosial Informatika."],
+    ["Merakit alat penyiram tanaman otomatis: sensor, program, data, dan laporan sekaligus.", 7, "Menggabungkan banyak elemen dalam satu karya adalah Praktik Lintas Bidang."]
+  ]);
+
+  ALAT.ancaman = pilihKategori("Coba: kenali ancamannya", "Pilih nama ancaman yang paling tepat untuk setiap kejadian.", ["Phishing", "Malware", "Rekayasa sosial lewat telepon", "Pencurian identitas"], [
+    ["Email palsu berisi tautan ke halaman login tiruan.", 0, "Phishing memancing korban lewat pesan dan situs tiruan."],
+    ["Semua file terkunci dan muncul pesan meminta tebusan.", 1, "Ini ransomware, salah satu jenis malware."],
+    ["Seseorang menelepon, mengaku petugas bank, dan membujukmu menyebutkan OTP.", 2, "Pelaku memanipulasi kepercayaan korban lewat percakapan."],
+    ["Foto KTP seseorang dipakai orang lain untuk mendaftar pinjaman.", 3, "Data pribadi korban dipakai untuk menyamar sebagai dirinya."],
+    ["Gim bajakan ternyata merekam semua ketikanmu.", 1, "Ini spyware jenis keylogger yang menyamar sebagai gim."],
+    ["SMS “paket tertahan” memintamu mengisi data kartu di sebuah tautan.", 0, "Phishing lewat SMS disebut juga smishing."]
+  ]);
+
+  ALAT.konverter = function (el) {
+    el.innerHTML = '<h3>Coba: konverter sistem bilangan</h3><label for="kv-b">Bilangan asal</label><select id="kv-b"><option value="10">Desimal</option><option value="2">Biner</option><option value="8">Oktal</option><option value="16">Heksadesimal</option></select><label for="kv-n">Nilai</label><input id="kv-n" autocomplete="off" maxlength="16" value="45"><p role="status"></p><pre class="cara"></pre>';
+    var b = el.querySelector("select"), n = el.querySelector("input"), st = el.querySelector("[role=status]"), cr = el.querySelector(".cara");
+    function hitung() {
+      var a = +b.value, t = n.value.trim().toUpperCase(), sah = "0123456789ABCDEF".slice(0, a), v = parseInt(t, a);
+      if (!t || t.split("").some(function (h) { return sah.indexOf(h) < 0; })) { st.textContent = "Angka yang boleh dipakai: " + sah.split("").join(" "); cr.hidden = true; return; }
+      if (v > 65535) { st.textContent = "Nilainya terlalu besar. Batasnya 65535 dalam desimal."; cr.hidden = true; return; }
+      st.textContent = "Desimal " + v + " · Biner " + v.toString(2) + " · Oktal " + v.toString(8) + " · Heksadesimal " + v.toString(16).toUpperCase();
+      var L = [], x = v;
+      if (a === 10) { L.push("Bagi 2, baca sisanya dari bawah ke atas:"); do { L.push(x + " : 2 = " + Math.floor(x / 2) + " sisa " + x % 2); x = Math.floor(x / 2); } while (x); }
+      else { L.push("Kalikan tiap angka dengan nilai posisinya:"); t.split("").forEach(function (h, i) { var w = Math.pow(a, t.length - 1 - i); L.push(h + " × " + w + " = " + parseInt(h, a) * w); }); L.push("Jumlah = " + v); }
+      cr.hidden = false; cr.textContent = L.join("\n");
+    }
+    b.onchange = hitung; n.oninput = hitung; hitung();
+  };
+
+  ALAT.kuadrat = function (el) {
+    el.innerHTML = '<h3>Coba: modul fungsi kuadrat</h3><p>Fungsi: f(x) = ax² + bx + c. Geser nilainya dan lihat grafiknya berubah.</p>' + [["a", -3, 1], ["b", -5, -2], ["c", -5, 1], ["x", -5, 3]].map(function (p) { return '<label for="kq-' + p[0] + '">' + p[0] + ' = <b></b></label><input id="kq-' + p[0] + '" type="range" min="' + p[1] + '" max="' + -p[1] + '" value="' + p[2] + '">'; }).join("") + '<svg class="kb-lukis" viewBox="-105 -105 210 210" role="img" aria-label="Grafik fungsi kuadrat"><line x1="-100" x2="100" y1="0" y2="0"/><line y1="-100" y2="100" x1="0" x2="0"/><path/><circle r="5"/></svg><p role="status"></p>';
+    var I = el.querySelectorAll("input"), L = el.querySelectorAll("label b");
+    function k(n) { return n < 0 ? "(" + n + ")" : n; }
+    function gambar() {
+      var v = [].map.call(I, function (i) { return +i.value; }), a = v[0], b = v[1], c = v[2], x = v[3], P = [], buka = true, t, y;
+      function f(t) { return a * t * t + b * t + c; }
+      v.forEach(function (n, i) { L[i].textContent = n; });
+      for (t = -5; t <= 5.001; t += .1) { y = f(t); if (Math.abs(y) > 25) { buka = true; continue; } P.push((buka ? "M" : "L") + (t * 20).toFixed(1) + " " + (-y * 4).toFixed(1)); buka = false; }
+      el.querySelector("path").setAttribute("d", P.join(""));
+      var t0 = el.querySelector("circle"); t0.setAttribute("cx", x * 20); t0.setAttribute("cy", -f(x) * 4); t0.style.display = Math.abs(f(x)) > 25 ? "none" : "";
+      el.querySelector("[role=status]").textContent = "f(" + x + ") = " + k(a) + " × " + k(x) + "² + " + k(b) + " × " + k(x) + " + " + k(c) + " = " + f(x) + (Math.abs(f(x)) > 25 ? " (di luar gambar)" : "");
+    }
+    I.forEach(function (i) { i.oninput = gambar; }); gambar();
+  };
+
+  ALAT.parity = function (el) {
+    el.innerHTML = '<h3>Coba: kirim data dengan parity bit</h3><p>Aturannya <b>parity genap</b>: banyaknya angka 1, termasuk parity bit, harus genap.</p><p><b>1. Pengirim.</b> Ketuk untuk menyusun 7 bit data. Bit kedelapan adalah parity bit.</p><div class="kb-bit kirim"></div><p class="ket"></p><p><b>2. Gangguan.</b> Ketuk bit yang diterima untuk membuatnya rusak.</p><div class="kb-bit terima"></div><p role="status"></p>';
+    var d = [1, 0, 1, 1, 0, 0, 0], rusak = [0, 0, 0, 0, 0, 0, 0, 0], K = el.querySelector(".kirim"), T = el.querySelector(".terima");
+    function jml(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+    function tombol(w, i, nama, f) { var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<b></b><small>" + (i === 7 ? "parity" : "bit " + (i + 1)) + "</small>"; b.setAttribute("aria-label", nama + " " + (i === 7 ? "parity" : "bit " + (i + 1))); if (f) b.onclick = f; else b.disabled = true; w.appendChild(b); }
+    function gambar() {
+      var s = d.concat(jml(d) % 2), t = s.map(function (b, i) { return rusak[i] ? 1 - b : b; }), n = jml(rusak), g = jml(t) % 2 === 0;
+      [[K, s], [T, t]].forEach(function (p) { [].forEach.call(p[0].children, function (b, i) { b.firstChild.textContent = p[1][i]; b.setAttribute("aria-pressed", !!p[1][i]); }); });
+      [].forEach.call(T.children, function (b, i) { b.classList.toggle("rusak", !!rusak[i]); });
+      el.querySelector(".ket").textContent = "Data berisi " + jml(d) + " angka 1, jadi parity bit = " + s[7] + ".";
+      el.querySelector("[role=status]").textContent = "Penerima menghitung " + jml(t) + " angka 1 (" + (g ? "genap" : "ganjil") + "). " + (!n ? "Data dianggap benar." : g ? "Lolos pemeriksaan, padahal " + n + " bit rusak! Inilah kelemahan parity bit." : "Kesalahan terdeteksi, minta kirim ulang.");
+    }
+    d.concat(0).forEach(function (_, i) { tombol(K, i, "Kirim", i < 7 && function () { d[i] = 1 - d[i]; rusak = rusak.map(function () { return 0; }); gambar(); }); tombol(T, i, "Terima", function () { rusak[i] = 1 - rusak[i]; gambar(); }); });
+    gambar();
+  };
+
+  ALAT.kekuatan = function (el) {
+    el.innerHTML = '<h3>Coba: seberapa kuat pola kata sandi?</h3><p>Kamu tidak perlu mengetik kata sandi. Cukup pilih panjang dan jenis karakternya.</p><label for="kk-p">Panjang: <b></b> karakter</label><input id="kk-p" type="range" min="4" max="20" value="8"><label for="kk-j">Jenis karakter</label><select id="kk-j"><option value="10">Hanya angka</option><option value="26" selected>Hanya huruf kecil</option><option value="62">Huruf besar, kecil, dan angka</option><option value="94">Huruf, angka, dan simbol</option></select><p role="status"></p><p>Perkiraan untuk sandi yang benar-benar acak, dengan anggapan penyerang mencoba 10 miliar kemungkinan per detik. Sandi dari nama atau kata umum jauh lebih cepat ditebak.</p>';
+    var p = el.querySelector("input"), j = el.querySelector("select");
+    function hitung() {
+      var d = Math.pow(+j.value, +p.value) / 1e10, th = d / 31557600, f = function (n) { return Math.round(n).toLocaleString("id-ID"); }, w;
+      el.querySelector("label b").textContent = p.value;
+      w = d < 1 ? "kurang dari 1 detik" : d < 60 ? "sekitar " + f(d) + " detik" : d < 3600 ? "sekitar " + f(d / 60) + " menit" : d < 86400 ? "sekitar " + f(d / 3600) + " jam" : th < 1 ? "sekitar " + f(d / 86400) + " hari" : th < 1e3 ? "sekitar " + f(th) + " tahun" : th < 1e6 ? "sekitar " + f(th / 1e3) + " ribu tahun" : th < 1e9 ? "sekitar " + f(th / 1e6) + " juta tahun" : "lebih dari 1 miliar tahun";
+      el.querySelector("[role=status]").textContent = "Semua kemungkinan habis dicoba dalam " + w + ".";
+    }
+    p.oninput = hitung; j.onchange = hitung; hitung();
+  };
+
+  ALAT.lampu = function (el) {
+    var F = [["Merah", 13, 5], ["Hijau", 11, 4], ["Kuning", 12, 2]], jalan = 0, W;
+    el.innerHTML = '<h3>Coba: simulasi lampu lalu lintas</h3><p>Atur lama menyala, lalu jalankan. Pin yang HIGH mendapat tegangan sehingga LED menyala.</p><div class="kb-lampu" aria-hidden="true"><i class="l-m"></i><i class="l-k"></i><i class="l-h"></i></div>' + F.map(function (f, i) { return '<label for="lp-' + i + '">' + f[0] + ": <b></b> detik</label><input id=\"lp-" + i + '" type="range" min="1" max="8" value="' + f[2] + '">'; }).join("") + '<div class="kb-tombol-baris"><button type="button" class="kb-tombol">Jalankan</button></div><p role="status"></p>';
+    var I = el.querySelectorAll("input"), B = el.querySelector("button"), st = el.querySelector("[role=status]"), KL = [".l-m", ".l-h", ".l-k"];
+    function label() { I.forEach(function (x) { x.previousElementSibling.querySelector("b").textContent = x.value; }); }
+    function nyala(i) { KL.forEach(function (k, n) { el.querySelector(k).classList.toggle("on", n === i); }); }
+    function fase(i) {
+      nyala(i); st.textContent = [13, 12, 11].map(function (p) { return "pin " + p + " " + (p === F[i][1] ? "HIGH" : "LOW"); }).join(" · ") + " · tunggu " + I[i].value + " detik (" + F[i][0].toLowerCase() + ")";
+      W = setTimeout(function () { fase((i + 1) % 3); }, I[i].value * 1000);
+    }
+    I.forEach(function (x) { x.oninput = label; });
+    B.onclick = function () { jalan = !jalan; clearTimeout(W); B.textContent = jalan ? "Hentikan" : "Jalankan"; if (jalan) fase(0); else { nyala(-1); st.textContent = "Program berhenti."; } };
+    label();
+  };
+
+  ALAT.sensor = function (el) {
+    var M = { cahaya: ["Cahaya di sekitar tanaman", "gelap", "terang", "Lampu tanaman", 400, function (v) { return Math.round(v * 10.23); }, "<"], tanah: ["Kelembapan tanah", "kering", "basah", "Pompa air", 600, function (v) { return Math.round(1023 - v * 7); }, ">"] };
+    el.innerHTML = '<h3>Coba: sensor dan ambang batas</h3><label for="sn-j">Proyek</label><select id="sn-j"><option value="cahaya">Sensor cahaya tanaman</option><option value="tanah">Sensor kelembapan tanah</option></select><label for="sn-v" class="lv"></label><input id="sn-v" type="range" min="0" max="100" value="25"><label for="sn-a">Ambang batas: <b></b></label><input id="sn-a" type="range" min="100" max="900" step="50"><p role="status"></p>';
+    var j = el.querySelector("select"), v = el.querySelector("#sn-v"), a = el.querySelector("#sn-a");
+    function hitung() {
+      var m = M[j.value], n = m[5](+v.value), on = m[6] === "<" ? n < +a.value : n > +a.value;
+      el.querySelector(".lv").textContent = m[0] + " (kiri " + m[1] + ", kanan " + m[2] + ")"; el.querySelectorAll("label b")[0].textContent = a.value;
+      el.querySelector("[role=status]").textContent = "Pin A0 membaca " + n + ". Apakah " + n + " " + m[6] + " " + a.value + "? " + (on ? "Ya, " + m[3].toLowerCase() + " MENYALA." : "Tidak, " + m[3].toLowerCase() + " MATI.");
+    }
+    j.onchange = function () { a.value = M[j.value][4]; hitung(); }; v.oninput = a.oninput = hitung; j.onchange();
+  };
+
+  ALAT.garis = function (el) {
+    function R(t) { return 62 + 13 * Math.sin(3 * t); }
+    function hitam(x, y) { return Math.abs(Math.hypot(x, y) - R(Math.atan2(y, x))) < 4.5; }
+    var P = [], t, x, y, a, put, la, W;
+    for (t = 0; t < 6.29; t += .05) P.push((R(t) * Math.cos(t)).toFixed(1) + " " + (R(t) * Math.sin(t)).toFixed(1));
+    el.innerHTML = '<h3>Coba: robot line follower</h3><p>Dua sensor di depan robot membaca garis. Cari kecepatan tertinggi yang masih bisa menyelesaikan satu putaran.</p><label for="gr-v">Kecepatan: <b></b></label><input id="gr-v" type="range" min="1" max="6" value="2"><svg class="kb-lukis kb-garis" viewBox="-105 -105 210 210" role="img" aria-label="Lintasan robot"><path d="M' + P.join("L") + 'Z"/><g><rect x="-9" y="-8" width="16" height="16" rx="4"/><circle cx="9" cy="-7" r="3"/><circle cx="9" cy="7" r="3"/></g></svg><div class="kb-tombol-baris"><button type="button" class="kb-tombol">Jalankan robot</button></div><p role="status"></p>';
+    var v = el.querySelector("input"), st = el.querySelector("[role=status]"), g = el.querySelector("g"), S = el.querySelectorAll("circle");
+    function awal() { x = R(0); y = 0; a = Math.PI / 2 + .5; put = la = 0; taruh(); }
+    function taruh() { g.setAttribute("transform", "translate(" + x + " " + y + ") rotate(" + a * 57.2958 + ")"); }
+    function baca(k) { return hitam(x + 9 * Math.cos(a) - k * 7 * Math.sin(a), y + 9 * Math.sin(a) + k * 7 * Math.cos(a)); }
+    function langkah() {
+      var L = baca(-1), K = baca(1), d;
+      S[0].classList.toggle("on", L); S[1].classList.toggle("on", K);
+      if (L && !K) a -= .16; else if (K && !L) a += .16;
+      x += v.value * Math.cos(a); y += v.value * Math.sin(a); taruh();
+      t = Math.atan2(y, x); d = t - la; if (d > 3) d -= 2 * Math.PI; if (d < -3) d += 2 * Math.PI; put += d; la = t;
+      if (Math.abs(Math.hypot(x, y) - R(t)) > 22) { st.textContent = "Robot keluar jalur. Terlalu cepat: robot sudah lewat sebelum sempat berbelok."; return; }
+      if (put > 2 * Math.PI) { st.textContent = "Satu putaran selesai dengan kecepatan " + v.value + "!"; return; }
+      st.textContent = L && K ? "Kiri hitam, kanan hitam: maju" : L ? "Kiri hitam: belok kiri" : K ? "Kanan hitam: belok kanan" : "Kiri putih, kanan putih: maju";
+      W = setTimeout(langkah, 25);
+    }
+    v.oninput = function () { clearTimeout(W); el.querySelector("label b").textContent = v.value; awal(); st.textContent = "Siap di garis mulai."; };
+    el.querySelector("button").onclick = function () { v.oninput(); langkah(); };
+    v.oninput();
   };
 
   ALAT.tuts = function (el) {
