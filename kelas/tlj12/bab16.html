@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 16 – Maintenance | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menyusun jadwal maintenance jaringan.</li>
+      <li>Mencadangkan dan memulihkan konfigurasi.</li>
+      <li>Memperbarui perangkat dengan aman.</li>
+      <li>Menyusun dokumentasi jaringan yang siap diserahterimakan.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Jenis dan jadwal</a></li><li><a href="#b">B. Diagram dan dokumentasi</a></li><li><a href="#c">C. Backup konfigurasi</a></li><li><a href="#d">D. Memperbarui perangkat</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>Maintenance</strong> adalah perawatan agar jaringan tetap andal. Mengganti kabel yang mulai rusak jauh lebih murah daripada menghentikan ujian satu sekolah.</p>
+    <h2 id="a">A. Jenis dan jadwal</h2>
+    <div class="kb-tabel"><table><tr><th>Jenis</th><th>Artinya</th><th>Contoh</th></tr><tr><td>Preventive</td><td>Mencegah gangguan</td><td>Membersihkan debu, memeriksa UPS</td></tr><tr><td>Corrective</td><td>Memperbaiki setelah rusak</td><td>Mengganti adaptor AP</td></tr><tr><td>Predictive</td><td>Bertindak berdasarkan data</td><td>Mengganti disk karena error meningkat</td></tr></table></div>
+    <div class="kb-tabel"><table><tr><th>Waktu</th><th>Pekerjaan</th></tr><tr><td>Harian</td><td>Periksa status perangkat dan log penting</td></tr><tr><td>Mingguan</td><td>Cadangkan konfigurasi, periksa kapasitas</td></tr><tr><td>Bulanan</td><td>Bersihkan perangkat, periksa kabel dan label</td></tr><tr><td>Semester</td><td>Pembaruan firmware, uji UPS dan pemulihan</td></tr><tr><td>Tahunan</td><td>Audit perangkat, akun, dan rencana pengembangan</td></tr></table></div>
+    <p>Beri tahu pengguna sebelum pekerjaan yang memutus jaringan. Pilih waktu sepi, misalnya setelah jam sekolah. Waktu ini disebut <strong>maintenance window</strong>.</p>
+    <h3>Keselamatan</h3>
+    <p>Matikan dan cabut listrik sebelum membuka perangkat, gunakan gelang antistatis, jangan membuka catu daya, dan bekerja berdua di ketinggian.</p>
+    <h2 id="b">B. Diagram dan dokumentasi</h2>
+    <div class="kb-tabel"><table><tr><th>Dokumen</th><th>Isi</th></tr><tr><td>Diagram fisik</td><td>Ruang, rak, port, jalur kabel</td></tr><tr><td>Diagram logis</td><td>VLAN, subnet, routing, internet</td></tr><tr><td>Tabel alamat IP</td><td>Perangkat, IP, VLAN, keterangan</td></tr><tr><td>Daftar port switch</td><td>Port, VLAN, tujuan kabel</td></tr><tr><td>Inventaris</td><td>Model, nomor seri, garansi, versi firmware</td></tr><tr><td>Log perubahan</td><td>Tanggal, perubahan, pelaku, cara kembali</td></tr><tr><td>SOP</td><td>Langkah menangani gangguan umum</td></tr><tr><td>Kontak</td><td>ISP, vendor, penanggung jawab</td></tr></table></div>
+    <p>Contoh daftar port:</p>
+    <div class="kb-tabel"><table><tr><th>Port</th><th>Mode</th><th>VLAN</th><th>Tujuan</th></tr><tr><td>Fa0/1–12</td><td>Access</td><td>20</td><td>PC-LAB1-01 sampai 12</td></tr><tr><td>Fa0/20</td><td>Trunk</td><td>10, 20, 30</td><td>AP-LAB1-01</td></tr><tr><td>Gi0/1</td><td>Trunk</td><td>Semua</td><td>RT-PUSAT ether2</td></tr></table></div>
+    <p>Setiap dokumen mencantumkan <strong>tanggal, versi, dan pembuat</strong>. Kata sandi disimpan di pengelola kata sandi, bukan di dokumen.</p>
+    <h2 id="c">C. Backup konfigurasi</h2>
+    <h3>Cisco</h3>
+<pre>R1# copy running-config startup-config
+R1# copy running-config tftp:</pre>
+    <p>Perintah pertama menyimpan di perangkat. Perintah kedua menyalin ke server TFTP di jaringan pengelola. TFTP tidak terenkripsi, jadi gunakan hanya di jaringan tepercaya.</p>
+    <h3>MikroTik</h3>
+    <div class="kb-tabel"><table><tr><th>Cara</th><th>Berkas</th><th>Kegunaan</th></tr><tr><td><code>/export file=nama</code></td><td>.rsc (teks)</td><td>Dibaca, dibandingkan, dipindah ke perangkat lain</td></tr><tr><td><code>/system backup save name=nama password=…</code></td><td>.backup (biner)</td><td>Memulihkan perangkat yang sama</td></tr></table></div>
+    <p>Pada RouterOS v7, <code>/export</code> menyembunyikan data rahasia secara bawaan. Kata sandi pengguna router tidak ikut dalam export, jadi catat akun secara terpisah.</p>
+    <p>Backup otomatis setiap minggu:</p>
+<pre>/system scheduler add name=backup-mingguan interval=7d start-time=01:00:00 on-event="/export file=RT-PUSAT-mingguan"</pre>
+    <p>Berkas itu masih berada di router. <strong>Unduh dan simpan di tempat lain</strong>, karena router yang rusak akan membawa backup-nya ikut hilang.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan backup MikroTik", "pengantar": "Cadangkan router sebelum memperbarui sistem.", "langkah": [{"p": "[admin@RT-PUSAT] >", "t": "Simpan konfigurasi teks bernama RT-PUSAT-jan.", "j": ["/export file=RT-PUSAT-jan", "export file=RT-PUSAT-jan"], "h": ""}, {"p": "[admin@RT-PUSAT] >", "t": "Simpan backup biner bernama RT-PUSAT-jan (tanpa parameter lain).", "j": ["/system backup save name=RT-PUSAT-jan", "system backup save name=RT-PUSAT-jan"], "h": "Configuration backup saved"}, {"p": "[admin@RT-PUSAT] >", "t": "Pastikan kedua berkas ada.", "j": ["/file print", "file print"], "h": "RT-PUSAT-jan.backup   backup   48.3KiB\nRT-PUSAT-jan.rsc      script   9.1KiB"}, {"p": "[admin@RT-PUSAT] >", "t": "Periksa apakah ada versi baru, tanpa memasangnya.", "j": ["/system package update check-for-updates", "system package update check-for-updates"], "h": "status: New version is available"}]}</script></div>
+    <h3>Memulihkan</h3>
+    <div class="kb-tabel"><table><tr><th>Keadaan</th><th>Cara</th></tr><tr><td>Salah mengubah pengaturan</td><td>Kembalikan dari log perubahan, atau <code>/system backup load</code></td></tr><tr><td>Router diganti model lain</td><td>Sesuaikan nama interface pada berkas .rsc, lalu impor bertahap</td></tr><tr><td>Cisco</td><td>Salin kembali ke startup-config, lalu <code>reload</code></td></tr></table></div>
+    <p>Uji pemulihan pada perangkat latihan. Backup yang belum diuji belum bisa dipercaya.</p>
+    <h2 id="d">D. Memperbarui perangkat</h2>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun pembaruan firmware yang aman", "isi": ["Baca catatan rilis dari pembuat", "Cadangkan konfigurasi dan unduh ke komputer", "Beri tahu pengguna dan pilih waktu sepi", "Perbarui satu perangkat yang risikonya kecil dulu", "Uji seluruh layanan", "Perbarui perangkat lain dan catat versinya"]}</script></div>
+    <p>Jangan memutus listrik saat pembaruan. Siapkan rencana kembali (<strong>rollback</strong>) bila hasilnya bermasalah.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Maintenance jenis apa?", "pengantar": "Tentukan jenisnya.", "pilihan": ["Preventive", "Corrective", "Predictive"], "soal": [["Membersihkan kipas switch setiap bulan", 0, "Dilakukan sebelum ada gangguan."], ["Mengganti AP yang mati tersambar petir", 1, "Kerusakan sudah terjadi."], ["Mengganti kabel karena CRC error terus meningkat di grafik", 2, "Keputusan berdasarkan data pemantauan."], ["Menguji baterai UPS tiap semester", 0, "Dijadwalkan untuk mencegah masalah."]]}</script></div>
+    <details class="kb-cek"><summary>Checklist serah terima: dokumenmu sudah lengkap?</summary><p>Diagram fisik dan logis sesuai keadaan nyata.</p><p>Tabel IP, daftar port, dan inventaris terisi.</p><p>Backup terbaru tersimpan di luar perangkat dan pernah diuji.</p><p>Akun lama sudah dihapus dan kata sandi diserahkan lewat cara aman.</p><p>Penerima sudah mencoba menangani satu gangguan dengan dokumen ini.</p></details>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Lakukan pemeriksaan preventive pada lab: kebersihan, kabel, label, suhu, dan lampu indikator. Isi checklist.</li><li>Perbarui diagram fisik, diagram logis, dan daftar port sesuai kondisi nyata.</li><li>Cadangkan konfigurasi satu router dan satu switch, lalu unduh ke komputer.</li><li>Pulihkan backup ke perangkat latihan atau Packet Tracer. Buktikan hasilnya sama.</li><li>Susun buku dokumentasi jaringan maksimal sepuluh halaman dan jadwal maintenance satu semester.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Preventive mencegah, corrective memperbaiki, predictive bertindak berdasarkan data.</li>
+      <li>Backup disimpan di luar perangkat dan diuji.</li>
+      <li>Export berbentuk teks, backup biner untuk perangkat yang sama.</li>
+      <li>Pembaruan dimulai dari cadangan dan satu perangkat uji.</li>
+      <li>Dokumentasi harus sesuai keadaan nyata dan memiliki tanggal versi.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Bagian dokumentasi mana yang paling cepat usang? Bagaimana menjaganya?</li>
+      <li>Apa yang terjadi pada sekolah bila satu-satunya teknisi pindah tanpa meninggalkan dokumen?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Membersihkan debu perangkat setiap bulan termasuk …</p>
+      <ol>
+        <li>corrective maintenance</li>
+        <li>troubleshooting</li>
+        <li>rollback</li>
+        <li>preventive maintenance</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tujuannya mencegah gangguan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Mengganti perangkat yang sudah rusak termasuk …</p>
+      <ol>
+        <li>monitoring</li>
+        <li>corrective maintenance</li>
+        <li>predictive maintenance</li>
+        <li>preventive maintenance</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tindakan dilakukan setelah kerusakan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. Waktu yang disepakati untuk pekerjaan yang dapat memutus jaringan disebut …</p>
+      <ol>
+        <li>maintenance window</li>
+        <li>uptime</li>
+        <li>baseline</li>
+        <li>lease time</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Biasanya dipilih saat jaringan sepi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Hasil /export MikroTik berupa …</p>
+      <ol>
+        <li>gambar</li>
+        <li>aplikasi</li>
+        <li>berkas teks .rsc</li>
+        <li>berkas video</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Berkas teks mudah dibaca dan dibandingkan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>5. Berkas .backup MikroTik paling tepat untuk …</p>
+      <ol>
+        <li>mencetak label</li>
+        <li>membuka di Excel</li>
+        <li>memulihkan perangkat yang sama</li>
+        <li>semua merek router</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Untuk model lain gunakan berkas .rsc yang disesuaikan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Backup yang hanya disimpan di router berisiko karena …</p>
+      <ol>
+        <li>tidak bisa dibaca</li>
+        <li>mengubah IP</li>
+        <li>terlalu besar</li>
+        <li>hilang bila router rusak</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Salin ke komputer atau penyimpanan lain.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Langkah sebelum memperbarui firmware adalah …</p>
+      <ol>
+        <li>menghapus dokumentasi</li>
+        <li>mencadangkan konfigurasi</li>
+        <li>mengganti SSID</li>
+        <li>mencabut listrik</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Cadangan memungkinkan kembali ke keadaan semula.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. Rencana mengembalikan keadaan bila pembaruan gagal disebut …</p>
+      <ol>
+        <li>rollback</li>
+        <li>overload</li>
+        <li>failover</li>
+        <li>roaming</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Rollback disiapkan sebelum mulai.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. Informasi VLAN pada setiap port switch dicatat di …</p>
+      <ol>
+        <li>SOP cetak</li>
+        <li>kartu garansi</li>
+        <li>kontak vendor</li>
+        <li>daftar port</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Mempermudah pencarian sambungan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Perintah Cisco untuk menyimpan konfigurasi agar tidak hilang saat mati adalah …</p>
+      <ol>
+        <li>erase startup-config</li>
+        <li>show version</li>
+        <li>copy running-config startup-config</li>
+        <li>reload</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Startup-config dibaca saat perangkat menyala.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Dokumentasi yang baik mencantumkan …</p>
+      <ol>
+        <li>kata sandi admin</li>
+        <li>tanggal, versi, dan pembuat</li>
+        <li>harga pulsa</li>
+        <li>gosip pengguna</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pembaca tahu apakah dokumen masih berlaku.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Mengganti disk karena grafik error meningkat termasuk …</p>
+      <ol>
+        <li>predictive maintenance</li>
+        <li>dynamic routing</li>
+        <li>corrective maintenance</li>
+        <li>port forwarding</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Keputusan diambil dari tren data.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

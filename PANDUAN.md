@@ -113,9 +113,9 @@ File `gaya.css` di tiap folder kelas hanya menyesuaikan halaman materi lama deng
 
 ## Alat interaktif siap pakai
 
-Tambahkan `<div class="kb-alat" data-alat="biner"></div>` di isi materi, lalu `<script src="../../assets/js/alat.js"></script>` tepat sebelum baris `master.js`. Pilihannya: `biner`, `caesar`, `statistik`, `robot`, `privasi`, `tuts` (contoh di Bab 4–9 kelas VII), `phishing`, `rute`, `pivot`, `lukis`, `hoaks`, `hitung` (contoh di Bab 5–9 kelas VIII), `elemen`, `konverter`, `kuadrat`, `parity`, `ancaman`, `kekuatan`, `lampu`, `sensor`, `garis` (contoh di Bab 1, 7, 8, dan 9 kelas IX), `topologi`, `subnet`, `mac`, `kanal` (contoh di Bab 5, 7, 9, dan 12 TLJ kelas XI), dan `izin` (Bab 6 ASJ kelas XI).
+Tambahkan `<div class="kb-alat" data-alat="biner"></div>` di isi materi, lalu `<script src="../../assets/js/alat.js"></script>` tepat sebelum baris `master.js`. Pilihannya: `biner`, `caesar`, `statistik`, `robot`, `privasi`, `tuts` (contoh di Bab 4–9 kelas VII), `phishing`, `rute`, `pivot`, `lukis`, `hoaks`, `hitung` (contoh di Bab 5–9 kelas VIII), `elemen`, `konverter`, `kuadrat`, `parity`, `ancaman`, `kekuatan`, `lampu`, `sensor`, `garis` (contoh di Bab 1, 7, 8, dan 9 kelas IX), `topologi`, `subnet`, `mac`, `kanal` (contoh di Bab 5, 7, 9, dan 12 TLJ kelas XI), `izin` (Bab 6 ASJ kelas XI), serta `ospf`, `pat`, `bandwidth`, `isp`, dan `redaman` (contoh di Bab 6, 7, 12, 13, dan 15 kelas XII).
 
-Tiga alat lain isinya bisa Anda tulis sendiri di halaman: `terminal` (latihan perintah), `urutan` (menyusun langkah), dan `kategori` (memilih jawaban). Contoh `urutan`:
+Empat alat lain isinya bisa Anda tulis sendiri di halaman: `terminal` (latihan perintah), `urutan` (menyusun langkah), `kategori` (memilih jawaban), dan `firewall` (mengurutkan aturan, contoh di Bab 10 kelas XII). Contoh `urutan`:
 
 ```html
 <div class="kb-alat" data-alat="urutan"><script type="application/json">

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 14 – Network Monitoring | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan manfaat dan besaran yang dipantau.</li>
+      <li>Memantau perangkat dan trafik dengan alat MikroTik.</li>
+      <li>Menjelaskan cara kerja SNMP, syslog, dan aplikasi monitoring.</li>
+      <li>Menganalisis data pemantauan dan menentukan tindakan.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Apa yang dipantau?</a></li><li><a href="#b">B. Alat bawaan MikroTik</a></li><li><a href="#c">C. SNMP, syslog, dan aplikasi monitoring</a></li><li><a href="#d">D. Menganalisis dan bertindak</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Teknisi yang baik mengetahui gangguan <strong>sebelum</strong> pengguna melapor. Itulah tujuan monitoring.</p>
+    <h2 id="a">A. Apa yang dipantau?</h2>
+    <div class="kb-tabel"><table><tr><th>Besaran</th><th>Tanda bahaya (contoh)</th></tr><tr><td>Status perangkat</td><td>Tidak menjawab ping</td></tr><tr><td>CPU router</td><td>Di atas 80% terus-menerus</td></tr><tr><td>Memori dan disk</td><td>Hampir penuh</td></tr><tr><td>Trafik interface</td><td>Mendekati kapasitas jalur</td></tr><tr><td>Latency dan packet loss</td><td>Naik jauh dari biasanya</td></tr><tr><td>Suhu</td><td>Melebihi batas pabrik</td></tr></table></div>
+    <p><strong>Baseline</strong> adalah catatan keadaan normal. Tanpa baseline, kamu tidak tahu apakah trafik 30 Mbps itu biasa atau aneh.</p>
+    <h3>Menghitung ketersediaan</h3>
+    <p><strong>Availability = waktu hidup : waktu total × 100%.</strong></p>
+    <p>Contoh: dalam 30 hari (720 jam) jaringan mati 3,6 jam. Availability = 716,4 : 720 × 100% = <strong>99,5%</strong>.</p>
+    <div class="kb-tabel"><table><tr><th>Availability</th><th>Waktu mati per 30 hari</th></tr><tr><td>99%</td><td>7,2 jam</td></tr><tr><td>99,5%</td><td>3,6 jam</td></tr><tr><td>99,9%</td><td>43,2 menit</td></tr></table></div>
+    <h2 id="b">B. Alat bawaan MikroTik</h2>
+    <div class="kb-tabel"><table><tr><th>Alat</th><th>Kegunaan</th></tr><tr><td><code>/system resource print</code></td><td>CPU, memori, dan uptime</td></tr><tr><td><code>/interface monitor-traffic ether1</code></td><td>Trafik interface saat ini</td></tr><tr><td><code>/tool torch interface=bridge-lan</code></td><td>Alamat yang memakai trafik</td></tr><tr><td><code>/tool netwatch</code></td><td>Menguji perangkat secara berkala</td></tr><tr><td><code>/tool graphing</code></td><td>Grafik harian, mingguan, bulanan</td></tr><tr><td><code>/log print</code></td><td>Catatan kejadian</td></tr></table></div>
+    <p>Memantau server dan mencatat ketika mati:</p>
+<pre>/tool netwatch add host=192.168.10.10 interval=1m down-script="/log warning \"SERVER MATI\"" up-script="/log info \"SERVER HIDUP\""</pre>
+    <p>Mengaktifkan grafik yang hanya bisa dibuka dari LAN:</p>
+<pre>/tool graphing interface add interface=ether1 allow-address=192.168.10.0/24
+/tool graphing resource add allow-address=192.168.10.0/24</pre>
+    <p>Grafik dibuka di <code>http://192.168.10.1/graphs/</code>. Layanan www router harus aktif dan dibatasi untuk LAN.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan: internet sekolah lambat", "pengantar": "Cari penyebabnya dari router MikroTik.", "langkah": [{"p": "[admin@RT-PUSAT] >", "t": "Lihat penggunaan CPU dan memori.", "j": ["/system resource print", "system resource print"], "h": "uptime: 3w2d\ncpu-load: 22%\nfree-memory: 712.4MiB"}, {"p": "[admin@RT-PUSAT] >", "t": "Lihat trafik interface ether1 saat ini.", "j": ["/interface monitor-traffic ether1", "interface monitor-traffic ether1", "/interface monitor-traffic interface=ether1"], "h": "rx-bits-per-second: 48.9Mbps\ntx-bits-per-second: 2.1Mbps"}, {"p": "[admin@RT-PUSAT] >", "t": "Jalur 50 Mbps hampir penuh. Cari pemakainya dengan torch pada interface bridge-lan.", "j": ["/tool torch interface=bridge-lan", "/tool torch bridge-lan", "tool torch interface=bridge-lan"], "h": "SRC-ADDRESS      TX         RX\n192.168.20.37    41.2Mbps   1.1Mbps\n192.168.10.12    3.0Mbps    310.0kbps"}, {"p": "[admin@RT-PUSAT] >", "t": "Cari nama perangkatnya di daftar DHCP lease.", "j": ["/ip dhcp-server lease print", "ip dhcp-server lease print"], "h": "192.168.20.37   PC-LAB2-07   bound"}]}</script></div>
+    <p>Penyebabnya bukan router rusak, melainkan satu PC yang memakai 41 dari 50 Mbps. Solusinya memeriksa PC itu dan menerapkan queue dari Bab 12.</p>
+    <h2 id="c">C. SNMP, syslog, dan aplikasi monitoring</h2>
+    <div class="kb-tabel"><table><tr><th>Protokol</th><th>Port</th><th>Cara kerja</th></tr><tr><td>SNMP</td><td>UDP 161</td><td>Aplikasi bertanya kepada perangkat</td></tr><tr><td>SNMP trap</td><td>UDP 162</td><td>Perangkat memberi tahu aplikasi</td></tr><tr><td>Syslog</td><td>UDP 514</td><td>Perangkat mengirim log ke server</td></tr></table></div>
+    <ol class="kb-alur"><li><b>Perangkat</b>Router, switch, AP, server</li><li><b>SNMP dan syslog</b>Mengirim data</li><li><b>Server monitoring</b>Menyimpan dan membuat grafik</li><li><b>Peringatan</b>Email atau aplikasi pesan</li></ol>
+    <p><strong>SNMPv1 dan v2c</strong> mengirim kata kunci (community) tanpa enkripsi. <strong>SNMPv3</strong> mendukung autentikasi dan enkripsi. Contoh SNMP hanya baca di MikroTik, dibatasi untuk satu server:</p>
+<pre>/snmp community set [find default=yes] name=GantiCommunity addresses=192.168.10.5/32 read-access=yes write-access=no
+/snmp set enabled=yes contact="Tim TKJ" location="Ruang Server"</pre>
+    <p>Contoh aplikasi: <strong>Zabbix</strong>, <strong>LibreNMS</strong>, <strong>PRTG</strong>, <strong>Uptime Kuma</strong>, dan <strong>The Dude</strong> milik MikroTik. Uptime Kuma paling sederhana untuk memantau hidup atau mati. Zabbix dan LibreNMS lebih lengkap.</p>
+    <p>Samakan jam semua perangkat dengan <strong>NTP</strong> agar catatannya mudah dibandingkan.</p>
+    <h2 id="d">D. Menganalisis dan bertindak</h2>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Data ini menunjukkan apa?", "pengantar": "Pilih kesimpulan yang paling mungkin.", "pilihan": ["Jalur penuh", "Beban CPU", "Perangkat mati", "Kabel atau port"], "soal": [["ether1 49 dari 50 Mbps, CPU 20%, latency naik", 0, "Kapasitas internet hampir habis."], ["CPU router 100%, trafik hanya 5 Mbps", 1, "Beban pemrosesan tinggi, periksa Profile dan log."], ["AP-PERPUS tidak menjawab ping, AP lain normal", 2, "Periksa listrik, PoE, dan kabel AP itu."], ["Interface menampilkan banyak CRC error dan sering up-down", 3, "Sambungan fisik bermasalah."]]}</script></div>
+    <div class="kb-catatan"><p><strong>Peringatan harus berguna.</strong> Kalau setiap kenaikan kecil mengirim pesan, orang akan mengabaikan semuanya. Beri peringatan bila keadaan berlangsung beberapa menit dan memerlukan tindakan.</p></div>
+    <p>Monitoring dapat memperlihatkan alamat yang dibuka pengguna. Gunakan data itu untuk menjaga jaringan, bukan untuk mengintip, dan batasi siapa yang boleh melihatnya.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Catat CPU, trafik ether1, dan latency ke gateway serta 8.8.8.8 pada tiga waktu berbeda. Jadikan baseline.</li><li>Buat Netwatch untuk satu PC. Cabut kabelnya, lalu periksa log.</li><li>Aktifkan graphing dan biarkan berjalan minimal satu jam.</li><li>Unduh berkas besar dari satu PC, lalu temukan alamatnya dengan Torch.</li><li>Kumpulkan tabel baseline, grafik, dan analisis dua paragraf: apa yang normal dan apa yang perlu ditindak.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Monitoring membandingkan keadaan sekarang dengan baseline.</li>
+      <li>Availability adalah persentase waktu hidup.</li>
+      <li>Torch menunjukkan pemakai trafik, Netwatch menguji hidup atau mati.</li>
+      <li>SNMP memakai UDP 161, trap 162, dan syslog 514.</li>
+      <li>SNMPv3 lebih aman karena mendukung enkripsi.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Peringatan apa yang perlu dikirim segera, dan apa yang cukup dilihat besok?</li>
+      <li>Bagaimana menjaga privasi saat memantau trafik?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Catatan keadaan normal jaringan disebut …</p>
+      <ol>
+        <li>broadcast</li>
+        <li>baseline</li>
+        <li>backup</li>
+        <li>bandwidth</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dipakai sebagai pembanding.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>2. Dalam 30 hari jaringan mati 7,2 jam. Availability-nya …</p>
+      <ol>
+        <li>90%</li>
+        <li>98%</li>
+        <li>99,9%</li>
+        <li>99%</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 712,8 dibagi 720 = 99%.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. Alat MikroTik untuk melihat alamat pemakai trafik saat ini adalah …</p>
+      <ol>
+        <li>Torch</li>
+        <li>Graphing</li>
+        <li>Safe Mode</li>
+        <li>Netwatch</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Torch menampilkan trafik per alamat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Alat MikroTik untuk menguji perangkat secara berkala adalah …</p>
+      <ol>
+        <li>Queue</li>
+        <li>WinBox</li>
+        <li>Netwatch</li>
+        <li>Torch</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Netwatch dapat menjalankan script saat mati.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Port yang dipakai untuk bertanya lewat SNMP adalah …</p>
+      <ol>
+        <li>TCP 22</li>
+        <li>UDP 161</li>
+        <li>UDP 162</li>
+        <li>UDP 514</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Port 162 untuk trap.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Port standar syslog adalah …</p>
+      <ol>
+        <li>UDP 514</li>
+        <li>TCP 443</li>
+        <li>UDP 67</li>
+        <li>UDP 53</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Log dikirim ke server terpusat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Versi SNMP yang mendukung enkripsi adalah …</p>
+      <ol>
+        <li>v2c</li>
+        <li>v1</li>
+        <li>semua versi</li>
+        <li>v3</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: v1 dan v2c mengirim community tanpa enkripsi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Trafik ether1 48 dari 50 Mbps dan CPU 15%. Kesimpulannya …</p>
+      <ol>
+        <li>CPU terlalu lemah</li>
+        <li>router mati</li>
+        <li>DNS rusak</li>
+        <li>jalur internet hampir penuh</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kapasitas jalurnya yang habis.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. CRC error yang terus bertambah menandakan masalah pada …</p>
+      <ol>
+        <li>server DNS</li>
+        <li>pool DHCP</li>
+        <li>kabel atau port</li>
+        <li>kata sandi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Frame rusak di sambungan fisik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>10. Alasan memakai NTP pada perangkat jaringan adalah …</p>
+      <ol>
+        <li>jam log seragam dan mudah dibandingkan</li>
+        <li>IP tidak bentrok</li>
+        <li>kecepatan bertambah</li>
+        <li>Wi-Fi lebih jauh</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Urutan kejadian menjadi jelas.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Peringatan yang baik adalah yang …</p>
+      <ol>
+        <li>dikirim setiap detik</li>
+        <li>memerlukan tindakan dan tidak berlebihan</li>
+        <li>dikirim untuk semua perubahan</li>
+        <li>tidak pernah dibaca</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Terlalu banyak peringatan akan diabaikan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. Aplikasi monitoring jaringan adalah …</p>
+      <ol>
+        <li>PuTTYgen</li>
+        <li>Squid</li>
+        <li>Zabbix</li>
+        <li>FileZilla</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Zabbix mengumpulkan data dan membuat grafik.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

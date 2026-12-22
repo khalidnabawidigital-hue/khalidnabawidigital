@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 6 – Dynamic Routing | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Membandingkan static routing dan dynamic routing.</li>
+      <li>Menjelaskan cara kerja RIP dan OSPF.</li>
+      <li>Mengonfigurasi RIPv2 dan OSPF pada tiga router.</li>
+      <li>Membuktikan bahwa rute berpindah otomatis saat jalur putus.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Statis atau dinamis?</a></li><li><a href="#b">B. RIP</a></li><li><a href="#c">C. OSPF</a></li><li><a href="#d">D. Konfigurasi tiga router</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Di Bab 5 kamu menulis setiap rute secara manual. Cara itu cocok untuk dua router, tetapi melelahkan untuk sepuluh router. Pada <strong>dynamic routing</strong>, router saling bertukar informasi dan menyusun tabel routing sendiri.</p>
+    <h2 id="a">A. Statis atau dinamis?</h2>
+    <div class="kb-tabel"><table><tr><th></th><th>Static</th><th>Dynamic</th></tr><tr><td>Penulisan rute</td><td>Manual</td><td>Dipelajari dari router lain</td></tr><tr><td>Jalur putus</td><td>Harus diubah manual</td><td>Mencari jalur lain otomatis</td></tr><tr><td>Beban router</td><td>Sangat ringan</td><td>Memakai CPU, RAM, dan bandwidth</td></tr><tr><td>Cocok untuk</td><td>Jaringan kecil atau satu jalur keluar</td><td>Banyak router dan jalur cadangan</td></tr></table></div>
+    <h3>Dua angka penting</h3>
+    <ul><li><strong>Administrative Distance (AD)</strong>: tingkat kepercayaan pada sumber rute. Semakin kecil, semakin dipercaya.</li><li><strong>Metric</strong>: ukuran biaya jalur di dalam satu protokol. Semakin kecil, semakin dipilih.</li></ul>
+    <div class="kb-tabel"><table><tr><th>Sumber</th><th>Kode Cisco</th><th>AD</th><th>Metric</th></tr><tr><td>Terhubung langsung</td><td>C</td><td>0</td><td>–</td></tr><tr><td>Static</td><td>S</td><td>1</td><td>–</td></tr><tr><td>OSPF</td><td>O</td><td>110</td><td>Cost</td></tr><tr><td>RIP</td><td>R</td><td>120</td><td>Jumlah lompatan</td></tr></table></div>
+    <p>Urutan pemilihan: prefix paling panjang dulu, lalu AD terkecil, lalu metric terkecil.</p>
+    <h2 id="b">B. RIP</h2>
+    <p><strong>RIP (Routing Information Protocol)</strong> memilih jalur dengan <strong>jumlah router</strong> paling sedikit (hop count).</p>
+    <ul><li>Mengirim pembaruan setiap <strong>30 detik</strong> lewat UDP port 520.</li><li>Maksimal <strong>15 lompatan</strong>; 16 berarti tidak dapat dicapai.</li><li>RIPv2 mendukung CIDR dan VLSM, sedangkan RIPv1 tidak.</li><li>Lambat menyesuaikan diri (konvergensi) dan mengabaikan kecepatan jalur.</li></ul>
+    <p>RIP mudah dipahami dan cocok untuk belajar, tetapi jarang dipilih untuk jaringan baru.</p>
+    <h2 id="c">C. OSPF</h2>
+    <p><strong>OSPF (Open Shortest Path First)</strong> membuat peta seluruh jaringan, lalu menghitung jalur dengan <strong>total cost</strong> terkecil memakai algoritma Dijkstra.</p>
+    <p>Rumus bawaan Cisco: <strong>cost = 100 Mbps : kecepatan jalur</strong>, dengan hasil minimal 1.</p>
+    <div class="kb-tabel"><table><tr><th>Kecepatan</th><th>Cost bawaan</th></tr><tr><td>10 Mbps</td><td>10</td></tr><tr><td>100 Mbps</td><td>1</td></tr><tr><td>1 Gbps</td><td>1</td></tr></table></div>
+    <p>Karena 100 Mbps dan 1 Gbps sama-sama bernilai 1, atur acuannya di <strong>semua</strong> router: <code>auto-cost reference-bandwidth 1000</code>.</p>
+    <h3>Tahap kerja OSPF</h3>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun cara kerja OSPF", "isi": ["Router saling mengirim paket Hello", "Router menjadi tetangga (neighbor)", "Router bertukar informasi jaringan (LSA)", "Setiap router menyusun peta yang sama", "Router menghitung jalur dengan cost terkecil"]}</script></div>
+    <p>Istilah: <strong>area 0</strong> adalah area pusat (backbone), <strong>router ID</strong> adalah identitas router, dan <strong>wildcard mask</strong> adalah kebalikan subnet mask. Pada jaringan Ethernet, OSPF memilih <strong>DR</strong> dan <strong>BDR</strong> agar pertukaran informasi lebih hemat.</p>
+    <div class="kb-alat" data-alat="ospf"></div>
+    <p>Perhatikan nilai awalnya: RIP memilih jalur langsung R1–R4 yang lambat karena hanya satu lompatan. OSPF memilih jalur yang lebih panjang tetapi cepat.</p>
+    <h2 id="d">D. Konfigurasi tiga router</h2>
+    <p>Tiga router saling terhubung membentuk segitiga sehingga ada jalur cadangan.</p>
+    <div class="kb-tabel"><table><tr><th>Router</th><th>LAN (G0/0)</th><th>Sambungan</th></tr><tr><td>R1</td><td>192.168.10.1/24</td><td>G0/1 10.0.12.1/30 ke R2; G0/2 10.0.13.1/30 ke R3</td></tr><tr><td>R2</td><td>192.168.20.1/24</td><td>G0/1 10.0.12.2/30 ke R1; G0/2 10.0.23.1/30 ke R3</td></tr><tr><td>R3</td><td>192.168.30.1/24</td><td>G0/1 10.0.13.2/30 ke R1; G0/2 10.0.23.2/30 ke R2</td></tr></table></div>
+    <h3>RIPv2 pada R1</h3>
+<pre>R1(config)# router rip
+R1(config-router)# version 2
+R1(config-router)# no auto-summary
+R1(config-router)# network 192.168.10.0
+R1(config-router)# network 10.0.0.0
+R1(config-router)# passive-interface g0/0</pre>
+    <h3>OSPF pada R1</h3>
+    <p>Hapus RIP lebih dulu dengan <code>no router rip</code> agar hasilnya mudah diamati.</p>
+<pre>R1(config)# router ospf 1
+R1(config-router)# router-id 1.1.1.1
+R1(config-router)# network 192.168.10.0 0.0.0.255 area 0
+R1(config-router)# network 10.0.12.0 0.0.0.3 area 0
+R1(config-router)# network 10.0.13.0 0.0.0.3 area 0
+R1(config-router)# passive-interface g0/0</pre>
+    <p>Angka 1 pada <code>router ospf 1</code> hanya nomor proses di router itu, jadi boleh berbeda di router lain. Nomor <strong>area</strong> harus sama. <code>passive-interface</code> menghentikan paket Hello ke arah PC, tetapi jaringannya tetap diumumkan.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan OSPF pada R2", "pengantar": "Alamat interface sudah diatur. Aktifkan OSPF di R2.", "langkah": [{"p": "R2(config)#", "t": "Mulai proses OSPF nomor 1.", "j": ["router ospf 1"], "h": ""}, {"p": "R2(config-router)#", "t": "Beri router ID 2.2.2.2.", "j": ["router-id 2.2.2.2"], "h": ""}, {"p": "R2(config-router)#", "t": "Umumkan LAN 192.168.20.0/24 di area 0.", "j": ["network 192.168.20.0 0.0.0.255 area 0"], "h": ""}, {"p": "R2(config-router)#", "t": "Umumkan sambungan 10.0.12.0/30 di area 0.", "j": ["network 10.0.12.0 0.0.0.3 area 0"], "h": ""}, {"p": "R2(config-router)#", "t": "Umumkan sambungan 10.0.23.0/30 di area 0.", "j": ["network 10.0.23.0 0.0.0.3 area 0"], "h": ""}, {"p": "R2(config-router)#", "t": "Kembali ke Privileged EXEC.", "j": ["end"], "h": ""}, {"p": "R2#", "t": "Tampilkan tetangga OSPF.", "j": ["show ip ospf neighbor", "sh ip ospf neighbor", "sh ip ospf nei"], "h": "Neighbor ID     Pri   State      Dead Time   Address      Interface\n1.1.1.1           1   FULL/BDR   00:00:35    10.0.12.1    GigabitEthernet0/1\n3.3.3.3           1   FULL/DR    00:00:33    10.0.23.2    GigabitEthernet0/2"}, {"p": "R2#", "t": "Tampilkan hanya rute yang dipelajari dari OSPF.", "j": ["show ip route ospf", "sh ip route ospf"], "h": "O    192.168.10.0 [110/2] via 10.0.12.1, GigabitEthernet0/1\nO    192.168.30.0 [110/2] via 10.0.23.2, GigabitEthernet0/2"}], "kecil": true}</script></div>
+    <h3>MikroTik RouterOS v7</h3>
+<pre>/routing ospf instance add name=ospf1 router-id=1.1.1.1
+/routing ospf area add name=backbone instance=ospf1 area-id=0.0.0.0
+/routing ospf interface-template add area=backbone networks=192.168.10.0/24,10.0.12.0/30,10.0.13.0/30
+/routing ospf neighbor print</pre>
+    <p>RouterOS v6 memakai menu yang berbeda, yaitu <code>/routing ospf network</code>.</p>
+    <h3>Tetangga OSPF tidak terbentuk?</h3>
+    <div class="kb-tabel"><table><tr><th>Periksa</th><th>Perintah</th></tr><tr><td>Interface up dan satu subnet</td><td><code>show ip interface brief</code></td></tr><tr><td>Area sama di kedua sisi</td><td><code>show ip ospf interface</code></td></tr><tr><td>Hello dan dead interval sama</td><td><code>show ip ospf interface</code></td></tr><tr><td>Perintah network dan wildcard benar</td><td><code>show running-config</code></td></tr><tr><td>Router ID tidak kembar</td><td><code>show ip ospf</code></td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Bangun topologi segitiga di Packet Tracer dengan tiga router 2911 dan satu PC per LAN.</li><li>Jalankan RIPv2. Catat hasil <code>show ip route</code> dan <code>tracert</code> dari PC R1 ke PC R3.</li><li>Hapus RIP, lalu jalankan OSPF. Bandingkan kode, AD, dan metric-nya.</li><li>Jalankan <code>ping -t</code> ke PC R3, lalu matikan sambungan R1–R3. Hitung balasan yang hilang sampai jalur berpindah.</li><li>Kumpulkan file .pkt, tabel routing sebelum dan sesudah putus, serta kesimpulanmu.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Dynamic routing membuat router belajar rute secara otomatis.</li>
+      <li>RIP memakai jumlah lompatan, maksimal 15.</li>
+      <li>OSPF memakai cost yang dihitung dari kecepatan jalur.</li>
+      <li>AD menentukan sumber rute yang dipercaya: static 1, OSPF 110, RIP 120.</li>
+      <li>Jalur cadangan hanya berguna jika routing dapat berpindah.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Kapan static routing justru lebih tepat daripada OSPF?</li>
+      <li>Apa yang kamu amati saat jalur utama diputus?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Kelebihan utama dynamic routing adalah …</p>
+      <ol>
+        <li>selalu lebih cepat dari kabel</li>
+        <li>tidak memakai CPU</li>
+        <li>tidak memerlukan IP</li>
+        <li>menyesuaikan rute otomatis saat jalur berubah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router saling bertukar informasi rute.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Metric yang dipakai RIP adalah …</p>
+      <ol>
+        <li>jumlah lompatan</li>
+        <li>panjang kabel</li>
+        <li>jumlah PC</li>
+        <li>cost dari kecepatan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: RIP tidak memperhatikan kecepatan jalur.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Tujuan yang berjarak 16 lompatan menurut RIP …</p>
+      <ol>
+        <li>paling cepat</li>
+        <li>tidak dapat dicapai</li>
+        <li>menjadi default route</li>
+        <li>memakai OSPF</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Batas maksimal RIP adalah 15.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Administrative Distance OSPF adalah …</p>
+      <ol>
+        <li>0</li>
+        <li>120</li>
+        <li>110</li>
+        <li>1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: RIP 120, static 1, terhubung langsung 0.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Router mengenal tujuan yang sama lewat static, OSPF, dan RIP. Yang dipilih adalah …</p>
+      <ol>
+        <li>OSPF</li>
+        <li>static</li>
+        <li>ketiganya bergantian</li>
+        <li>RIP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: AD static paling kecil, yaitu 1.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>6. Cost bawaan OSPF untuk jalur 10 Mbps adalah …</p>
+      <ol>
+        <li>1</li>
+        <li>10</li>
+        <li>100</li>
+        <li>64</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 100 Mbps dibagi 10 Mbps = 10.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Jalur A: cost 1 + 1 + 1. Jalur B: cost 10. OSPF memilih …</p>
+      <ol>
+        <li>tidak keduanya</li>
+        <li>keduanya</li>
+        <li>jalur B</li>
+        <li>jalur A</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Total cost A adalah 3.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>8. Area pusat pada OSPF adalah …</p>
+      <ol>
+        <li>area 110</li>
+        <li>area 255</li>
+        <li>area 0</li>
+        <li>area 1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Area 0 disebut juga backbone.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Wildcard mask untuk 255.255.255.252 adalah …</p>
+      <ol>
+        <li>255.255.255.3</li>
+        <li>0.0.0.252</li>
+        <li>0.0.0.3</li>
+        <li>0.0.0.255</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 255 − 252 = 3.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>10. Fungsi passive-interface ke arah LAN adalah …</p>
+      <ol>
+        <li>menghapus jaringan LAN</li>
+        <li>mempercepat DHCP</li>
+        <li>mematikan interface</li>
+        <li>menghentikan paket protokol routing ke PC</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Jaringannya tetap diumumkan ke router lain.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Dua router tidak menjadi tetangga OSPF. Penyebab yang mungkin adalah …</p>
+      <ol>
+        <li>nomor area berbeda</li>
+        <li>nomor proses berbeda</li>
+        <li>hostname berbeda</li>
+        <li>jumlah PC berbeda</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Nomor proses boleh berbeda, area harus sama.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Perintah no auto-summary pada RIPv2 berguna agar …</p>
+      <ol>
+        <li>subnet diumumkan apa adanya</li>
+        <li>metric menjadi nol</li>
+        <li>password tersembunyi</li>
+        <li>router mati</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanpa itu, subnet dapat diringkas menurut kelas IP.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

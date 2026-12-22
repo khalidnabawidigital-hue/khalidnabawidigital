@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 13 – Load Balancing | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan perbedaan failover dan load balancing.</li>
+      <li>Mengonfigurasi failover dua ISP di MikroTik.</li>
+      <li>Menjelaskan prinsip kerja PCC.</li>
+      <li>Mensimulasikan dan menguji dua jalur internet.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Failover atau load balancing?</a></li><li><a href="#b">B. Failover</a></li><li><a href="#c">C. PCC (pengenalan)</a></li><li><a href="#d">D. Pengujian</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Kalau sekolah hanya memiliki satu ISP, ujian daring bisa berhenti saat jalurnya putus. Dengan dua ISP, router dapat <strong>berpindah jalur</strong> atau <strong>memakai keduanya</strong>.</p>
+    <h2 id="a">A. Failover atau load balancing?</h2>
+    <div class="kb-tabel"><table><tr><th></th><th>Failover</th><th>Load balancing</th></tr><tr><td>Cara kerja</td><td>ISP 2 menunggu cadangan</td><td>Kedua ISP dipakai bersamaan</td></tr><tr><td>Tujuan</td><td>Internet tetap hidup</td><td>Beban terbagi</td></tr><tr><td>Tingkat kesulitan</td><td>Mudah</td><td>Lebih rumit</td></tr></table></div>
+    <div class="kb-catatan kuning"><p><strong>Dua ISP 50 Mbps tidak menjadi satu unduhan 100 Mbps.</strong> Setiap koneksi tetap melewati satu ISP. Yang bertambah adalah kapasitas total untuk banyak pengguna.</p></div>
+    <div class="kb-alat" data-alat="isp"></div>
+    <h2 id="b">B. Failover</h2>
+    <p>Rancangan: ether1 ke ISP 1 (gateway 203.0.113.1), ether2 ke ISP 2 (gateway 198.51.100.1), ether3 ke LAN 192.168.10.0/24.</p>
+<pre>/ip address
+add address=203.0.113.2/24 interface=ether1
+add address=198.51.100.2/24 interface=ether2
+add address=192.168.10.1/24 interface=ether3
+
+/ip firewall nat
+add chain=srcnat out-interface=ether1 action=masquerade
+add chain=srcnat out-interface=ether2 action=masquerade
+
+/ip route
+add dst-address=0.0.0.0/0 gateway=203.0.113.1 distance=1 check-gateway=ping
+add dst-address=0.0.0.0/0 gateway=198.51.100.1 distance=2</pre>
+    <ul><li><strong>distance</strong> kecil lebih diutamakan, jadi ISP 1 menjadi jalur utama.</li><li><strong>check-gateway=ping</strong> menguji gateway secara berkala. Bila gagal, rutenya dinonaktifkan dan ISP 2 dipakai.</li></ul>
+    <h3>Kelemahan check-gateway</h3>
+    <p>Gateway ISP mungkin masih menjawab walaupun internet di belakangnya mati. Solusinya adalah <strong>recursive route</strong>: router memeriksa alamat di internet melalui ISP 1.</p>
+<pre>/ip route
+add dst-address=8.8.4.4/32 gateway=203.0.113.1 scope=10
+add dst-address=0.0.0.0/0 gateway=8.8.4.4 distance=1 target-scope=11 check-gateway=ping
+add dst-address=0.0.0.0/0 gateway=198.51.100.1 distance=2</pre>
+    <p>Gantikan rute ISP 1 yang lama dengan dua baris pertama. Alamat 8.8.4.4 menjadi alat uji, jadi jangan dipakai sebagai DNS client karena hanya dapat dicapai lewat ISP 1.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan failover MikroTik", "pengantar": "Alamat dan NAT sudah dibuat. Atur jalur utama dan cadangan. Tulis parameternya sesuai urutan yang diminta.", "langkah": [{"p": "[admin@RT-PUSAT] >", "t": "Tambah rute default ke gateway 203.0.113.1 dengan distance 1 dan check-gateway ping (urut: dst-address, gateway, distance, check-gateway).", "j": ["/ip route add dst-address=0.0.0.0/0 gateway=203.0.113.1 distance=1 check-gateway=ping", "ip route add dst-address=0.0.0.0/0 gateway=203.0.113.1 distance=1 check-gateway=ping"], "h": ""}, {"p": "[admin@RT-PUSAT] >", "t": "Tambah rute cadangan ke 198.51.100.1 dengan distance 2 (urut: dst-address, gateway, distance).", "j": ["/ip route add dst-address=0.0.0.0/0 gateway=198.51.100.1 distance=2", "ip route add dst-address=0.0.0.0/0 gateway=198.51.100.1 distance=2"], "h": ""}, {"p": "[admin@RT-PUSAT] >", "t": "Tampilkan tabel routing.", "j": ["/ip route print", "ip route print"], "h": "Flags: D - DYNAMIC; A - ACTIVE; c - CONNECT, s - STATIC\n    DST-ADDRESS       GATEWAY         DISTANCE\nAs  0.0.0.0/0         203.0.113.1            1\n s  0.0.0.0/0         198.51.100.1           2"}, {"p": "[admin@RT-PUSAT] >", "t": "Kabel ISP 1 dicabut. Uji internet dengan ping ke 8.8.8.8 sebanyak 4 kali.", "j": ["/ping 8.8.8.8 count=4", "ping 8.8.8.8 count=4", "/ping address=8.8.8.8 count=4", "/tool ping 8.8.8.8 count=4"], "h": "sent=4 received=4 packet-loss=0%"}]}</script></div>
+    <p>Huruf <strong>A</strong> menandakan rute yang aktif.</p>
+    <h2 id="c">C. PCC (pengenalan)</h2>
+    <p><strong>PCC (Per Connection Classifier)</strong> membagi koneksi ke dalam kelompok berdasarkan alamat dan port. Semua paket dalam satu koneksi tetap memakai ISP yang sama.</p>
+    <ol class="kb-alur"><li><b>Koneksi baru</b>Dari LAN</li><li><b>PCC</b>Dihitung, sisa 0 atau 1</li><li><b>Tanda koneksi</b>isp1 atau isp2</li><li><b>Tabel routing</b>Keluar lewat ISP sesuai tanda</li></ol>
+    <p>Penulisan <code>both-addresses:2/0</code> berarti hasil perhitungan dibagi <strong>2</strong> dan sisanya <strong>0</strong>. Untuk ISP 1 dua kali lebih cepat, gunakan tiga kelompok: 3/0 dan 3/1 ke ISP 1, 3/2 ke ISP 2.</p>
+    <h3>Contoh RouterOS v7</h3>
+<pre>/routing table
+add name=ke-isp1 fib
+add name=ke-isp2 fib
+
+/ip firewall mangle
+add chain=prerouting in-interface=ether3 dst-address-type=!local connection-mark=no-mark per-connection-classifier=both-addresses:2/0 action=mark-connection new-connection-mark=isp1 passthrough=yes
+add chain=prerouting in-interface=ether3 dst-address-type=!local connection-mark=no-mark per-connection-classifier=both-addresses:2/1 action=mark-connection new-connection-mark=isp2 passthrough=yes
+add chain=prerouting in-interface=ether3 connection-mark=isp1 action=mark-routing new-routing-mark=ke-isp1 passthrough=no
+add chain=prerouting in-interface=ether3 connection-mark=isp2 action=mark-routing new-routing-mark=ke-isp2 passthrough=no
+
+/ip route
+add dst-address=0.0.0.0/0 gateway=203.0.113.1 routing-table=ke-isp1 check-gateway=ping
+add dst-address=0.0.0.0/0 gateway=198.51.100.1 routing-table=ke-isp2 check-gateway=ping</pre>
+    <p>Biarkan kedua rute default failover di tabel utama sebagai cadangan. FastTrack juga harus dimatikan karena melewati mangle.</p>
+    <details class="kb-cek"><summary>Mengapa both-addresses lebih aman untuk layanan perbankan daripada both-addresses-and-ports?</summary><p>Dengan <code>both-addresses</code>, semua koneksi dari satu komputer ke satu server memakai ISP yang sama. Bila port ikut dihitung, koneksi ke server yang sama bisa keluar lewat dua IP publik. Sebagian situs menganggapnya mencurigakan dan memutus sesi login. Kekurangannya, pembagian beban kurang merata.</p></details>
+    <h2 id="d">D. Pengujian</h2>
+    <div class="kb-tabel"><table><tr><th>Uji</th><th>Hasil yang diharapkan</th></tr><tr><td>Cabut kabel ISP 1</td><td>Ping terputus sebentar, lalu lanjut</td></tr><tr><td>Cek IP publik dari client</td><td>Berubah menjadi IP ISP 2</td></tr><tr><td>Pasang kembali ISP 1</td><td>Kembali ke jalur utama</td></tr><tr><td>PCC: buka banyak situs</td><td>Trafik muncul di ether1 dan ether2</td></tr></table></div>
+    <p>Koneksi yang sedang berjalan, misalnya panggilan video, tetap terputus saat berpindah karena IP publiknya berubah.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Failover atau load balancing?", "pengantar": "Pilih rancangan yang paling sesuai.", "pilihan": ["Failover", "Load balancing"], "soal": [["ISP 2 memakai kuota dan mahal bila sering dipakai", 0, "ISP 2 cukup menjadi cadangan."], ["Dua ISP tanpa batas kuota untuk 200 siswa", 1, "Kapasitas keduanya dimanfaatkan."], ["Kantor kecil yang hanya memerlukan internet tetap hidup", 0, "Failover sederhana dan mudah dirawat."], ["Warnet dengan ISP 100 Mbps dan 50 Mbps yang selalu penuh", 1, "Gunakan pembagian 2:1."]]}</script></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Siapkan router MikroTik dan dua sumber internet, misalnya jaringan sekolah dan modem HP. Alternatif: simulasi dua router ISP di Packet Tracer dengan floating static route.</li><li>Konfigurasikan failover, lalu jalankan ping terus-menerus.</li><li>Cabut ISP 1 dan hitung lama perpindahannya. Pasang kembali dan ukur lagi.</li><li>Jika memungkinkan, coba PCC 1:1 dan amati trafik kedua interface.</li><li>Kumpulkan diagram, konfigurasi, dan tabel waktu perpindahan dari tiga percobaan.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Failover memakai ISP cadangan saat jalur utama putus.</li>
+      <li>Load balancing membagi koneksi, bukan menggabungkan kecepatan satu unduhan.</li>
+      <li>distance kecil lebih diutamakan dan check-gateway menguji jalur.</li>
+      <li>PCC menjaga satu koneksi tetap memakai satu ISP.</li>
+      <li>NAT harus dibuat untuk kedua interface ISP.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Untuk sekolahmu, failover atau load balancing yang lebih cocok? Berikan alasannya.</li>
+      <li>Mengapa dua ISP sebaiknya tidak memakai kabel atau tiang yang sama?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. ISP kedua hanya dipakai saat ISP utama putus. Ini disebut …</p>
+      <ol>
+        <li>load balancing</li>
+        <li>failover</li>
+        <li>subnetting</li>
+        <li>roaming</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Jalur kedua berperan sebagai cadangan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>2. Dua ISP 50 Mbps dengan load balancing. Satu unduhan tunggal paling cepat …</p>
+      <ol>
+        <li>25 Mbps</li>
+        <li>200 Mbps</li>
+        <li>50 Mbps</li>
+        <li>100 Mbps</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Satu koneksi memakai satu ISP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Rute default yang dipilih lebih dahulu adalah yang …</p>
+      <ol>
+        <li>tanpa gateway</li>
+        <li>distance-nya 10</li>
+        <li>distance-nya 1</li>
+        <li>distance-nya 2</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Distance kecil lebih diutamakan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Fungsi check-gateway=ping adalah …</p>
+      <ol>
+        <li>mengganti DNS</li>
+        <li>mengukur bandwidth</li>
+        <li>menguji apakah gateway masih menjawab</li>
+        <li>memblokir ping</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Rute dinonaktifkan bila gateway gagal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Kelemahan check-gateway biasa adalah …</p>
+      <ol>
+        <li>internet mati, tetapi gateway ISP masih menjawab</li>
+        <li>hanya untuk IPv6</li>
+        <li>membutuhkan switch</li>
+        <li>menghapus NAT</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Recursive route menguji alamat di internet.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Masquerade untuk dua ISP dibuat pada …</p>
+      <ol>
+        <li>kedua interface menuju ISP</li>
+        <li>interface LAN saja</li>
+        <li>tidak perlu dibuat</li>
+        <li>ISP 1 saja</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanpa NAT di ISP 2, failover gagal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Kepanjangan PCC adalah …</p>
+      <ol>
+        <li>Port Control Center</li>
+        <li>Per Client Cache</li>
+        <li>Primary Cable Connection</li>
+        <li>Per Connection Classifier</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: PCC mengelompokkan koneksi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. PCC 2/1 berarti …</p>
+      <ol>
+        <li>dua ISP dan satu PC</li>
+        <li>dibagi 2 dengan sisa 1</li>
+        <li>dua port satu alamat</li>
+        <li>rasio 2 banding 1</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hasil perhitungan dikelompokkan menurut sisanya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. ISP 1 dua kali lebih cepat daripada ISP 2. Pembagian PCC yang tepat …</p>
+      <ol>
+        <li>3/0 ke ISP 1, 3/1 dan 3/2 ke ISP 2</li>
+        <li>2/0 ke ISP 1, 2/1 ke ISP 2</li>
+        <li>semua ke ISP 2</li>
+        <li>3/0 dan 3/1 ke ISP 1, 3/2 ke ISP 2</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dua dari tiga kelompok lewat ISP 1.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>10. Saat jalur berpindah, panggilan video terputus karena …</p>
+      <ol>
+        <li>IP publik berubah</li>
+        <li>SSID berubah</li>
+        <li>DHCP habis</li>
+        <li>kamera rusak</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Koneksi lama tidak bisa dilanjutkan dari IP lain.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Fitur yang harus dimatikan agar mangle PCC bekerja untuk semua paket adalah …</p>
+      <ol>
+        <li>Netwatch</li>
+        <li>FastTrack</li>
+        <li>SNMP</li>
+        <li>NTP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: FastTrack melewati mangle.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>12. ISP cadangan memakai kuota mahal. Rancangan yang tepat …</p>
+      <ol>
+        <li>PCC 1:2</li>
+        <li>tanpa cadangan</li>
+        <li>PCC 1:1</li>
+        <li>failover</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kuota hanya terpakai saat darurat.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

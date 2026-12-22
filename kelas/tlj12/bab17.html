@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 17 &amp; 18 – Project Based Learning &amp; Uji Kompetensi | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Merancang jaringan perusahaan sederhana dari kebutuhan pelanggan.</li>
+      <li>Mengintegrasikan VLAN, routing, NAT, DHCP, wireless, firewall, dan bandwidth.</li>
+      <li>Menguji dan mendokumentasikan hasil kerja kelompok.</li>
+      <li>Mempresentasikan desain dan menyelesaikan troubleshooting mendadak.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Permintaan pelanggan</a></li><li><a href="#b">B. Rancangan</a></li><li><a href="#c">C. Pelaksanaan</a></li><li><a href="#d">D. Uji kompetensi</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Inilah puncak pembelajaran TLJ. Kelompokmu berperan sebagai <strong>kontraktor jaringan</strong> untuk sebuah perusahaan kecil. Hasil akhirnya diuji dalam <strong>uji kompetensi</strong>.</p>
+    <h2 id="a">A. Permintaan pelanggan</h2>
+    <p>PT Maju Bersama menempati gedung dua lantai dan memiliki 45 karyawan.</p>
+    <div class="kb-tabel"><table><tr><th>Bagian</th><th>Perangkat</th><th>Kebutuhan</th></tr><tr><td>Keuangan</td><td>8 PC, 1 printer</td><td>Data rahasia, terpisah</td></tr><tr><td>Staf</td><td>30 PC</td><td>Internet dan server berkas</td></tr><tr><td>Server</td><td>2 server</td><td>IP statis</td></tr><tr><td>Tamu</td><td>Sampai 40 HP</td><td>Wi-Fi, internet saja</td></tr><tr><td>Manajemen jaringan</td><td>Router, 2 switch, 2 AP</td><td>Hanya untuk admin</td></tr></table></div>
+    <p>Internet 50 Mbps dari satu ISP. Pelanggan meminta jaringan yang aman, mudah dirawat, dan terdokumentasi.</p>
+    <h3>Peran kelompok</h3>
+    <div class="kb-tabel"><table><tr><th>Peran</th><th>Tanggung jawab</th></tr><tr><td>Manajer proyek</td><td>Jadwal, komunikasi, dan laporan</td></tr><tr><td>Network engineer</td><td>VLAN, routing, NAT, DHCP</td></tr><tr><td>Security engineer</td><td>Firewall, Wi-Fi, bandwidth</td></tr><tr><td>Teknisi dan dokumentasi</td><td>Kabel, label, diagram, pengujian</td></tr></table></div>
+    <h2 id="b">B. Rancangan</h2>
+    <div class="kb-tabel"><table><tr><th>VLAN</th><th>Nama</th><th>Jaringan</th><th>Gateway</th><th>Pool DHCP</th></tr><tr><td>10</td><td>KEUANGAN</td><td>192.168.10.0/27</td><td>.1</td><td>.11 – .30</td></tr><tr><td>20</td><td>STAF</td><td>192.168.20.0/26</td><td>.1</td><td>.11 – .62</td></tr><tr><td>30</td><td>TAMU</td><td>192.168.30.0/25</td><td>.1</td><td>.11 – .126</td></tr><tr><td>40</td><td>SERVER</td><td>192.168.40.0/28</td><td>.1</td><td>Statis</td></tr><tr><td>99</td><td>MANAJEMEN</td><td>192.168.99.0/28</td><td>.1</td><td>Statis</td></tr></table></div>
+    <details class="kb-cek"><summary>Mengapa jaringan tamu memakai /25, padahal hanya 40 HP?</summary><p>/26 menyediakan 62 host dan terlihat cukup. Namun tamu datang silih berganti, sementara alamat lama tetap terpakai sampai masa sewanya habis. /25 memberi cadangan. Pasangkan juga dengan lease time pendek, misalnya 1 jam.</p></details>
+    <ol class="kb-alur"><li><b>ISP</b>50 Mbps</li><li><b>RT-PUSAT</b>NAT, firewall, DHCP, queue</li><li><b>SW-LT1 dan SW-LT2</b>VLAN dan trunk</li><li><b>PC, server, AP</b>Sesuai VLAN</li></ol>
+    <h3>Kebijakan akses</h3>
+    <div class="kb-tabel"><table><tr><th>Dari</th><th>Ke Keuangan</th><th>Ke Server</th><th>Ke Internet</th></tr><tr><td>Keuangan</td><td>–</td><td>Boleh</td><td>Boleh</td></tr><tr><td>Staf</td><td>Tolak</td><td>Boleh</td><td>Boleh</td></tr><tr><td>Tamu</td><td>Tolak</td><td>Tolak</td><td>Boleh</td></tr><tr><td>Admin</td><td>Boleh</td><td>Boleh</td><td>Boleh</td></tr></table></div>
+    <div class="kb-alat" data-alat="firewall"><script type="application/json">{"judul": "Uji rancangan kebijakanmu", "pengantar": "Aturan forward ini salah urutan: tamu masih bisa membuka server. Perbaiki sampai semua kebijakan terpenuhi.", "aturan": [["Terima Staf ke mana saja", "192.168.20.", "", "accept"], ["Terima Tamu ke mana saja", "192.168.30.", "", "accept"], ["Buang Staf menuju Keuangan", "192.168.20.", "keuangan", "drop"], ["Buang Tamu menuju Keuangan", "192.168.30.", "keuangan", "drop"], ["Buang Tamu menuju Server", "192.168.30.", "server", "drop"]], "paket": [["Staf membuka Keuangan (harus dibuang)", "192.168.20.15", "keuangan"], ["Staf membuka Server (harus diterima)", "192.168.20.15", "server"], ["Tamu membuka Server (harus dibuang)", "192.168.30.50", "server"], ["Tamu membuka Keuangan (harus dibuang)", "192.168.30.50", "keuangan"], ["Tamu membuka Internet (harus diterima)", "192.168.30.50", "internet"]]}</script></div>
+    <h2 id="c">C. Pelaksanaan</h2>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun urutan pengerjaan", "isi": ["Analisis kebutuhan dan persetujuan rancangan", "Pemasangan kabel, perangkat, dan label", "VLAN dan trunk di switch", "Gateway VLAN dan DHCP di router", "NAT dan akses internet", "Wi-Fi staf dan tamu", "Firewall dan manajemen bandwidth", "Pengujian, backup, dan dokumentasi"]}</script></div>
+    <h3>Contoh inti konfigurasi</h3>
+    <p>Switch Cisco:</p>
+<pre>SW-LT1(config)# vlan 20
+SW-LT1(config-vlan)# name STAF
+SW-LT1(config-vlan)# exit
+SW-LT1(config)# interface range fa0/1 - 12
+SW-LT1(config-if-range)# switchport mode access
+SW-LT1(config-if-range)# switchport access vlan 20
+SW-LT1(config-if-range)# exit
+SW-LT1(config)# interface g0/1
+SW-LT1(config-if)# switchport mode trunk</pre>
+    <p>Router MikroTik (ether1 ke ISP, ether2 trunk ke switch):</p>
+<pre>/interface vlan add name=vlan20-staf vlan-id=20 interface=ether2
+/ip address add address=192.168.20.1/26 interface=vlan20-staf
+/ip pool add name=pool-staf ranges=192.168.20.11-192.168.20.62
+/ip dhcp-server add name=dhcp-staf interface=vlan20-staf address-pool=pool-staf disabled=no
+/ip dhcp-server network add address=192.168.20.0/26 gateway=192.168.20.1 dns-server=192.168.20.1
+/ip dns set servers=8.8.8.8,1.1.1.1 allow-remote-requests=yes
+/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade
+/ip firewall filter add chain=forward src-address=192.168.30.0/25 dst-address=192.168.0.0/16 action=drop
+/queue simple add name=TAMU target=192.168.30.0/25 max-limit=10M/10M</pre>
+    <p>Ulangi untuk VLAN lain. DNS router dibuka untuk LAN, jadi pastikan chain input menolak port 53 dari ether1 dan tetap mengizinkannya dari VLAN tamu.</p>
+    <h2 id="d">D. Uji kompetensi</h2>
+    <div class="kb-tabel"><table><tr><th>Uji</th><th>Hasil yang diharapkan</th></tr><tr><td>PC di setiap VLAN mendapat IP</td><td>Sesuai pool masing-masing</td></tr><tr><td>Staf ping server</td><td>Berhasil</td></tr><tr><td>Staf ping Keuangan</td><td>Gagal</td></tr><tr><td>Tamu membuka internet</td><td>Berhasil, maksimal 10 Mbps</td></tr><tr><td>Tamu membuka halaman login router</td><td>Gagal</td></tr><tr><td>Admin membuka WinBox dari VLAN 99</td><td>Berhasil</td></tr><tr><td>Router dinyalakan ulang</td><td>Semua layanan kembali normal</td></tr></table></div>
+    <h3>Empat bagian penilaian</h3>
+    <div class="kb-tabel"><table><tr><th>Bagian</th><th>Isi</th><th>Bobot</th></tr><tr><td>Presentasi desain</td><td>Kebutuhan, diagram, alasan, dan biaya</td><td>20%</td></tr><tr><td>Demonstrasi konfigurasi</td><td>Semua uji di atas</td><td>40%</td></tr><tr><td>Tanya jawab teknis</td><td>Setiap anggota menjawab</td><td>20%</td></tr><tr><td>Troubleshooting mendadak</td><td>Satu gangguan dalam 15 menit</td><td>20%</td></tr></table></div>
+    <h3>Latihan troubleshooting</h3>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Gangguan mendadak", "pengantar": "Pilih bagian yang diperiksa pertama kali.", "pilihan": ["VLAN / trunk", "DHCP", "NAT / internet", "Firewall"], "soal": [["PC Staf mendapat IP 192.168.10.x milik Keuangan", 0, "Port access masuk ke VLAN yang salah."], ["Semua VLAN di lantai 2 tidak bisa mencapai router, padahal sesama PC satu VLAN di lantai itu saling terhubung", 0, "Trunk dari SW-LT2 bermasalah."], ["Hanya HP tamu baru yang gagal mendapat IP, tamu lama lancar", 1, "Pool habis atau lease terlalu panjang."], ["Semua VLAN bisa saling terhubung sesuai kebijakan, tetapi tidak satu pun bisa internet", 2, "Periksa default route, NAT, dan ISP."], ["Tamu bisa membuka folder server", 3, "Urutan atau alamat aturan drop salah."]]}</script></div>
+    <h3>Pertanyaan tanya jawab</h3>
+    <ol><li>Mengapa Keuangan dipisah dengan VLAN, bukan hanya kata sandi?</li><li>Apa yang terjadi bila port trunk diubah menjadi access?</li><li>Mengapa aturan established berada paling atas?</li><li>Bagaimana cara menambah lantai tiga?</li><li>Bagian mana yang menjadi titik kegagalan tunggal? Apa solusinya?</li></ol>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Minggu 1: bagi peran, buat analisis kebutuhan, diagram, tabel IP, dan rencana biaya. Minta persetujuan guru.</li><li>Minggu 2: bangun VLAN, routing, DHCP, dan NAT. Uji setiap tahap.</li><li>Minggu 3: terapkan Wi-Fi, firewall, dan bandwidth. Cadangkan konfigurasi.</li><li>Minggu 4: jalankan seluruh uji, tukar jaringan dengan kelompok lain, lalu perbaiki temuannya.</li><li>Ikuti uji kompetensi. Kumpulkan laporan PDF berisi diagram, tabel, konfigurasi tanpa kata sandi, hasil uji, dan log gangguan. Alternatif tanpa perangkat: Packet Tracer dengan Router on a Stick, PAT, dan ACL.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Rancangan berasal dari kebutuhan pelanggan dan disetujui sebelum dikerjakan.</li>
+      <li>VLAN memisahkan bagian, firewall mengatur siapa boleh menjangkau siapa.</li>
+      <li>Bangun bertahap dan uji setiap tahap.</li>
+      <li>Hasil kerja mencakup konfigurasi, pengujian, backup, dan dokumentasi.</li>
+      <li>Dalam uji kompetensi, alasan sama pentingnya dengan hasil.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Kompetensi mana yang paling kamu kuasai setelah tiga tahun belajar jaringan?</li>
+      <li>Apa rencanamu berikutnya: bekerja, berwirausaha, atau kuliah? Keterampilan apa yang perlu ditambah?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Langkah pertama proyek jaringan pelanggan adalah …</p>
+      <ol>
+        <li>menganalisis kebutuhan</li>
+        <li>membuat laporan akhir</li>
+        <li>membeli perangkat</li>
+        <li>mengatur firewall</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Rancangan harus berasal dari kebutuhan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Port switch yang menghubungkan switch ke router untuk banyak VLAN harus …</p>
+      <ol>
+        <li>mirror</li>
+        <li>trunk</li>
+        <li>access</li>
+        <li>shutdown</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Trunk membawa beberapa VLAN dengan penanda 802.1Q.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Jaringan 192.168.20.0/26 menyediakan host sebanyak …</p>
+      <ol>
+        <li>30</li>
+        <li>254</li>
+        <li>62</li>
+        <li>126</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 2 pangkat 6 dikurangi 2 = 62.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. PC Staf mendapat IP milik VLAN Keuangan. Penyebabnya …</p>
+      <ol>
+        <li>channel Wi-Fi penuh</li>
+        <li>port access berada di VLAN yang salah</li>
+        <li>NAT mati</li>
+        <li>ISP putus</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: DHCP mengikuti VLAN port tersebut.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Tamu harus bisa internet, tetapi tidak ke jaringan internal. Solusinya …</p>
+      <ol>
+        <li>aturan forward menolak tamu ke 192.168.0.0/16</li>
+        <li>mematikan NAT</li>
+        <li>menghapus VLAN 30</li>
+        <li>menyembunyikan SSID</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Lalu lintas ke internet tetap diizinkan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Semua VLAN berjalan, tetapi tidak ada internet. Yang diperiksa …</p>
+      <ol>
+        <li>default route, NAT, dan ISP</li>
+        <li>VLAN di setiap port</li>
+        <li>label kabel</li>
+        <li>printer</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Bagian bersama menuju internet bermasalah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Lease time tamu dibuat pendek agar …</p>
+      <ol>
+        <li>kata sandi berubah</li>
+        <li>VLAN bertambah</li>
+        <li>internet lebih cepat</li>
+        <li>alamat cepat dapat dipakai tamu lain</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tamu datang silih berganti.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. Perintah Cisco untuk memasukkan port ke VLAN 20 adalah …</p>
+      <ol>
+        <li>ip address vlan 20</li>
+        <li>switchport access vlan 20</li>
+        <li>switchport mode trunk</li>
+        <li>vlan name 20</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Port juga diatur dengan switchport mode access.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. VLAN manajemen dibuat agar …</p>
+      <ol>
+        <li>kabel lebih sedikit</li>
+        <li>DHCP tidak diperlukan</li>
+        <li>tamu lebih cepat</li>
+        <li>perangkat jaringan hanya diakses admin</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pengguna biasa tidak dapat menjangkau pengelolaan perangkat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Satu router yang bila mati menghentikan seluruh jaringan disebut …</p>
+      <ol>
+        <li>baseline</li>
+        <li>backbone area</li>
+        <li>titik kegagalan tunggal</li>
+        <li>load balancer</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Solusinya router atau jalur cadangan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>11. Saat troubleshooting mendadak, tindakan pertama adalah …</p>
+      <ol>
+        <li>mengganti kabel seluruhnya</li>
+        <li>menunggu guru</li>
+        <li>mereset semua perangkat</li>
+        <li>mengumpulkan gejala dan mempersempit lokasi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pemeriksaan sistematis lebih cepat daripada menebak.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. Bukti bahwa proyek siap diserahterimakan adalah …</p>
+      <ol>
+        <li>presentasinya panjang</li>
+        <li>perangkat masih baru</li>
+        <li>uji lengkap, backup, dan dokumentasi tersedia</li>
+        <li>semua lampu menyala</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pelanggan harus bisa merawat jaringannya.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

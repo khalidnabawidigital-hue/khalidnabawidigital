@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 12 – Manajemen Bandwidth | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan bandwidth, throughput, latency, dan QoS.</li>
+      <li>Menerapkan Simple Queue di MikroTik.</li>
+      <li>Mengatur jaminan, batas, dan prioritas trafik.</li>
+      <li>Menguji pembagian bandwidth antar pengguna.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Istilah penting</a></li><li><a href="#b">B. Simple Queue</a></li><li><a href="#c">C. Jaminan dan prioritas</a></li><li><a href="#d">D. Prioritas menurut jenis trafik</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Internet 50 Mbps bisa terasa lambat bila satu orang mengunduh berkas besar. <strong>Manajemen bandwidth</strong> membagi kapasitas secara adil dan mendahulukan kegiatan yang penting.</p>
+    <h2 id="a">A. Istilah penting</h2>
+    <div class="kb-tabel"><table><tr><th>Istilah</th><th>Artinya</th></tr><tr><td>Bandwidth</td><td>Kapasitas maksimum jalur</td></tr><tr><td>Throughput</td><td>Kecepatan yang benar-benar tercapai</td></tr><tr><td>Latency</td><td>Waktu tempuh data, dalam ms</td></tr><tr><td>Jitter</td><td>Perubahan latency</td></tr><tr><td>Packet loss</td><td>Paket yang hilang</td></tr><tr><td>QoS</td><td>Pengaturan agar layanan penting tetap lancar</td></tr></table></div>
+    <h3>Mbps dan MB/s</h3>
+    <p>1 byte = 8 bit. Internet <strong>40 Mbps</strong> paling cepat mengunduh sekitar 40 : 8 = <strong>5 MB/s</strong>. Berkas 600 MB memerlukan minimal 600 : 5 = 120 detik.</p>
+    <h3>Kebutuhan setiap kegiatan</h3>
+    <div class="kb-tabel"><table><tr><th>Kegiatan</th><th>Yang paling penting</th></tr><tr><td>Panggilan video dan gim</td><td>Latency dan jitter rendah</td></tr><tr><td>Ujian daring</td><td>Stabil, packet loss rendah</td></tr><tr><td>Mengunduh berkas</td><td>Throughput tinggi</td></tr></table></div>
+    <p><strong>QoS tidak menambah bandwidth.</strong> QoS hanya mengatur siapa yang didahulukan saat jalur penuh.</p>
+    <h2 id="b">B. Simple Queue</h2>
+    <div class="kb-catatan kuning"><p><strong>FastTrack melewati Simple Queue.</strong> Konfigurasi bawaan MikroTik biasanya memiliki aturan <code>fasttrack-connection</code>. Matikan aturan itu dengan <code>/ip firewall filter</code> agar pembatasan bekerja untuk semua koneksi.</p></div>
+    <p>Batasi satu PC menjadi unggah 5 Mbps dan unduh 10 Mbps:</p>
+<pre>/queue simple add name=PC-01 target=192.168.10.11/32 max-limit=5M/10M</pre>
+    <p>Urutan nilainya <strong>unggah/unduh</strong> dilihat dari client. Simple Queue dibaca dari atas ke bawah, dan antrean pertama yang cocok yang dipakai. Letakkan aturan khusus di atas aturan umum.</p>
+    <div class="kb-tabel"><table><tr><th>Parameter</th><th>Artinya</th></tr><tr><td>target</td><td>Alamat atau interface client</td></tr><tr><td>max-limit</td><td>Kecepatan paling tinggi</td></tr><tr><td>limit-at</td><td>Kecepatan yang dijamin</td></tr><tr><td>priority</td><td>1 paling didahulukan, 8 paling akhir</td></tr><tr><td>burst-limit</td><td>Boleh melebihi batas sebentar</td></tr></table></div>
+    <h3>Membagi rata dengan PCQ</h3>
+    <p><strong>PCQ (Per Connection Queue)</strong> membagi bandwidth secara merata kepada pengguna yang aktif, tanpa membuat antrean satu per satu.</p>
+<pre>/queue type
+add name=pcq-unduh kind=pcq pcq-classifier=dst-address
+add name=pcq-unggah kind=pcq pcq-classifier=src-address
+/queue simple add name=LAB target=192.168.20.0/24 max-limit=20M/20M queue=pcq-unggah/pcq-unduh</pre>
+    <p>Dengan 4 siswa aktif, masing-masing mendapat sekitar 5 Mbps. Dengan 10 siswa aktif, sekitar 2 Mbps.</p>
+    <h2 id="c">C. Jaminan dan prioritas</h2>
+    <p>Buat satu antrean <strong>induk</strong> berisi kapasitas total, lalu beberapa antrean <strong>anak</strong>:</p>
+<pre>/queue simple
+add name=TOTAL target=192.168.0.0/16 max-limit=20M/20M
+add name=GURU parent=TOTAL target=192.168.10.0/24 limit-at=8M/8M max-limit=15M/15M priority=1/1
+add name=LAB parent=TOTAL target=192.168.20.0/24 limit-at=8M/8M max-limit=20M/20M priority=4/4
+add name=TAMU parent=TOTAL target=192.168.30.0/24 limit-at=2M/2M max-limit=5M/5M priority=8/8</pre>
+    <p>Aturan menyusun jaminan:</p>
+    <ol><li>Jumlah <code>limit-at</code> semua anak tidak melebihi <code>max-limit</code> induk.</li><li><code>limit-at</code> tidak melebihi <code>max-limit</code> anak itu sendiri.</li><li>Isi <code>max-limit</code> induk sekitar 90–95% dari kecepatan ISP, supaya antrean terjadi di router kita dan bukan di ISP.</li></ol>
+    <p>Jaminan dipenuhi lebih dahulu. Sisanya diberikan menurut prioritas sampai batas masing-masing.</p>
+    <div class="kb-alat" data-alat="bandwidth"></div>
+    <details class="kb-cek"><summary>Hitung sendiri: mengapa Lab hanya mendapat 8 Mbps pada nilai awal?</summary><p>Jaminan: 8 + 8 + 2 = 18 Mbps, sisa 2 Mbps. Guru memiliki prioritas 1 dan masih meminta, sehingga sisa 2 Mbps diberikan ke Guru menjadi 10 Mbps. Lab tetap 8 dan Tamu tetap 2.</p></details>
+    <h2 id="d">D. Prioritas menurut jenis trafik</h2>
+    <p>Untuk mendahulukan aplikasi tertentu, tandai paketnya dengan <strong>mangle</strong>, lalu atur dengan <strong>Queue Tree</strong>:</p>
+    <ol class="kb-alur"><li><b>Mangle</b>Menandai koneksi dan paket</li><li><b>Queue Tree</b>Mengatur kecepatan menurut tanda</li><li><b>Prioritas</b>Ujian didahulukan dari unduhan</li></ol>
+<pre>/ip firewall mangle
+add chain=forward dst-address=192.168.40.20 action=mark-connection new-connection-mark=ujian-conn passthrough=yes
+add chain=forward connection-mark=ujian-conn action=mark-packet new-packet-mark=ujian passthrough=no</pre>
+    <p>Aplikasi modern memakai HTTPS, jadi mengenali jenisnya dari nomor port sering tidak cukup. Menandai berdasarkan <strong>alamat server</strong> atau <strong>jaringan pengguna</strong> lebih mudah diandalkan.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Pilih pengaturan yang tepat", "pengantar": "Tentukan jawaban terbaik.", "pilihan": ["max-limit", "limit-at", "PCQ", "priority"], "soal": [["Tamu tidak boleh melebihi 5 Mbps", 0, "Batas paling tinggi."], ["Guru harus selalu mendapat minimal 8 Mbps saat ramai", 1, "Jaminan minimal."], ["60 siswa berbagi 30 Mbps secara merata", 2, "PCQ membagi menurut pengguna aktif."], ["Sisa bandwidth diberikan ke TU sebelum siswa", 3, "Prioritas mengatur pembagian sisa."]]}</script></div>
+    <h3>Memantau hasil</h3>
+<pre>/queue simple print stats
+/tool torch interface=bridge-lan</pre>
+    <p>Ikon antrean di WinBox berwarna hijau (longgar), kuning (cukup padat), dan merah (hampir penuh).</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Uji kecepatan internet tiga kali dari dua PC. Catat rata-ratanya.</li><li>Matikan FastTrack, lalu buat Simple Queue 5M/10M untuk PC 1. Uji ulang.</li><li>Terapkan PCQ untuk satu jaringan. Bandingkan hasil saat satu PC dan dua PC mengunduh bersamaan.</li><li>Buat antrean induk dan anak untuk Guru, Lab, dan Tamu. Uji saat jalur penuh.</li><li>Kumpulkan tabel kecepatan sebelum dan sesudah, konfigurasi, dan kesimpulan. Tanpa perangkat, gunakan simulasi di halaman ini.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>40 Mbps setara dengan paling cepat 5 MB/s.</li>
+      <li>max-limit adalah batas, limit-at adalah jaminan.</li>
+      <li>PCQ membagi bandwidth merata kepada pengguna aktif.</li>
+      <li>Jumlah jaminan tidak boleh melebihi kapasitas induk.</li>
+      <li>FastTrack harus dimatikan agar Simple Queue bekerja penuh.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Menurutmu, kegiatan apa di sekolah yang pantas didahulukan? Mengapa?</li>
+      <li>Bagaimana menjelaskan pembatasan bandwidth kepada teman yang keberatan?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Internet 80 Mbps paling cepat mengunduh sekitar …</p>
+      <ol>
+        <li>10 MB/s</li>
+        <li>80 MB/s</li>
+        <li>8 MB/s</li>
+        <li>640 MB/s</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 80 dibagi 8 = 10.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>2. QoS berfungsi untuk …</p>
+      <ol>
+        <li>mengganti IP</li>
+        <li>mengenkripsi data</li>
+        <li>menambah bandwidth ISP</li>
+        <li>mengatur prioritas saat jalur padat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Kapasitas total tidak bertambah.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>3. max-limit=5M/10M pada Simple Queue berarti …</p>
+      <ol>
+        <li>unggah 5 Mbps, unduh 10 Mbps</li>
+        <li>jaminan 5 Mbps</li>
+        <li>unduh 5 Mbps, unggah 10 Mbps</li>
+        <li>prioritas 5 dari 10</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Urutannya unggah lalu unduh dari sisi client.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Parameter untuk menjamin kecepatan minimal adalah …</p>
+      <ol>
+        <li>target</li>
+        <li>max-limit</li>
+        <li>limit-at</li>
+        <li>burst-limit</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: max-limit adalah batas tertinggi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>5. Prioritas paling tinggi pada queue MikroTik adalah …</p>
+      <ol>
+        <li>8</li>
+        <li>0</li>
+        <li>1</li>
+        <li>10</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Semakin kecil angkanya, semakin didahulukan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Antrean yang membagi bandwidth merata per pengguna aktif adalah …</p>
+      <ol>
+        <li>FIFO</li>
+        <li>OSPF</li>
+        <li>NAT</li>
+        <li>PCQ</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: PCQ membuat antrean kecil untuk setiap alamat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. PCQ 30 Mbps dipakai 6 siswa aktif. Masing-masing sekitar …</p>
+      <ol>
+        <li>36 Mbps</li>
+        <li>30 Mbps</li>
+        <li>5 Mbps</li>
+        <li>6 Mbps</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 30 dibagi 6 = 5.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. Simple Queue sudah dibuat, tetapi kecepatan tidak terbatas. Periksa …</p>
+      <ol>
+        <li>aturan FastTrack</li>
+        <li>jam komputer</li>
+        <li>SSID</li>
+        <li>server DNS</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: FastTrack melewati Simple Queue.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. Induk 20 Mbps memiliki tiga anak dengan limit-at 10, 8, dan 5. Masalahnya …</p>
+      <ol>
+        <li>target kosong</li>
+        <li>tidak ada masalah</li>
+        <li>prioritas terlalu besar</li>
+        <li>jumlah jaminan melebihi induk</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 10 + 8 + 5 = 23 Mbps.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>10. Kegiatan yang paling peka terhadap jitter adalah …</p>
+      <ol>
+        <li>mencetak</li>
+        <li>panggilan video</li>
+        <li>mengunduh berkas</li>
+        <li>membaca email</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Suara dan gambar akan terputus-putus.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Antrean khusus PC guru diletakkan di bawah antrean untuk seluruh LAN. Akibatnya …</p>
+      <ol>
+        <li>kecepatan menjadi dua kali</li>
+        <li>aturan khusus tidak terpakai</li>
+        <li>router mati</li>
+        <li>PC guru tanpa batas</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Antrean pertama yang cocok yang dipakai.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>12. Fungsi mangle dalam manajemen bandwidth adalah …</p>
+      <ol>
+        <li>mengganti alamat sumber</li>
+        <li>menandai koneksi atau paket</li>
+        <li>membagikan IP</li>
+        <li>memblokir situs</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tandanya dipakai oleh Queue Tree.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 9 – Wireless Network | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Merencanakan jumlah, letak, dan channel access point.</li>
+      <li>Memisahkan SSID guru, siswa, dan tamu dengan VLAN.</li>
+      <li>Menerapkan keamanan Wi-Fi yang sesuai.</li>
+      <li>Membangun dan menguji jaringan Wi-Fi.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Merencanakan Wi-Fi</a></li><li><a href="#b">B. SSID dan pemisahan pengguna</a></li><li><a href="#c">C. Channel dan daya pancar</a></li><li><a href="#d">D. Keamanan Wi-Fi</a></li><li><a href="#e">E. Konfigurasi MikroTik</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Di kelas XI kamu mengatur satu access point. Sekarang kamu merancang Wi-Fi untuk <strong>banyak ruangan dan banyak pengguna</strong>.</p>
+    <h2 id="a">A. Merencanakan Wi-Fi</h2>
+    <div class="kb-tabel"><table><tr><th>Pertanyaan</th><th>Contoh jawaban</th></tr><tr><td>Siapa penggunanya?</td><td>90 siswa, 15 guru, tamu</td></tr><tr><td>Dipakai untuk apa?</td><td>Belajar daring, video, ujian</td></tr><tr><td>Di mana?</td><td>3 kelas, ruang guru, aula</td></tr><tr><td>Berapa perangkat sekaligus?</td><td>105 perangkat</td></tr></table></div>
+    <h3>Cakupan dan kapasitas</h3>
+    <p>Satu AP mungkin menjangkau tiga kelas, tetapi belum tentu sanggup melayani semua penggunanya. Perkiraan awal: <strong>30 perangkat aktif per radio</strong>. Untuk 105 perangkat: 105 : 30 = 3,5, dibulatkan menjadi 4 AP. Angka sebenarnya bergantung pada model AP dan pemakaian, jadi uji di lokasi.</p>
+    <h3>Site survey</h3>
+    <ol><li>Siapkan denah dan aplikasi pemindai Wi-Fi.</li><li>Catat AP tetangga beserta channel-nya.</li><li>Letakkan AP sementara dan ukur sinyal di beberapa titik.</li><li>Tandai titik yang lebih lemah dari −67 dBm.</li><li>Tentukan letak akhir, jalur kabel, dan sumber listrik (<strong>PoE</strong> mengalirkan listrik lewat kabel UTP).</li></ol>
+    <h2 id="b">B. SSID dan pemisahan pengguna</h2>
+    <div class="kb-tabel"><table><tr><th>SSID</th><th>VLAN</th><th>Jaringan</th><th>Akses</th></tr><tr><td>SEKOLAH-GURU</td><td>10</td><td>192.168.10.0/24</td><td>Internet, server, printer</td></tr><tr><td>SEKOLAH-SISWA</td><td>20</td><td>192.168.20.0/24</td><td>Internet dan server belajar</td></tr><tr><td>SEKOLAH-TAMU</td><td>30</td><td>192.168.30.0/24</td><td>Internet saja</td></tr></table></div>
+    <p>Port switch menuju AP diatur sebagai <strong>trunk</strong> karena membawa beberapa VLAN:</p>
+<pre>SW1(config)# interface fa0/10
+SW1(config-if)# description AP-LANTAI1
+SW1(config-if)# switchport mode trunk
+SW1(config-if)# switchport trunk allowed vlan 10,20,30</pre>
+    <p>Jangan membuat terlalu banyak SSID. Setiap SSID mengirim beacon terus-menerus dan mengurangi waktu untuk data. Tiga atau empat sudah cukup.</p>
+    <p><strong>Roaming:</strong> gunakan SSID dan keamanan yang sama di semua AP, dengan channel berbeda untuk AP yang berdekatan.</p>
+    <h2 id="c">C. Channel dan daya pancar</h2>
+    <div class="kb-alat" data-alat="kanal"></div>
+    <ul><li>Pada 2,4 GHz gunakan channel 1, 6, 11 dengan lebar 20 MHz.</li><li>Pada 5 GHz tersedia lebih banyak channel; 40 atau 80 MHz boleh dipakai bila lingkungannya sepi.</li><li>Sebagian channel 5 GHz adalah <strong>DFS</strong>: AP harus berpindah bila mendeteksi radar.</li><li>Atur negara (country) ke <strong>Indonesia</strong> agar daya dan channel mengikuti aturan.</li></ul>
+    <details class="kb-cek"><summary>Mengapa daya pancar maksimum belum tentu lebih baik?</summary><p>AP bisa terdengar jauh, tetapi HP pengguna memancar lemah sehingga jawabannya tidak sampai. HP juga bertahan di AP yang jauh dan tidak mau berpindah. Daya sedang dengan AP yang cukup biasanya lebih stabil.</p></details>
+    <h2 id="d">D. Keamanan Wi-Fi</h2>
+    <div class="kb-tabel"><table><tr><th>Mode</th><th>Cara masuk</th><th>Cocok untuk</th></tr><tr><td>WPA2/WPA3-Personal</td><td>Satu kata sandi bersama</td><td>Rumah, lab, tamu</td></tr><tr><td>WPA2/WPA3-Enterprise</td><td>Akun masing-masing lewat RADIUS (802.1X)</td><td>Guru dan pegawai</td></tr><tr><td>Hotspot (captive portal)</td><td>Halaman login</td><td>Tamu dan voucher</td></tr></table></div>
+    <p>Halaman login hotspot <strong>tidak mengenkripsi</strong> sambungan radio. Tetap gunakan WPA2/WPA3 bila memungkinkan.</p>
+    <ul><li>Aktifkan <strong>client isolation</strong> di jaringan tamu agar perangkat tidak saling mengakses.</li><li>Waspadai <strong>evil twin</strong>, yaitu AP palsu dengan nama yang sama.</li><li>Ganti kata sandi bersama secara berkala, terutama bila sudah tersebar.</li></ul>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Pilih pengamanannya", "pengantar": "Tentukan pilihan yang paling tepat.", "pilihan": ["Enterprise 802.1X", "Personal", "Client isolation", "VLAN terpisah"], "soal": [["Setiap guru memakai akun sendiri dan bisa dicabut satu per satu", 0, "RADIUS memeriksa akun setiap orang."], ["Tamu tidak boleh melihat laptop tamu lain", 2, "Perangkat dalam satu SSID dipisahkan."], ["Siswa tidak boleh menjangkau jaringan TU", 3, "Dilengkapi aturan firewall antar-VLAN."], ["AP kecil di rumah dengan lima pengguna", 1, "Satu kata sandi kuat sudah memadai."]]}</script></div>
+    <h2 id="e">E. Konfigurasi MikroTik</h2>
+    <p>Perangkat baru dengan menu <strong>WiFi</strong> (RouterOS v7):</p>
+<pre>/interface wifi set wifi1 configuration.mode=ap configuration.ssid=LAB-TKJ configuration.country=Indonesia security.authentication-types=wpa2-psk,wpa3-psk security.passphrase="GantiSandiIni123" disabled=no</pre>
+    <p>Perangkat dengan menu <strong>Wireless</strong>:</p>
+<pre>/interface wireless security-profiles add name=lab mode=dynamic-keys authentication-types=wpa2-psk wpa2-pre-shared-key="GantiSandiIni123"
+/interface wireless set wlan1 mode=ap-bridge ssid=LAB-TKJ band=2ghz-b/g/n country=indonesia security-profile=lab disabled=no</pre>
+    <p>Lalu gabungkan radio dengan LAN dan lihat perangkat yang terhubung:</p>
+<pre>/interface bridge add name=bridge-lan
+/interface bridge port add bridge=bridge-lan interface=ether2
+/interface bridge port add bridge=bridge-lan interface=wifi1
+/interface wifi registration-table print</pre>
+    <p>Kalau ether2 sudah memiliki alamat IP dan DHCP server, pindahkan keduanya ke <code>bridge-lan</code>. Pada menu Wireless, ganti wifi1 menjadi wlan1.</p>
+    <h3>Pengujian</h3>
+    <div class="kb-tabel"><table><tr><th>Uji</th><th>Target</th></tr><tr><td>Kuat sinyal di tempat duduk</td><td>−67 dBm atau lebih baik</td></tr><tr><td>Ping gateway</td><td>Stabil, biasanya di bawah 20 ms</td></tr><tr><td>Berjalan antarruang sambil ping</td><td>Putus sesaat, lalu berpindah AP</td></tr><tr><td>Tamu membuka server TU</td><td>Ditolak</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Lakukan site survey di satu lantai. Tandai kuat sinyal pada denah.</li><li>Hitung jumlah AP berdasarkan cakupan dan jumlah pengguna.</li><li>Bangun Wi-Fi dengan dua SSID. Bila AP tidak mendukung VLAN, gunakan dua AP atau simulasi Packet Tracer.</li><li>Uji sinyal, kecepatan, dan pemisahan akses.</li><li>Kumpulkan denah, tabel channel, konfigurasi tanpa kata sandi, dan hasil uji.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Rancangan Wi-Fi memperhitungkan cakupan dan jumlah pengguna.</li>
+      <li>Satu SSID dapat dipetakan ke satu VLAN, dan port menuju AP dibuat trunk.</li>
+      <li>AP berdekatan memakai channel yang tidak tumpang tindih.</li>
+      <li>Enterprise memberi akun berbeda untuk setiap orang.</li>
+      <li>Daya pancar maksimum belum tentu menghasilkan Wi-Fi terbaik.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Di mana letak AP yang akan kamu ubah di sekolah? Apa datanya?</li>
+      <li>Bagaimana menjelaskan kepada guru mengapa jaringan tamu dipisah?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Perkiraan 30 perangkat per AP. Untuk 100 perangkat diperlukan minimal …</p>
+      <ol>
+        <li>3 AP</li>
+        <li>4 AP</li>
+        <li>2 AP</li>
+        <li>10 AP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 100 : 30 = 3,3, dibulatkan ke atas.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>2. Kegiatan mengukur sinyal dan gangguan di lokasi disebut …</p>
+      <ol>
+        <li>site survey</li>
+        <li>troubleshooting DNS</li>
+        <li>port forwarding</li>
+        <li>subnetting</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hasilnya menentukan letak AP.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Port switch menuju AP yang membawa tiga VLAN diatur sebagai …</p>
+      <ol>
+        <li>loopback</li>
+        <li>trunk</li>
+        <li>shutdown</li>
+        <li>access</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Trunk membawa beberapa VLAN sekaligus.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Teknologi yang memberi listrik ke AP lewat kabel UTP adalah …</p>
+      <ol>
+        <li>NAT</li>
+        <li>DFS</li>
+        <li>PoE</li>
+        <li>PCC</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: AP tidak memerlukan stopkontak di dekatnya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Agar pengguna bisa berpindah AP dengan nyaman, semua AP memakai …</p>
+      <ol>
+        <li>SSID dan keamanan yang sama</li>
+        <li>MAC yang sama</li>
+        <li>IP yang sama</li>
+        <li>channel yang sama</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: AP berdekatan tetap memakai channel berbeda.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Mode keamanan dengan akun berbeda untuk setiap orang adalah …</p>
+      <ol>
+        <li>Enterprise</li>
+        <li>WPS</li>
+        <li>Open</li>
+        <li>Personal</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Enterprise memakai 802.1X dan RADIUS.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Fitur yang mencegah sesama tamu saling mengakses adalah …</p>
+      <ol>
+        <li>DFS</li>
+        <li>roaming</li>
+        <li>client isolation</li>
+        <li>band steering</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sering disebut juga AP isolation.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Terlalu banyak SSID menyebabkan …</p>
+      <ol>
+        <li>kabel putus</li>
+        <li>IP publik bertambah</li>
+        <li>kata sandi hilang</li>
+        <li>waktu radio terbuang untuk beacon</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setiap SSID terus mengirim pengumuman.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. AP palsu dengan nama yang sama dengan AP resmi disebut …</p>
+      <ol>
+        <li>backbone</li>
+        <li>mesh</li>
+        <li>repeater</li>
+        <li>evil twin</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tujuannya menipu pengguna agar tersambung.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Channel DFS mengharuskan AP …</p>
+      <ol>
+        <li>mematikan DHCP</li>
+        <li>berada di luar ruangan</li>
+        <li>berpindah bila mendeteksi radar</li>
+        <li>memakai WEP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Pita tertentu dipakai bersama radar.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>11. Kuat sinyal yang cocok untuk panggilan video adalah …</p>
+      <ol>
+        <li>-80 dBm</li>
+        <li>-60 dBm</li>
+        <li>-95 dBm</li>
+        <li>-90 dBm</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Targetnya -67 dBm atau lebih baik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>12. Daya pancar AP terlalu besar dapat menyebabkan …</p>
+      <ol>
+        <li>DHCP berhenti</li>
+        <li>kabel panas</li>
+        <li>VLAN terhapus</li>
+        <li>HP bertahan di AP yang jauh</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: HP enggan berpindah walaupun koneksinya buruk.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

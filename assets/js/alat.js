@@ -1,7 +1,8 @@
 /* alat.js — alat interaktif untuk halaman materi. Pakai: <div class="kb-alat" data-alat="biner"></div>
    Pilihan: biner, caesar, statistik, robot, privasi, tuts, phishing, rute, pivot, lukis, hoaks, hitung,
    elemen, ancaman, konverter, kuadrat, parity, kekuatan, lampu, sensor, garis,
-   topologi, subnet, mac, kanal, izin. Dengan isi JSON: terminal, urutan, kategori */
+   topologi, subnet, mac, kanal, izin, ospf, pat, bandwidth, isp, redaman.
+   Dengan isi JSON: terminal, urutan, kategori, firewall */
 (function () {
   "use strict";
   var ALAT = {};
@@ -462,6 +463,83 @@
       el.querySelector("[role=status]").textContent = "chmod " + v.join("") + " berkas.txt → -" + v.map(function (n) { return I.map(function (i) { return n & i[2] ? i[0] : "-"; }).join(""); }).join("") + (v[2] & 2 ? " · Hati-hati: semua orang bisa mengubah berkas ini." : "");
     }
     el.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { v[b.dataset.g] ^= b.dataset.n; gambar(); }; }); gambar();
+  };
+
+  ALAT.ospf = function (el) {
+    var N = { R1: [45, 95], R2: [190, 30], R3: [190, 160], R4: [335, 95] }, E = [["R1", "R2", 1], ["R2", "R4", 1], ["R1", "R3", 10], ["R3", "R4", 10], ["R1", "R4", 64], ["R2", "R3", 1]], P = [[1, "100 Mbps (cost 1)"], [10, "10 Mbps (cost 10)"], [64, "1,5 Mbps (cost 64)"], [0, "Putus"]];
+    el.innerHTML = '<h3>Coba: jalur RIP dan OSPF dari R1 ke R4</h3><p>Ubah kecepatan atau putuskan sambungan, lalu bandingkan pilihannya.</p>' + E.map(function (e, i) { return '<label for="os-' + i + '">' + e[0] + "–" + e[1] + '</label><select id="os-' + i + '">' + P.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === e[2] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select>"; }).join("") + '<div class="gbr"></div><p role="status"></p>';
+    function hitung() {
+      var c = E.map(function (e, i) { return +el.querySelector("#os-" + i).value; }), J = [];
+      (function cari(n, j, t) { if (n === "R4") { J.push([j, t]); return; } E.forEach(function (e, i) { var o = e[0] === n ? e[1] : e[1] === n ? e[0] : 0; if (o && c[i] && j.indexOf(o) < 0) cari(o, j.concat(o), t + c[i]); }); })("R1", ["R1"], 0);
+      function pilih(f) { var m = Math.min.apply(0, J.map(f)); return J.filter(function (x) { return f(x) === m; }); }
+      var os = J.length ? pilih(function (x) { return x[1]; }) : [], ri = J.length ? pilih(function (x) { return x[0].length; }) : [];
+      function teks(a) { return a.map(function (x) { return x[0].join(" → "); }).join(" atau "); }
+      el.querySelector(".gbr").innerHTML = '<svg class="kb-rute" viewBox="0 0 380 190" role="img" aria-label="Empat router">' + E.map(function (e, i) { var a = N[e[0]], b = N[e[1]], pakai = os.some(function (x) { var k = x[0].indexOf(e[0]), l = x[0].indexOf(e[1]); return k >= 0 && l >= 0 && Math.abs(k - l) === 1; }); return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" class="' + (!c[i] ? "r-mati" : pakai ? "r-pakai" : "") + '"/><text x="' + ((a[0] + b[0]) / 2 + (i === 4 ? 45 : i === 5 ? 14 : 0)) + '" y="' + ((a[1] + b[1]) / 2 - 7) + '">' + (c[i] || "×") + "</text>"; }).join("") + Object.keys(N).map(function (n) { return '<rect x="' + (N[n][0] - 23) + '" y="' + (N[n][1] - 16) + '" width="46" height="32" rx="8" class="t-ok"/><text x="' + N[n][0] + '" y="' + (N[n][1] + 5) + '" class="r-putih">' + n + "</text>"; }).join("") + "</svg>";
+      el.querySelector("[role=status]").innerHTML = J.length ? "OSPF: " + teks(os) + " (total cost " + os[0][1] + ").<br>RIP: " + teks(ri) + " (" + (ri[0][0].length - 1) + " lompatan)." : "R4 tidak dapat dicapai. Tidak ada jalur tersisa.";
+    }
+    el.querySelectorAll("select").forEach(function (s) { s.onchange = hitung; }); hitung();
+  };
+
+  ALAT.pat = function (el) {
+    var T = [], port = { 11: 50001, 12: 50001, 13: 50007 };
+    el.innerHTML = '<h3>Coba: router mencatat terjemahan NAT</h3><p>IP publik router: 203.0.113.2. Kirim permintaan, lalu amati tabelnya.</p><div class="kb-tombol-baris">' + [11, 12, 13].map(function (n) { return '<button type="button" class="kb-tombol" data-h="' + n + '">PC .' + n + " buka web</button>"; }).join("") + '</div><div class="kb-tabel"><table></table></div><label for="pt-p">Paket dari internet menuju port</label><input id="pt-p" inputmode="numeric" maxlength="5" autocomplete="off" value="50001"><div class="kb-tombol-baris"><button type="button" class="kb-tombol" data-m>Kirim ke router</button><button type="button" class="kb-tombol kb-tombol-sepi" data-k>Kosongkan</button></div><p role="status"></p>';
+    var st = el.querySelector("[role=status]"), t = el.querySelector("table");
+    function tabel() { t.innerHTML = "<tr><th>Alamat dalam</th><th>Alamat publik</th></tr>" + (T.map(function (r) { return "<tr><td>192.168.10." + r[0] + ":" + r[1] + "</td><td>203.0.113.2:" + r[2] + "</td></tr>"; }).join("") || '<tr><td colspan="2">Masih kosong</td></tr>'); }
+    el.querySelectorAll("[data-h]").forEach(function (b) { b.onclick = function () { var h = +b.dataset.h, a = port[h]++, p = a; while (T.some(function (r) { return r[2] === p; })) p++; T.push([h, a, p]); if (T.length > 6) T.shift(); tabel(); st.textContent = "192.168.10." + h + ":" + a + " keluar sebagai 203.0.113.2:" + p + (p === a ? ". Port asli masih bebas, jadi tetap dipakai." : ". Port asli sudah terpakai, jadi router menggantinya."); }; });
+    el.querySelector("[data-m]").onclick = function () { var p = +el.querySelector("input").value, r = T.filter(function (x) { return x[2] === p; })[0]; st.textContent = r ? "Port " + p + " ada di tabel. Paket diteruskan ke 192.168.10." + r[0] + ":" + r[1] + "." : "Port " + (p || "itu") + " tidak ada di tabel. Router tidak tahu tujuannya di LAN, jadi paket tidak diteruskan."; };
+    el.querySelector("[data-k]").onclick = function () { T = []; tabel(); st.textContent = "Tabel dikosongkan."; }; tabel();
+  };
+
+  // isi: { judul, pengantar, aturan: [[teks, awalan IP sumber, port, "accept"/"drop"]], paket: [[teks, IP sumber, port]] }
+  ALAT.firewall = function (el) {
+    var d = dataIsi(el), A = d.aturan.slice(), i = "fw-" + Math.random().toString(36).slice(2, 7);
+    el.innerHTML = "<h3>" + aman(d.judul) + "</h3><p>" + aman(d.pengantar) + '</p><ol class="atur"></ol><label for="' + i + '">Paket yang datang</label><select id="' + i + '">' + d.paket.map(function (p, n) { return '<option value="' + n + '">' + aman(p[0]) + "</option>"; }).join("") + '</select><p role="status"></p>';
+    var ol = el.querySelector("ol"), s = el.querySelector("select");
+    function cek() {
+      var p = d.paket[s.value], k = -1; A.some(function (a, n) { if (p[1].indexOf(a[1]) === 0 && (!a[2] || a[2] === p[2])) { k = n; return true; } });
+      ol.innerHTML = A.map(function (a, n) { return '<li class="' + (n === k ? "kena" : "") + '">' + aman(a[0]) + (n ? ' <button type="button" class="kb-tombol kb-tombol-sepi" data-n="' + n + '" aria-label="Naikkan aturan ' + (n + 1) + '">↑ Naik</button>' : "") + "</li>"; }).join("");
+      ol.querySelectorAll("button").forEach(function (b) { b.onclick = function () { var n = +b.dataset.n; A.splice(n - 1, 0, A.splice(n, 1)[0]); cek(); }; });
+      el.querySelector("[role=status]").textContent = k < 0 ? "Tidak ada aturan yang cocok. Paket DITERIMA (bawaan MikroTik)." : "Aturan " + (k + 1) + " cocok lebih dulu. Paket " + (A[k][3] === "accept" ? "DITERIMA." : "DIBUANG.");
+    }
+    s.onchange = cek; cek();
+  };
+
+  ALAT.bandwidth = function (el) {
+    var U = [["Guru", 8, 15, 1, 15], ["Lab", 8, 20, 4, 20], ["Tamu", 2, 5, 8, 5]], K = ["Jaminan (limit-at)", "Batas (max-limit)", "Prioritas (1 tertinggi)", "Permintaan"];
+    el.innerHTML = '<h3>Coba: bagi bandwidth 20 Mbps</h3><p>Satuan Mbps. Jaminan dipenuhi dulu, lalu sisanya dibagikan menurut prioritas.</p>' + U.map(function (u, a) { return "<p><b>" + u[0] + '</b></p><div class="kb-kisi">' + K.map(function (k, b) { return '<div><label for="bw-' + a + b + '">' + k + '</label><input type="number" min="' + (b === 2 ? 1 : 0) + '" max="' + (b === 2 ? 8 : 50) + '" id="bw-' + a + b + '" value="' + u[b + 1] + '"></div>'; }).join("") + "</div>"; }).join("") + '<div class="kb-tabel"><table></table></div><p role="status"></p>';
+    function hitung() {
+      var v = U.map(function (u, a) { return K.map(function (k, b) { return Math.max(0, +el.querySelector("#bw-" + a + b).value || 0); }); }), h, sisa = 20, jam = v.reduce(function (t, x) { return t + x[0]; }, 0), st = el.querySelector("[role=status]");
+      if (jam > 20) { st.textContent = "Jumlah jaminan " + jam + " Mbps melebihi 20 Mbps. Jaminan seperti ini tidak bisa dipenuhi."; el.querySelector("table").innerHTML = ""; return; }
+      if (v.some(function (x) { return x[0] > x[1]; })) { st.textContent = "Jaminan tidak boleh lebih besar daripada batas."; el.querySelector("table").innerHTML = ""; return; }
+      h = v.map(function (x) { var d = Math.min(x[0], x[3]); sisa -= d; return d; });
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach(function (p) { for (var z = 0; z < 60 && sisa > 1e-6; z++) { var w = v.map(function (x, i) { return i; }).filter(function (i) { return v[i][2] === p && h[i] < Math.min(v[i][1], v[i][3]) - 1e-6; }); if (!w.length) break; var b = sisa / w.length; w.forEach(function (i) { var d = Math.min(b, Math.min(v[i][1], v[i][3]) - h[i]); h[i] += d; sisa -= d; }); } });
+      el.querySelector("table").innerHTML = "<tr><th>Pengguna</th><th>Diterima</th></tr>" + U.map(function (u, i) { return "<tr><td>" + u[0] + "</td><td>" + (Math.round(h[i] * 10) / 10).toLocaleString("id-ID") + " Mbps</td></tr>"; }).join("");
+      st.textContent = "Terpakai " + (Math.round((20 - sisa) * 10) / 10).toLocaleString("id-ID") + " dari 20 Mbps.";
+    }
+    el.querySelectorAll("input").forEach(function (n) { n.oninput = hitung; }); hitung();
+  };
+
+  ALAT.isp = function (el) {
+    el.innerHTML = '<h3>Coba: dua jalur internet</h3><label for="is-m">Cara kerja</label><select id="is-m"><option value="f">Failover (ISP 1 utama)</option><option value="11">Load balancing PCC 1:1</option><option value="21">Load balancing PCC 2:1</option></select><div class="kb-tombol-baris"><button type="button" class="kb-tombol kb-tombol-sepi" data-i="0"></button><button type="button" class="kb-tombol kb-tombol-sepi" data-i="1"></button></div><div class="kb-tabel"><table></table></div><p role="status"></p>';
+    var up = [true, true], m = el.querySelector("select"), B = el.querySelectorAll("button");
+    function gambar() {
+      var n = [0, 0], r = "", i, p; for (i = 0; i < 6; i++) { p = m.value === "f" ? 0 : m.value === "11" ? i % 2 : i % 3 === 2 ? 1 : 0; if (!up[p]) p = 1 - p; if (!up[p]) p = -1; else n[p]++; r += "<tr><td>Koneksi " + (i + 1) + "</td><td>" + (p < 0 ? "Gagal" : "ISP " + (p + 1)) + "</td></tr>"; }
+      B.forEach(function (b, k) { b.textContent = "ISP " + (k + 1) + ": " + (up[k] ? "hidup" : "mati"); b.setAttribute("aria-pressed", up[k]); });
+      el.querySelector("table").innerHTML = "<tr><th>Koneksi baru</th><th>Lewat</th></tr>" + r;
+      el.querySelector("[role=status]").textContent = !up[0] && !up[1] ? "Kedua jalur mati. Internet terputus." : "ISP 1 membawa " + n[0] + " koneksi, ISP 2 membawa " + n[1] + " koneksi.";
+    }
+    B.forEach(function (b, k) { b.onclick = function () { up[k] = !up[k]; gambar(); }; }); m.onchange = gambar; gambar();
+  };
+
+  ALAT.redaman = function (el) {
+    el.innerHTML = '<h3>Coba: hitung redaman fiber</h3><div class="kb-kisi">' + [["Daya pengirim (dBm)", 3], ["Panjang kabel (km)", 2], ["Jumlah konektor", 4], ["Jumlah sambungan splice", 3], ["Batas penerima (dBm)", -27]].map(function (f, i) { return '<div><label for="rd-' + i + '">' + f[0] + '</label><input id="rd-' + i + '" type="number" step="any" value="' + f[1] + '"></div>'; }).join("") + '</div><label for="rd-g">Panjang gelombang</label><select id="rd-g"><option value="0.35">1310 nm (0,35 dB/km)</option><option value="0.22">1550 nm (0,22 dB/km)</option></select><label for="rd-s">Splitter</label><select id="rd-s"><option value="0">Tanpa splitter</option><option value="3.7">1:2 (3,7 dB)</option><option value="7.3">1:4 (7,3 dB)</option><option value="10.5" selected>1:8 (10,5 dB)</option><option value="13.7">1:16 (13,7 dB)</option><option value="17.1">1:32 (17,1 dB)</option></select><p role="status"></p>';
+    function f(n) { return (Math.round(n * 100) / 100).toLocaleString("id-ID"); }
+    function hitung() {
+      var v = [0, 1, 2, 3, 4].map(function (i) { return +el.querySelector("#rd-" + i).value || 0; }), g = +el.querySelector("#rd-g").value, s = +el.querySelector("#rd-s").value, k = v[1] * g, t = k + v[2] * 0.5 + v[3] * 0.1 + s, r = v[0] - t, m = r - v[4], st = el.querySelector("[role=status]");
+      if (v[1] < 0 || v[2] < 0 || v[3] < 0) { st.textContent = "Panjang dan jumlah tidak boleh negatif."; return; }
+      st.innerHTML = "Redaman: kabel " + f(k) + " + konektor " + f(v[2] * 0.5) + " + splice " + f(v[3] * 0.1) + " + splitter " + f(s) + " = " + f(t) + " dB.<br>Daya diterima: " + f(v[0]) + " − " + f(t) + " = " + f(r) + " dBm.<br>Cadangan: " + f(m) + " dB. " + (m < 0 ? "Sinyal terlalu lemah." : m < 3 ? "Bisa bekerja, tetapi cadangannya tipis." : "Aman.");
+    }
+    el.querySelectorAll("input,select").forEach(function (n) { n.oninput = hitung; }); hitung();
   };
 
   ALAT.tuts = function (el) {

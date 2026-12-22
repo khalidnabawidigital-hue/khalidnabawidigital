@@ -59,7 +59,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Dynamic Routing",
       ikon: "fa-arrows-spin",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       materi: ["RIP", "OSPF (Dasar)", "Routing otomatis antar jaringan"]
     },
     {
@@ -67,7 +67,7 @@ DATA_KELAS["tlj12"] = {
       judul: "NAT dan Internet Gateway",
       ikon: "fa-globe",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       materi: ["Static & Dynamic NAT", "PAT", "Internet Sharing"],
       praktik: "Simulasi akses internet."
     },
@@ -76,7 +76,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Troubleshooting Routing",
       ikon: "fa-screwdriver-wrench",
       semester: 1,
-      tersedia: false,
+      tersedia: true,
       materi: ["Analisis masalah", "Ping & Traceroute", "Route Table"],
       praktik: "Memperbaiki jaringan yang mengalami gangguan."
     },
@@ -85,7 +85,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Wireless Network",
       ikon: "fa-wifi",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Access Point & SSID", "Channel", "Keamanan Wi-Fi"],
       praktik: "Membangun jaringan Wi-Fi."
     },
@@ -94,7 +94,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Firewall",
       ikon: "fa-shield-halved",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Konsep & Filtering", "Port Management", "Membatasi akses jaringan"]
     },
     {
@@ -102,7 +102,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Proxy Server",
       ikon: "fa-filter",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Fungsi & Filtering Web", "Cache", "Konfigurasi Proxy Server"]
     },
     {
@@ -110,7 +110,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Manajemen Bandwidth",
       ikon: "fa-gauge-high",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["QoS", "Queue & Simple Queue", "Prioritas trafik"],
       praktik: "Membagi bandwidth antar pengguna."
     },
@@ -119,7 +119,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Load Balancing",
       ikon: "fa-scale-balanced",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Konsep Multi ISP & Failover", "PCC (Pengenalan)", "Simulasi dua jalur internet"]
     },
     {
@@ -127,7 +127,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Network Monitoring",
       ikon: "fa-chart-line",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Monitoring perangkat", "Monitoring trafik", "Memantau kondisi jaringan"]
     },
     {
@@ -135,7 +135,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Fiber Optic",
       ikon: "fa-lightbulb",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Jenis kabel & Perangkat FO", "Penyambungan & Pengujian", "Demonstrasi / simulasi"]
     },
     {
@@ -143,7 +143,7 @@ DATA_KELAS["tlj12"] = {
       judul: "Maintenance",
       ikon: "fa-toolbox",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       materi: ["Diagram jaringan", "Backup konfigurasi", "Membuat dokumentasi"]
     },
     {
@@ -152,7 +152,7 @@ DATA_KELAS["tlj12"] = {
       sub: "Puncak Pembelajaran",
       ikon: "fa-trophy",
       semester: 2,
-      tersedia: false,
+      tersedia: true,
       deskripsi: "Siswa bekerja dalam kelompok membangun jaringan perusahaan sederhana yang mengintegrasikan seluruh materi pembelajaran.",
       materi: ["VLAN & Routing", "NAT & DHCP", "Wireless", "Firewall", "Bandwidth Mgt", "Dokumentasi"],
       output: ["Uji Kompetensi meliputi:", "Presentasi desain jaringan.", "Demonstrasi konfigurasi.", "Tanya jawab teknis.", "Penyelesaian troubleshooting dadakan."]

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 10 – Firewall | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan konsep filtering dan urutan aturan firewall.</li>
+      <li>Membedakan chain input, forward, dan output.</li>
+      <li>Mengatur port dan membatasi akses jaringan.</li>
+      <li>Menguji firewall tanpa mengunci diri sendiri.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Konsep dasar</a></li><li><a href="#b">B. Melindungi router</a></li><li><a href="#c">C. Port management</a></li><li><a href="#d">D. Membatasi akses jaringan</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>Firewall</strong> memutuskan paket mana yang boleh lewat. Di router, firewall melindungi router itu sendiri dan jaringan di belakangnya.</p>
+    <h2 id="a">A. Konsep dasar</h2>
+    <div class="kb-tabel"><table><tr><th>Chain MikroTik</th><th>Lalu lintas</th><th>Contoh</th></tr><tr><td>input</td><td>Menuju router</td><td>Membuka WinBox, ping router</td></tr><tr><td>forward</td><td>Melewati router</td><td>PC membuka internet</td></tr><tr><td>output</td><td>Berasal dari router</td><td>Router memeriksa pembaruan</td></tr></table></div>
+    <h3>Stateful firewall</h3>
+    <p>Firewall modern mengingat status koneksi:</p>
+    <div class="kb-tabel"><table><tr><th>Status</th><th>Artinya</th><th>Tindakan umum</th></tr><tr><td>new</td><td>Koneksi baru</td><td>Diperiksa aturan</td></tr><tr><td>established</td><td>Sudah berjalan</td><td>Diterima</td></tr><tr><td>related</td><td>Terkait koneksi lain</td><td>Diterima</td></tr><tr><td>invalid</td><td>Tidak dikenali</td><td>Dibuang</td></tr></table></div>
+    <p>Karena itu balasan dari internet diterima tanpa membuka semua port.</p>
+    <h3>Urutan menentukan hasil</h3>
+    <p>Aturan dibaca <strong>dari atas ke bawah</strong> dan berhenti pada kecocokan pertama. Di MikroTik, paket yang tidak cocok dengan aturan mana pun <strong>diterima</strong>. Karena itu aturan terakhir biasanya <code>drop</code>.</p>
+    <div class="kb-alat" data-alat="firewall"><script type="application/json">{"judul": "Coba: ubah urutan aturan", "pengantar": "Tujuan: siswa (192.168.20.x) tidak boleh membuka server TU, tetapi guru (192.168.10.x) boleh. Pindahkan aturan sampai hasilnya benar.", "aturan": [["Terima semua dari 192.168.20.0/24", "192.168.20.", "", "accept"], ["Buang dari 192.168.20.0/24 menuju port 445", "192.168.20.", "445", "drop"], ["Terima semua dari 192.168.10.0/24", "192.168.10.", "", "accept"], ["Buang sisanya", "", "", "drop"]], "paket": [["Siswa 192.168.20.15 membuka Samba (445)", "192.168.20.15", "445"], ["Siswa 192.168.20.15 membuka web (443)", "192.168.20.15", "443"], ["Guru 192.168.10.5 membuka Samba (445)", "192.168.10.5", "445"], ["Tamu 192.168.30.9 membuka web (443)", "192.168.30.9", "443"]]}</script></div>
+    <h2 id="b">B. Melindungi router</h2>
+    <p>Di sini ether1 menuju internet dan <code>bridge-lan</code> menuju LAN.</p>
+<pre>/ip firewall filter
+add chain=input connection-state=established,related action=accept comment="Koneksi berjalan"
+add chain=input connection-state=invalid action=drop
+add chain=input protocol=icmp action=accept comment="Izinkan ping"
+add chain=input in-interface=bridge-lan action=accept comment="Kelola dari LAN"
+add chain=input action=drop comment="Tolak selain itu"</pre>
+    <div class="kb-catatan kuning"><p><strong>Tekan tombol Safe Mode di WinBox sebelum mengubah firewall.</strong> Kalau sambunganmu terputus, perubahan dibatalkan otomatis. Lepaskan Safe Mode setelah semuanya terbukti benar agar pengaturan tersimpan.</p></div>
+    <p>Router baru biasanya sudah memiliki aturan bawaan. Periksa dulu dengan <code>/ip firewall filter print</code>, jangan menumpuk aturan yang sama.</p>
+    <h3>Mematikan layanan yang tidak dipakai</h3>
+<pre>/ip service disable telnet,ftp,www,api,api-ssl
+/ip service set ssh address=192.168.10.0/24
+/ip service set winbox address=192.168.10.0/24
+/ip service print</pre>
+    <h2 id="c">C. Port management</h2>
+    <div class="kb-tabel"><table><tr><th>Port</th><th>Layanan</th><th>Dari internet</th></tr><tr><td>22/tcp</td><td>SSH</td><td>Tutup, gunakan VPN</td></tr><tr><td>53</td><td>DNS router</td><td>Tutup</td></tr><tr><td>80, 443/tcp</td><td>Web</td><td>Buka hanya jika ada server web</td></tr><tr><td>445/tcp</td><td>Samba</td><td>Tutup</td></tr><tr><td>3389/tcp</td><td>Remote Desktop</td><td>Tutup, gunakan VPN</td></tr><tr><td>8291/tcp</td><td>WinBox</td><td>Tutup</td></tr></table></div>
+    <p>Mengganti nomor port bukan pengaman utama. Pemindai tetap bisa menemukannya. Batasi alamat asal, gunakan kata sandi kuat, dan perbarui perangkat.</p>
+    <h2 id="d">D. Membatasi akses jaringan</h2>
+    <h3>Antarjaringan</h3>
+    <p>Gunakan <strong>address list</strong> agar aturan mudah dibaca:</p>
+<pre>/ip firewall address-list
+add list=siswa address=192.168.20.0/24
+add list=tamu address=192.168.30.0/24
+add list=server-tu address=192.168.40.10
+
+/ip firewall filter
+add chain=forward connection-state=established,related action=accept
+add chain=forward connection-state=invalid action=drop
+add chain=forward src-address-list=siswa dst-address-list=server-tu action=drop
+add chain=forward src-address-list=tamu dst-address=192.168.0.0/16 action=drop comment="Tamu hanya internet"
+add chain=forward in-interface=ether1 connection-nat-state=!dstnat connection-state=new action=drop comment="Tolak dari luar"</pre>
+    <h3>Berdasarkan waktu</h3>
+    <p>Contoh: menolak internet siswa di luar jam belajar.</p>
+<pre>/ip firewall filter add chain=forward src-address-list=siswa out-interface=ether1 time=16h-23h59m59s,mon,tue,wed,thu,fri,sat,sun action=drop</pre>
+    <p>Pastikan jam router benar dengan NTP. Koneksi yang sudah berjalan tetap lewat karena aturan established berada di atasnya.</p>
+    <h3>Memblokir situs</h3>
+    <p>Memblokir alamat IP situs besar sering gagal karena alamatnya banyak dan berubah. Pilihan yang lebih baik adalah <strong>DNS penyaring</strong> atau proxy (Bab 11).</p>
+    <h3>Cisco: Extended ACL</h3>
+<pre>R1(config)# ip access-list extended SISWA-KE-TU
+R1(config-ext-nacl)# deny ip 192.168.20.0 0.0.0.255 host 192.168.40.10
+R1(config-ext-nacl)# permit ip any any
+R1(config-ext-nacl)# exit
+R1(config)# interface g0/1
+R1(config-if)# ip access-group SISWA-KE-TU in</pre>
+    <p>Berbeda dengan MikroTik, akhir ACL Cisco selalu berisi <strong>deny</strong> yang tidak terlihat. ACL ini dipasang di interface yang menghadap siswa.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Chain mana?", "pengantar": "Tentukan chain MikroTik yang dipakai.", "pilihan": ["input", "forward", "output"], "soal": [["Menolak orang luar membuka WinBox router", 0, "Tujuannya router itu sendiri."], ["Menolak siswa mengakses server TU", 1, "Paket melewati router."], ["Mengizinkan admin LAN ping router", 0, "Ping berakhir di router."], ["Router mencari pembaruan ke server MikroTik", 2, "Paket berasal dari router."], ["Menolak tamu membuka printer guru", 1, "Paket berpindah antarjaringan lewat router."]]}</script></div>
+    <h3>Menguji</h3>
+    <div class="kb-tabel"><table><tr><th>Uji</th><th>Hasil yang diharapkan</th></tr><tr><td>Admin LAN membuka WinBox</td><td>Berhasil</td></tr><tr><td>Siswa ping server TU</td><td>Gagal</td></tr><tr><td>Siswa membuka internet</td><td>Berhasil</td></tr><tr><td>Tamu ping 192.168.10.1</td><td>Gagal bila tamu tidak diizinkan pada chain input</td></tr><tr><td>Kolom Packets pada aturan drop</td><td>Bertambah saat diuji</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Tulis kebijakan akses dalam kalimat biasa, misalnya “tamu hanya boleh internet”.</li><li>Cadangkan konfigurasi, aktifkan Safe Mode, lalu buat aturan input.</li><li>Buat address list dan aturan forward untuk siswa dan tamu.</li><li>Uji setiap kebijakan, termasuk yang harus gagal. Perhatikan penghitung paketnya.</li><li>Kumpulkan tabel kebijakan, hasil <code>/ip firewall filter export</code>, dan bukti pengujian. Alternatif tanpa MikroTik: Extended ACL di Packet Tracer.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>input melindungi router, forward melindungi jaringan di belakangnya.</li>
+      <li>Aturan pertama yang cocok langsung berlaku.</li>
+      <li>Izinkan established dan related, buang invalid.</li>
+      <li>Tutup layanan dan port yang tidak diperlukan.</li>
+      <li>Gunakan Safe Mode dan uji hasil yang boleh maupun yang ditolak.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Kebijakan mana yang paling sulit diterjemahkan menjadi aturan? Mengapa?</li>
+      <li>Apa risikonya kalau firewall terlalu ketat bagi kegiatan belajar?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>1. Paket dari PC ke internet yang melewati router diproses chain …</p>
+      <ol>
+        <li>output</li>
+        <li>prerouting NAT</li>
+        <li>forward</li>
+        <li>input</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Input hanya untuk paket menuju router.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Untuk menolak orang luar membuka WinBox, gunakan chain …</p>
+      <ol>
+        <li>srcnat</li>
+        <li>input</li>
+        <li>output</li>
+        <li>forward</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tujuannya router itu sendiri.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Status koneksi yang sebaiknya dibuang adalah …</p>
+      <ol>
+        <li>established</li>
+        <li>related</li>
+        <li>invalid</li>
+        <li>semua</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Paket invalid tidak sesuai koneksi yang dikenal.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>4. Paket tidak cocok dengan aturan mana pun di MikroTik. Hasilnya …</p>
+      <ol>
+        <li>ditunda</li>
+        <li>dibuang</li>
+        <li>dikembalikan</li>
+        <li>diterima</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Karena itu ditambahkan drop di akhir.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Aturan 1: terima semua siswa. Aturan 2: tolak siswa ke TU. Hasil siswa membuka TU …</p>
+      <ol>
+        <li>ditolak</li>
+        <li>diterima</li>
+        <li>error</li>
+        <li>dibatasi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Aturan pertama yang cocok sudah menerima.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Fitur WinBox yang membatalkan perubahan bila sambungan terputus adalah …</p>
+      <ol>
+        <li>Safe Mode</li>
+        <li>Torch</li>
+        <li>Netwatch</li>
+        <li>Quick Set</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Aktifkan sebelum mengubah firewall.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>7. Port WinBox adalah …</p>
+      <ol>
+        <li>3389</li>
+        <li>445</li>
+        <li>53</li>
+        <li>8291</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Port ini tidak boleh terbuka dari internet.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Cara aman mengelola router dari luar sekolah adalah …</p>
+      <ol>
+        <li>mengganti port WinBox saja</li>
+        <li>membuka Telnet</li>
+        <li>mematikan firewall</li>
+        <li>VPN</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: VPN mengenkripsi dan memeriksa pengguna.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>9. Kumpulan alamat yang dipakai dalam aturan MikroTik disebut …</p>
+      <ol>
+        <li>address list</li>
+        <li>routing table</li>
+        <li>MAC table</li>
+        <li>lease</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Memudahkan perubahan anggota.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>10. Akhir setiap ACL Cisco berisi …</p>
+      <ol>
+        <li>permit yang tidak terlihat</li>
+        <li>deny yang tidak terlihat</li>
+        <li>reboot</li>
+        <li>NAT</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tambahkan permit bila lalu lintas lain dibolehkan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Balasan situs web tetap diterima walaupun koneksi baru dari luar ditolak karena …</p>
+      <ol>
+        <li>memakai port 8291</li>
+        <li>dikirim oleh router</li>
+        <li>berstatus established</li>
+        <li>termasuk invalid</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Firewall mengingat koneksi yang dimulai dari dalam.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Memblokir situs besar dengan satu alamat IP kurang efektif karena …</p>
+      <ol>
+        <li>alamatnya banyak dan berubah</li>
+        <li>situs tidak memakai IP</li>
+        <li>IP tidak bisa diblokir</li>
+        <li>router tidak punya chain</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Gunakan DNS penyaring atau proxy.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

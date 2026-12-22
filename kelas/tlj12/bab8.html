@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 8 – Troubleshooting Routing | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menganalisis gangguan routing secara sistematis.</li>
+      <li>Membaca hasil ping, traceroute, dan tabel routing.</li>
+      <li>Menemukan kesalahan gateway, mask, next hop, dan rute balik.</li>
+      <li>Mendokumentasikan gangguan dan perbaikannya.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Alur pemeriksaan</a></li><li><a href="#b">B. Ping dan traceroute</a></li><li><a href="#c">C. Membaca tabel routing</a></li><li><a href="#d">D. Kasus terpandu</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Gangguan routing sering terlihat sama: “tidak bisa terhubung”. Tugas teknisi adalah menemukan <strong>di router mana</strong> dan <strong>ke arah mana</strong> paket berhenti.</p>
+    <h2 id="a">A. Alur pemeriksaan</h2>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun pemeriksaan dari sumber ke tujuan", "isi": ["Periksa IP, mask, dan gateway PC", "Ping gateway sendiri", "Traceroute ke tujuan untuk melihat titik berhenti", "Periksa interface di router terakhir yang menjawab", "Periksa tabel routing pada router itu", "Periksa rute balik dari sisi tujuan", "Perbaiki, uji ulang, lalu catat"]}</script></div>
+    <h2 id="b">B. Ping dan traceroute</h2>
+    <p><strong>Ping</strong> menguji sampai atau tidak. <strong>Traceroute</strong> menunjukkan router yang dilewati. Di Windows perintahnya <code>tracert</code>, di Cisco dan Linux <code>traceroute</code>.</p>
+    <p>Traceroute mengirim paket dengan <strong>TTL</strong> 1, 2, 3, dan seterusnya. Setiap router mengurangi TTL sebanyak 1. Ketika TTL habis, router mengirim pemberitahuan sehingga alamatnya diketahui.</p>
+    <div class="kb-tabel"><table><tr><th>Simbol ping Cisco</th><th>Artinya</th></tr><tr><td>!</td><td>Balasan diterima</td></tr><tr><td>.</td><td>Waktu habis, tidak ada balasan</td></tr><tr><td>U</td><td>Tujuan tidak dapat dicapai</td></tr></table></div>
+<pre>C:\&gt; tracert 192.168.30.10
+  1    &lt;1 ms   192.168.10.1
+  2     1 ms   10.0.12.2
+  3     *      Request timed out.</pre>
+    <p>Pada contoh ini, R2 (10.0.12.2) masih menjawab. Pemeriksaan dimulai dari R2 dan router setelahnya.</p>
+    <div class="kb-catatan"><p>Tanda bintang <strong>tidak selalu berarti putus</strong>. Sebagian router sengaja tidak menjawab traceroute. Kalau lompatan berikutnya muncul dan tujuan tercapai, jalurnya sehat.</p></div>
+    <h3>Dua ping yang membedakan</h3>
+    <p>Dari router, <code>ping 192.168.30.10</code> memakai alamat interface keluar. Sedangkan <code>ping 192.168.30.10 source 192.168.10.1</code> memakai alamat LAN. Kalau yang pertama berhasil dan yang kedua gagal, biasanya <strong>rute balik</strong> menuju LAN belum ada.</p>
+    <h2 id="c">C. Membaca tabel routing</h2>
+<pre>R1# show ip route
+C    192.168.10.0/24 is directly connected, GigabitEthernet0/0
+C    10.0.12.0/30 is directly connected, GigabitEthernet0/1
+S    192.168.30.0/24 [1/0] via 10.0.12.2
+S*   0.0.0.0/0 [1/0] via 203.0.113.1</pre>
+    <div class="kb-tabel"><table><tr><th>Pertanyaan</th><th>Yang dilihat</th></tr><tr><td>Apakah tujuan ada di tabel?</td><td>Prefix yang memuat alamat tujuan</td></tr><tr><td>Apakah next hop benar?</td><td>Alamat setelah via, harus satu subnet dengan interface router</td></tr><tr><td>Apakah rutenya aktif?</td><td>Rute hilang bila interface keluarnya down</td></tr><tr><td>Rute mana yang dipakai?</td><td><code>show ip route 192.168.30.10</code></td></tr></table></div>
+    <h3>Kesalahan yang sering terjadi</h3>
+    <div class="kb-tabel"><table><tr><th>Kesalahan</th><th>Tanda</th></tr><tr><td>Gateway PC salah</td><td>Ping satu LAN bisa, ke luar tidak</td></tr><tr><td>Subnet mask berbeda</td><td>Sebagian alamat bisa, sebagian tidak</td></tr><tr><td>Interface down</td><td>Rute C hilang dari tabel</td></tr><tr><td>Next hop salah</td><td>Traceroute berhenti atau berputar</td></tr><tr><td>Rute balik tidak ada</td><td>Paket sampai, balasan tidak kembali</td></tr><tr><td>Routing loop</td><td>Alamat yang sama berulang pada traceroute</td></tr></table></div>
+    <p><strong>Loop</strong> terjadi bila R1 mengirim ke R2, tetapi R2 mengirim kembali ke R1. TTL mencegah paket berputar selamanya.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Baca gejalanya", "pengantar": "Pilih penyebab yang paling mungkin.", "pilihan": ["Gateway PC", "Interface down", "Next hop atau loop", "Rute balik"], "soal": [["Tracert menampilkan 10.0.12.1, 10.0.12.2, 10.0.12.1, 10.0.12.2 berulang", 2, "Dua router saling melempar paket."], ["PC bisa ping teman satu LAN. Gateway di PC tertulis 192.168.10.11, padahal router 192.168.10.1", 0, "Alamat gateway pada PC salah."], ["show ip interface brief: G0/1 administratively down", 1, "Ketik no shutdown pada interface itu."], ["Ping dari R1 berhasil, ping dengan source LAN gagal", 3, "Router tujuan belum mengenal LAN pengirim."], ["Rute C 10.0.12.0/30 hilang dari tabel", 1, "Rute terhubung hilang ketika interface mati."], ["Paket tertangkap sampai di server, tetapi balasannya tidak pernah tiba", 3, "Jalan pulangnya belum tersedia."]]}</script></div>
+    <h2 id="d">D. Kasus terpandu</h2>
+    <p>PC Lab (192.168.10.11) tidak bisa mengakses server 192.168.30.10. Jalurnya R1, R2, lalu R3.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Cari letak gangguannya", "pengantar": "Gunakan perintah Cisco secara berurutan.", "langkah": [{"p": "R1#", "t": "Ping server 192.168.30.10 dari R1.", "j": ["ping 192.168.30.10"], "h": ".....\nSuccess rate is 0 percent (0/5)"}, {"p": "R1#", "t": "Lacak jalur menuju server itu.", "j": ["traceroute 192.168.30.10"], "h": "  1   10.0.12.2     1 msec    0 msec    0 msec\n  2   10.0.12.2     !H  *  !H"}, {"p": "R1#", "t": "R1 mengirim ke R2 dengan benar. Lihat tabel routing R1 untuk memastikan.", "j": ["show ip route", "sh ip route"], "h": "S    192.168.30.0/24 [1/0] via 10.0.12.2"}, {"p": "R2#", "t": "Sekarang kamu di R2. Tampilkan tabel routing.", "j": ["show ip route", "sh ip route"], "h": "C    10.0.12.0/30 is directly connected, GigabitEthernet0/1\nC    10.0.23.0/30 is directly connected, GigabitEthernet0/2\nS    192.168.10.0/24 [1/0] via 10.0.12.1"}, {"p": "R2#", "t": "Rute ke 192.168.30.0/24 belum ada. Masuk ke konfigurasi global.", "j": ["configure terminal", "conf t", "config t"], "h": ""}, {"p": "R2(config)#", "t": "Tambahkan rute ke 192.168.30.0/24 lewat 10.0.23.2.", "j": ["ip route 192.168.30.0 255.255.255.0 10.0.23.2"], "h": ""}, {"p": "R2(config)#", "t": "Kembali ke Privileged EXEC.", "j": ["end"], "h": ""}, {"p": "R1#", "t": "Kembali ke R1. Uji dengan sumber alamat LAN 192.168.10.1.", "j": ["ping 192.168.30.10 source 192.168.10.1"], "h": "!!!!!\nSuccess rate is 100 percent (5/5)"}], "kecil": true}</script></div>
+    <p>Tanda <strong>!H</strong> berarti router itu tidak mempunyai rute ke tujuan.</p>
+    <h3>Padanan di MikroTik</h3>
+    <div class="kb-tabel"><table><tr><th>Cisco</th><th>MikroTik</th></tr><tr><td><code>show ip route</code></td><td><code>/ip route print</code></td></tr><tr><td><code>show ip interface brief</code></td><td><code>/interface print</code> dan <code>/ip address print</code></td></tr><tr><td><code>ping … source …</code></td><td><code>/ping 192.168.30.10 src-address=192.168.10.1</code></td></tr><tr><td><code>traceroute</code></td><td><code>/tool traceroute 192.168.30.10</code></td></tr></table></div>
+    <h3>Laporan gangguan</h3>
+    <div class="kb-tabel"><table><tr><th>Bagian</th><th>Contoh</th></tr><tr><td>Gejala</td><td>Lab tidak bisa membuka server 192.168.30.10</td></tr><tr><td>Dampak</td><td>36 PC, sejak pukul 08.10</td></tr><tr><td>Bukti</td><td>Traceroute berhenti di R2</td></tr><tr><td>Penyebab</td><td>Rute 192.168.30.0/24 terhapus di R2</td></tr><tr><td>Solusi</td><td>Rute ditambahkan dan disimpan</td></tr><tr><td>Pencegahan</td><td>Cadangan konfigurasi setiap minggu</td></tr></table></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Buka jaringan tiga router dari Bab 6 dan gunakan static routing.</li><li>Kelompok A memasang tiga gangguan: satu di PC, satu di interface, dan satu di rute. Catat secara rahasia.</li><li>Kelompok B menemukan semuanya dalam 20 menit. Setiap dugaan harus disertai bukti perintah.</li><li>Tukar peran.</li><li>Kumpulkan laporan gangguan sesuai tabel di atas beserta file .pkt yang sudah benar.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Periksa dari sumber ke tujuan, lalu arah baliknya.</li>
+      <li>Ping menunjukkan sampai atau tidak, traceroute menunjukkan letak berhentinya.</li>
+      <li>Tabel routing harus memuat tujuan, next hop yang benar, dan interface aktif.</li>
+      <li>Alamat yang berulang pada traceroute menandakan loop.</li>
+      <li>Setiap perbaikan diuji ulang, disimpan, dan dicatat.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Gangguan mana yang paling lama kamu temukan? Perintah apa yang seharusnya dijalankan lebih awal?</li>
+      <li>Mengapa rute balik sering terlupakan?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Perintah untuk melihat router yang dilewati paket adalah …</p>
+      <ol>
+        <li>traceroute</li>
+        <li>show clock</li>
+        <li>ipconfig</li>
+        <li>copy run start</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Di Windows perintahnya tracert.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>2. Nilai yang dikurangi setiap router dan dimanfaatkan traceroute adalah …</p>
+      <ol>
+        <li>DNS</li>
+        <li>cost</li>
+        <li>MAC</li>
+        <li>TTL</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router memberi tahu pengirim saat TTL habis.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>3. Tracert menunjukkan dua alamat router yang berulang terus. Ini tanda …</p>
+      <ol>
+        <li>IP conflict</li>
+        <li>routing loop</li>
+        <li>kabel putus di PC</li>
+        <li>DHCP gagal</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Dua router saling mengirim paket kembali.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>4. Ping dari router berhasil, tetapi dengan source LAN gagal. Kemungkinan …</p>
+      <ol>
+        <li>interface LAN tidak memiliki kabel</li>
+        <li>ping rusak</li>
+        <li>rute balik ke LAN tidak ada</li>
+        <li>DNS salah</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router tujuan tidak tahu jalan pulang.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>5. Simbol titik pada ping Cisco berarti …</p>
+      <ol>
+        <li>router menyala ulang</li>
+        <li>berhasil</li>
+        <li>IP kembar</li>
+        <li>tidak ada balasan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanda seru berarti berhasil.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Interface berstatus administratively down diperbaiki dengan …</p>
+      <ol>
+        <li>no shutdown</li>
+        <li>no ip address</li>
+        <li>write erase</li>
+        <li>reload</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Interface dimatikan lewat konfigurasi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>7. Rute statis ke 192.168.30.0/24 memakai next hop 10.0.99.1, padahal interface router 10.0.12.1/30. Masalahnya …</p>
+      <ol>
+        <li>prefix terlalu panjang</li>
+        <li>next hop tidak terhubung langsung</li>
+        <li>PC terlalu banyak</li>
+        <li>AD terlalu besar</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Next hop harus bisa dicapai router.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>8. Perintah untuk mengetahui rute yang dipakai menuju 192.168.30.10 adalah …</p>
+      <ol>
+        <li>show mac address-table</li>
+        <li>show version</li>
+        <li>show vlan brief</li>
+        <li>show ip route 192.168.30.10</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router menampilkan rute paling spesifik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Lompatan ke-2 menampilkan bintang, tetapi lompatan ke-3 dan tujuan muncul. Kesimpulannya …</p>
+      <ol>
+        <li>tujuan tidak tercapai</li>
+        <li>jalur sehat, router ke-2 tidak menjawab</li>
+        <li>router ke-2 mati</li>
+        <li>terjadi loop</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sebagian router mengabaikan traceroute.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Bagian laporan yang mencegah gangguan terulang adalah …</p>
+      <ol>
+        <li>dampak</li>
+        <li>gejala</li>
+        <li>pencegahan</li>
+        <li>nama pelapor</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Contohnya mencadangkan konfigurasi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Perintah MikroTik yang setara dengan show ip route adalah …</p>
+      <ol>
+        <li>/ip route print</li>
+        <li>/interface wireless print</li>
+        <li>/ip dns print</li>
+        <li>/system reboot</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Hasilnya menampilkan tabel routing.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>12. Pemeriksaan pertama saat satu PC saja yang gagal adalah …</p>
+      <ol>
+        <li>mereset switch</li>
+        <li>menghubungi ISP</li>
+        <li>IP, mask, dan gateway PC</li>
+        <li>mengganti router</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: PC lain normal, jadi mulai dari PC itu.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

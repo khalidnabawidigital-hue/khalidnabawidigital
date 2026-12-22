@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 7 – NAT dan Internet Gateway | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan alasan NAT diperlukan.</li>
+      <li>Membedakan static NAT, dynamic NAT, dan PAT.</li>
+      <li>Mengonfigurasi internet sharing di Cisco dan MikroTik.</li>
+      <li>Mempublikasikan server lokal dengan port forwarding secara aman.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Istilah dan alur</a></li><li><a href="#b">B. Tiga jenis NAT</a></li><li><a href="#c">C. Konfigurasi Cisco</a></li><li><a href="#d">D. Internet gateway di MikroTik</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p>Alamat IP privat tidak bisa dipakai langsung di internet. <strong>NAT (Network Address Translation)</strong> mengganti alamat pada paket ketika melewati router, sehingga seluruh sekolah bisa memakai satu alamat publik.</p>
+    <h2 id="a">A. Istilah dan alur</h2>
+    <ol class="kb-alur"><li><b>PC</b>192.168.10.11:50001</li><li><b>Router NAT</b>Mengganti alamat pengirim</li><li><b>Internet</b>Melihat 203.0.113.2:50001</li><li><b>Router NAT</b>Mengembalikan ke PC sesuai catatan</li></ol>
+    <div class="kb-tabel"><table><tr><th>Istilah Cisco</th><th>Artinya</th><th>Contoh</th></tr><tr><td>Inside local</td><td>Alamat asli di LAN</td><td>192.168.10.11</td></tr><tr><td>Inside global</td><td>Alamat yang terlihat dari internet</td><td>203.0.113.2</td></tr><tr><td>Outside global</td><td>Alamat server di internet</td><td>198.51.100.20</td></tr></table></div>
+    <div class="kb-catatan"><p>Alamat 203.0.113.0/24 dan 198.51.100.0/24 khusus untuk contoh dokumentasi. Pada jaringan nyata, pakai alamat dari penyedia internet (ISP).</p></div>
+    <h2 id="b">B. Tiga jenis NAT</h2>
+    <div class="kb-tabel"><table><tr><th>Jenis</th><th>Perbandingan</th><th>Kegunaan</th></tr><tr><td>Static NAT</td><td>Satu privat ke satu publik, tetap</td><td>Server yang harus diakses dari luar</td></tr><tr><td>Dynamic NAT</td><td>Satu privat ke satu publik dari pool</td><td>Jumlah publik terbatas, bergantian</td></tr><tr><td>PAT (overload)</td><td>Banyak privat ke satu publik</td><td>Internet rumah, sekolah, kantor</td></tr></table></div>
+    <p>PAT membedakan koneksi berdasarkan <strong>nomor port</strong>. Di MikroTik, bentuk yang paling umum disebut <strong>masquerade</strong>.</p>
+    <div class="kb-alat" data-alat="pat"></div>
+    <p>Perhatikan dua hal: port diganti bila sudah terpakai, dan paket dari internet yang tidak ada di tabel tidak diteruskan. Walaupun begitu, <strong>NAT bukan pengganti firewall</strong>.</p>
+    <h2 id="c">C. Konfigurasi Cisco</h2>
+    <p>Router R1: G0/0 menuju LAN (192.168.10.1/24), G0/1 menuju ISP (203.0.113.2/24).</p>
+    <h3>PAT untuk internet sharing</h3>
+<pre>R1(config)# interface g0/0
+R1(config-if)# ip nat inside
+R1(config-if)# interface g0/1
+R1(config-if)# ip nat outside
+R1(config-if)# exit
+R1(config)# access-list 1 permit 192.168.10.0 0.0.0.255
+R1(config)# ip nat inside source list 1 interface g0/1 overload
+R1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1</pre>
+    <h3>Static NAT</h3>
+<pre>R1(config)# ip nat inside source static 192.168.10.10 203.0.113.10</pre>
+    <h3>Dynamic NAT</h3>
+<pre>R1(config)# ip nat pool PUBLIK 203.0.113.20 203.0.113.22 netmask 255.255.255.0
+R1(config)# ip nat inside source list 1 pool PUBLIK</pre>
+    <p>Pada contoh ini hanya <strong>tiga</strong> komputer yang bisa keluar bersamaan karena pool berisi tiga alamat.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan PAT di Cisco", "pengantar": "IP kedua interface sudah diatur. Buat LAN 192.168.10.0/24 bisa mengakses internet lewat G0/1.", "langkah": [{"p": "R1(config)#", "t": "Izinkan 192.168.10.0/24 pada access-list nomor 1.", "j": ["access-list 1 permit 192.168.10.0 0.0.0.255"], "h": ""}, {"p": "R1(config)#", "t": "Terjemahkan sumber dari list 1 ke alamat interface g0/1 dengan overload.", "j": ["ip nat inside source list 1 interface g0/1 overload", "ip nat inside source list 1 interface gigabitethernet0/1 overload", "ip nat inside source list 1 int g0/1 overload"], "h": ""}, {"p": "R1(config)#", "t": "Masuk ke interface g0/0.", "j": ["interface g0/0", "int g0/0", "interface gigabitethernet0/0"], "h": ""}, {"p": "R1(config-if)#", "t": "Tandai sebagai sisi dalam.", "j": ["ip nat inside"], "h": ""}, {"p": "R1(config-if)#", "t": "Pindah ke interface g0/1.", "j": ["interface g0/1", "int g0/1", "interface gigabitethernet0/1"], "h": ""}, {"p": "R1(config-if)#", "t": "Tandai sebagai sisi luar.", "j": ["ip nat outside"], "h": ""}, {"p": "R1(config-if)#", "t": "Kembali ke Privileged EXEC.", "j": ["end"], "h": ""}, {"p": "R1#", "t": "Tampilkan tabel terjemahan NAT.", "j": ["show ip nat translations", "sh ip nat translations", "sh ip nat tr"], "h": "Pro  Inside global      Inside local         Outside local      Outside global\ntcp  203.0.113.2:1025   192.168.10.11:1025   198.51.100.20:80   198.51.100.20:80"}], "kecil": true}</script></div>
+    <h2 id="d">D. Internet gateway di MikroTik</h2>
+    <p>ether1 menuju ISP dan ether2 menuju LAN.</p>
+<pre>/ip dhcp-client add interface=ether1 disabled=no
+/ip address add address=192.168.10.1/24 interface=ether2
+/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade comment="Internet LAN"</pre>
+    <p>Kalau IP publiknya tetap, <code>action=src-nat to-addresses=203.0.113.2</code> lebih tepat daripada masquerade.</p>
+    <h3>Port forwarding</h3>
+    <p>Agar web server 192.168.10.10 bisa dibuka dari luar:</p>
+<pre>/ip firewall nat add chain=dstnat in-interface=ether1 protocol=tcp dst-port=80 action=dst-nat to-addresses=192.168.10.10 to-ports=80</pre>
+    <div class="kb-catatan kuning"><p><strong>Port forwarding membuka server ke seluruh internet.</strong> Buka hanya port yang diperlukan, perbarui servernya, dan jangan meneruskan port Winbox, RDP, Samba, atau database. Untuk mengelola dari luar, gunakan VPN.</p></div>
+    <h3>Masalah umum</h3>
+    <div class="kb-tabel"><table><tr><th>Gejala</th><th>Penyebab yang mungkin</th></tr><tr><td>Router bisa internet, PC tidak</td><td>NAT belum ada atau out-interface salah</td></tr><tr><td>Tabel NAT Cisco kosong</td><td>inside dan outside tertukar, atau ACL salah</td></tr><tr><td>Ping IP bisa, nama tidak</td><td>DNS di PC</td></tr><tr><td>Port forwarding gagal walaupun aturannya benar</td><td>ISP memakai CGNAT, sehingga IP WAN bukan publik</td></tr></table></div>
+    <p>IP WAN antara <strong>100.64.0.0 – 100.127.255.255</strong> menandakan CGNAT: pelanggan berbagi IP publik di sisi ISP.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "NAT jenis apa?", "pengantar": "Pilih cara yang paling tepat.", "pilihan": ["Static NAT", "PAT", "Port forwarding"], "soal": [["60 PC lab memakai satu IP publik untuk internet", 1, "Banyak alamat privat berbagi satu alamat publik."], ["Hanya web server port 443 yang boleh dibuka dari luar", 2, "Cukup satu port yang diteruskan."], ["Server ujian memerlukan satu IP publik khusus miliknya", 0, "Satu privat dipasangkan dengan satu publik."], ["HP di Wi-Fi rumah membuka YouTube", 1, "Router rumah memakai PAT."]]}</script></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Di Packet Tracer, buat LAN sekolah, router R1, router ISP, dan satu server internet 198.51.100.20.</li><li>Uji ping dari PC ke server <strong>sebelum</strong> NAT. Catat hasilnya. Jangan menambahkan rute 192.168.10.0/24 di router ISP.</li><li>Konfigurasikan PAT dan default route, lalu uji lagi lewat Web Browser.</li><li>Buka situs dari dua PC bersamaan dan bandingkan nomor port di tabel NAT.</li><li>Tambahkan static NAT untuk web server lokal, lalu akses dari sisi internet. Kumpulkan file .pkt dan tabel terjemahannya.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>NAT menerjemahkan alamat privat menjadi alamat publik.</li>
+      <li>Static NAT satu ke satu, dynamic NAT memakai pool, PAT memakai nomor port.</li>
+      <li>Cisco memerlukan penanda ip nat inside dan ip nat outside.</li>
+      <li>Masquerade di MikroTik dipasang pada interface menuju internet.</li>
+      <li>Port forwarding dibuka seperlunya dan dilindungi firewall.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Mengapa server di balik CGNAT tidak bisa dibuka dari luar?</li>
+      <li>Layanan apa di sekolah yang benar-benar perlu diakses dari internet?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>1. Alasan utama memakai NAT pada IPv4 adalah …</p>
+      <ol>
+        <li>DNS lambat</li>
+        <li>MAC terlalu panjang</li>
+        <li>kabel terlalu pendek</li>
+        <li>alamat privat tidak dapat dipakai langsung di internet</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Router internet tidak meneruskan alamat privat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Banyak komputer berbagi satu IP publik dengan nomor port berbeda disebut …</p>
+      <ol>
+        <li>OSPF</li>
+        <li>PAT</li>
+        <li>static NAT</li>
+        <li>VLAN</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: PAT disebut juga NAT overload.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Pasangan tetap satu IP privat dan satu IP publik disebut …</p>
+      <ol>
+        <li>CGNAT</li>
+        <li>dynamic NAT</li>
+        <li>static NAT</li>
+        <li>PAT</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Cocok untuk server.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>4. Alamat asli komputer di LAN disebut …</p>
+      <ol>
+        <li>inside local</li>
+        <li>broadcast</li>
+        <li>inside global</li>
+        <li>outside global</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Inside global adalah alamat setelah diterjemahkan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>5. Kata kunci Cisco yang mengaktifkan PAT adalah …</p>
+      <ol>
+        <li>static</li>
+        <li>overload</li>
+        <li>permit</li>
+        <li>outside</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Tanpa overload, satu publik hanya untuk satu privat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>6. Interface yang menuju ISP diberi perintah …</p>
+      <ol>
+        <li>ip nat outside</li>
+        <li>ip nat inside</li>
+        <li>ip nat pool</li>
+        <li>ip nat static</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sisi LAN memakai ip nat inside.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>7. Aturan masquerade MikroTik berada pada chain …</p>
+      <ol>
+        <li>srcnat</li>
+        <li>dstnat</li>
+        <li>forward</li>
+        <li>input</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Yang diganti adalah alamat sumber.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>8. Port forwarding di MikroTik memakai chain …</p>
+      <ol>
+        <li>srcnat</li>
+        <li>dstnat</li>
+        <li>output</li>
+        <li>postrouting</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Yang diganti adalah alamat tujuan.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>9. Pool NAT berisi 5 alamat tanpa overload. Komputer yang bisa keluar bersamaan adalah …</p>
+      <ol>
+        <li>1</li>
+        <li>254</li>
+        <li>5</li>
+        <li>tidak terbatas</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setiap komputer memakai satu alamat publik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. WAN router mendapat 100.72.5.9. Artinya kemungkinan besar …</p>
+      <ol>
+        <li>IP itu publik khusus</li>
+        <li>DHCP gagal</li>
+        <li>pelanggan berada di balik CGNAT</li>
+        <li>router terkena loop</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Rentang 100.64.0.0/10 dipakai untuk CGNAT.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>11. Port yang tidak boleh diteruskan sembarangan ke internet adalah …</p>
+      <ol>
+        <li>semua port aman</li>
+        <li>443 milik web resmi</li>
+        <li>tidak ada</li>
+        <li>3306 milik database</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Database cukup diakses dari dalam.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>12. Router bisa ping 8.8.8.8, tetapi semua PC tidak bisa. Periksa dulu …</p>
+      <ol>
+        <li>resolusi monitor</li>
+        <li>kabel ke ISP</li>
+        <li>SSID</li>
+        <li>aturan NAT dan interface keluarnya</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Sambungan router ke internet sudah terbukti normal.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

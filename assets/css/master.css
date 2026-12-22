@@ -222,3 +222,5 @@ html.dark .kb-umum li { background: #3b2f12; color: #fbe5ae; }
 .kb-rute .t-ok { fill: #1d4ed8; } .kb-rute .t-mati { fill: var(--kb-kartu2); stroke: var(--kb-merah); stroke-width: 2; } .kb-rute .r-x { fill: var(--kb-merah); font-size: 26px; } .kb-rute rect { fill: var(--kb-teks2); }
 .kb-kanal { display: block; width: 100%; max-width: 460px; margin: 14px 0; font: 600 11px var(--kb-font); } .kb-kanal text { fill: var(--kb-teks); text-anchor: middle; } .kb-kanal path { fill-opacity: .35; stroke-width: 1.5; } .kb-kanal .k0 { fill: #2563eb; stroke: #2563eb; } .kb-kanal .k1 { fill: #d97706; stroke: #d97706; } .kb-kanal .k2 { fill: #0f8a63; stroke: #0f8a63; }
 .kb-materi { overflow-wrap: break-word; }
+.kb-kisi { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 4px 12px; align-items: end; } .kb-kisi input { width: 100%; }
+.kb-alat .atur li { padding: 6px 10px; border-radius: 10px; margin: 4px 0; } .kb-alat .atur .kena { background: var(--kb-kartu2); font-weight: 700; outline: 2px solid #1d4ed8; }

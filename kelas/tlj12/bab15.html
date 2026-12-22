@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 15 – Fiber Optic | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan bagian, jenis, dan perangkat fiber optic.</li>
+      <li>Menjelaskan langkah penyambungan fusion splicing.</li>
+      <li>Menghitung redaman dan daya terima.</li>
+      <li>Menerapkan pengujian dan keselamatan kerja fiber.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Bagian dan jenis kabel</a></li><li><a href="#b">B. Perangkat jaringan FTTH</a></li><li><a href="#c">C. Penyambungan</a></li><li><a href="#d">D. Pengujian dan redaman</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>Fiber optic (FO)</strong> mengirim data dengan <strong>cahaya</strong> melalui serat kaca. FO menjangkau jarak jauh, berkapasitas besar, dan tidak terganggu listrik.</p>
+    <div class="kb-catatan kuning"><p><strong>Jangan pernah melihat langsung ke ujung fiber atau konektor yang aktif.</strong> Cahayanya umumnya inframerah: tidak terlihat, tetapi dapat merusak mata. Pakai kacamata pelindung dan buang potongan serat kaca ke wadah khusus.</p></div>
+    <h2 id="a">A. Bagian dan jenis kabel</h2>
+    <div class="kb-tabel"><table><tr><th>Bagian</th><th>Fungsi</th></tr><tr><td>Core</td><td>Jalur cahaya</td></tr><tr><td>Cladding</td><td>Memantulkan cahaya kembali ke core</td></tr><tr><td>Coating</td><td>Melindungi serat</td></tr><tr><td>Penguat dan jaket</td><td>Menahan tarikan dan cuaca</td></tr></table></div>
+    <div class="kb-tabel"><table><tr><th></th><th>Single-mode</th><th>Multimode</th></tr><tr><td>Ukuran core/cladding</td><td>9/125 µm</td><td>50/125 atau 62,5/125 µm</td></tr><tr><td>Jarak</td><td>Puluhan kilometer</td><td>Ratusan meter</td></tr><tr><td>Sumber cahaya</td><td>Laser</td><td>LED atau VCSEL</td></tr><tr><td>Warna jaket dalam ruangan</td><td>Kuning</td><td>Jingga atau aqua</td></tr><tr><td>Kegunaan</td><td>ISP, antargedung</td><td>Dalam gedung, pusat data</td></tr></table></div>
+    <h3>Urutan warna 12 core</h3>
+    <p>Biru, jingga, hijau, cokelat, abu-abu, putih, merah, hitam, kuning, ungu, merah muda, toska.</p>
+    <h3>Konektor</h3>
+    <div class="kb-tabel"><table><tr><th>Jenis</th><th>Ciri</th></tr><tr><td>SC</td><td>Kotak, didorong dan ditarik</td></tr><tr><td>LC</td><td>Kecil, memakai pengait</td></tr><tr><td>UPC (biru)</td><td>Ujung datar sedikit melengkung</td></tr><tr><td>APC (hijau)</td><td>Ujung miring 8 derajat, pantulan lebih kecil</td></tr></table></div>
+    <p><strong>Jangan menyambungkan UPC dengan APC.</strong> Permukaannya tidak bertemu dengan benar sehingga redamannya besar dan ujungnya bisa rusak.</p>
+    <h2 id="b">B. Perangkat jaringan FTTH</h2>
+    <ol class="kb-alur"><li><b>OLT</b>Di sisi ISP</li><li><b>ODC / ODP</b>Pembagi dengan splitter</li><li><b>Kabel drop</b>Menuju rumah</li><li><b>ONT</b>Di pelanggan</li></ol>
+    <p><strong>GPON</strong> mengirim data ke pelanggan pada 1490 nm dan dari pelanggan pada 1310 nm lewat satu serat. Di LAN, switch memakai modul <strong>SFP</strong>, sedangkan <strong>media converter</strong> mengubah fiber menjadi UTP.</p>
+    <h2 id="c">C. Penyambungan</h2>
+    <div class="kb-tabel"><table><tr><th>Cara</th><th>Redaman umum</th><th>Alat</th></tr><tr><td>Fusion splicing</td><td>Sekitar 0,1 dB atau kurang</td><td>Fusion splicer</td></tr><tr><td>Mechanical splice / fast connector</td><td>Sekitar 0,2–0,5 dB</td><td>Alat sederhana</td></tr></table></div>
+    <div class="kb-alat" data-alat="urutan"><script type="application/json">{"judul": "Susun langkah fusion splicing", "isi": ["Masukkan selongsong pelindung (sleeve) ke serat", "Kupas jaket dan coating", "Bersihkan serat dengan alkohol isopropil", "Potong ujung serat dengan cleaver", "Letakkan kedua serat di splicer dan sambung", "Geser sleeve ke sambungan lalu panaskan", "Uji hasilnya dan simpan di kotak sambungan"]}</script></div>
+    <p>Kesalahan yang sering terjadi: lupa memasukkan sleeve, serat disentuh setelah dibersihkan, atau hasil potongan miring.</p>
+    <p>Kabel juga tidak boleh <strong>ditekuk tajam</strong> karena cahaya akan bocor. Gunakan jari-jari tekukan minimal sesuai petunjuk pabrik.</p>
+    <h2 id="d">D. Pengujian dan redaman</h2>
+    <div class="kb-tabel"><table><tr><th>Alat</th><th>Kegunaan</th></tr><tr><td>OPM (Optical Power Meter)</td><td>Mengukur daya yang diterima dalam dBm</td></tr><tr><td>OLS (Optical Light Source)</td><td>Sumber cahaya untuk pengujian</td></tr><tr><td>VFL</td><td>Laser merah untuk mencari tekukan atau putus jarak dekat</td></tr><tr><td>OTDR</td><td>Mengukur jarak ke gangguan dan redaman tiap titik</td></tr></table></div>
+    <h3>Menghitung daya terima</h3>
+    <p><strong>Daya terima = daya pengirim − redaman total.</strong></p>
+    <p>Perkiraan redaman: kabel 0,35 dB/km pada 1310 nm, konektor 0,5 dB, splice 0,1 dB, dan splitter 1:8 sekitar 10,5 dB.</p>
+    <p>Contoh: pengirim +3 dBm, kabel 2 km, 4 konektor, 3 splice, splitter 1:8.</p>
+    <ol><li>Kabel: 2 × 0,35 = 0,7 dB.</li><li>Konektor: 4 × 0,5 = 2 dB.</li><li>Splice: 3 × 0,1 = 0,3 dB.</li><li>Splitter: 10,5 dB.</li><li>Total: 0,7 + 2 + 0,3 + 10,5 = 13,5 dB.</li><li>Daya terima: 3 − 13,5 = <strong>−10,5 dBm</strong>.</li></ol>
+    <p>Pada GPON, daya terima ONT biasanya harus berada di antara <strong>−8 dBm dan −27 dBm</strong>. Terlalu kuat juga bisa merusak penerima. Pastikan batasnya di spesifikasi perangkat.</p>
+    <div class="kb-alat" data-alat="redaman"></div>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Tindakan pertama teknisi", "pengantar": "Tentukan yang paling tepat.", "pilihan": ["Bersihkan konektor", "Periksa tekukan", "Gunakan OTDR", "Periksa daya listrik"], "soal": [["Daya turun sedikit setelah konektor dilepas-pasang", 0, "Debu di ujung konektor sangat umum."], ["Kabel di belakang lemari terlipat dan cahaya VFL terlihat di lipatan", 1, "Cahaya bocor pada tekukan tajam."], ["Kabel antargedung 1,8 km putus di lokasi yang tidak diketahui", 2, "OTDR menunjukkan jarak ke titik putus."], ["Semua lampu ONT mati", 3, "Mulai dari adaptor dan stopkontak."]]}</script></div>
+    <p>Lampu <strong>LOS merah</strong> pada ONT berarti cahaya tidak diterima atau terlalu lemah.</p>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Kenali kabel, konektor, dan perangkat FO dari contoh atau gambar resmi pabrik. Buat tabelnya.</li><li>Amati demonstrasi penyambungan oleh guru atau teknisi. Catat setiap langkah dan nilai redamannya.</li><li>Bersihkan konektor latihan yang <strong>tidak aktif</strong> dengan pembersih khusus.</li><li>Hitung daya terima untuk tiga rancangan, lalu cocokkan dengan kalkulator di halaman ini.</li><li>Kumpulkan tabel, foto kegiatan, dan perhitungan. Tanpa alat FO, lakukan nomor 1, 4, dan simulasi modul fiber di Packet Tracer.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>FO mengirim cahaya, berjangkauan jauh, dan tahan gangguan listrik.</li>
+      <li>Single-mode memakai core 9 µm untuk jarak jauh.</li>
+      <li>UPC biru tidak boleh dipasangkan dengan APC hijau.</li>
+      <li>Daya terima adalah daya pengirim dikurangi redaman total.</li>
+      <li>Jangan melihat ujung fiber yang aktif.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Langkah keselamatan mana yang paling mudah dilupakan?</li>
+      <li>Untuk menghubungkan dua gedung berjarak 300 meter, mengapa FO lebih tepat daripada UTP?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>1. Bagian fiber yang menjadi jalur cahaya adalah …</p>
+      <ol>
+        <li>jaket</li>
+        <li>core</li>
+        <li>coating</li>
+        <li>sleeve</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Cladding memantulkan cahaya kembali ke core.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>2. Kabel untuk jarak puluhan kilometer adalah …</p>
+      <ol>
+        <li>multimode</li>
+        <li>single-mode</li>
+        <li>UTP Cat6</li>
+        <li>coaxial</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Core kecil 9 µm mengurangi penyebaran cahaya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>3. Konektor APC dikenali dari warna …</p>
+      <ol>
+        <li>merah</li>
+        <li>biru</li>
+        <li>hitam</li>
+        <li>hijau</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Ujungnya dipotong miring 8 derajat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>4. Menyambungkan UPC dengan APC menyebabkan …</p>
+      <ol>
+        <li>kecepatan dua kali</li>
+        <li>redaman besar dan ujung bisa rusak</li>
+        <li>IP berubah</li>
+        <li>tidak ada pengaruh</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Permukaan ujungnya tidak bertemu dengan benar.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Alat untuk mengukur daya terima dalam dBm adalah …</p>
+      <ol>
+        <li>OPM</li>
+        <li>VFL</li>
+        <li>LAN tester</li>
+        <li>cleaver</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: OPM adalah Optical Power Meter.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. Alat untuk mengetahui jarak titik putus kabel panjang adalah …</p>
+      <ol>
+        <li>tang crimping</li>
+        <li>OPM</li>
+        <li>splitter</li>
+        <li>OTDR</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: OTDR membaca pantulan cahaya.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Alat pemotong serat agar ujungnya rata adalah …</p>
+      <ol>
+        <li>stripper</li>
+        <li>SFP</li>
+        <li>cleaver</li>
+        <li>OPM</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Potongan rata menghasilkan sambungan yang baik.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>8. Sleeve pelindung dimasukkan …</p>
+      <ol>
+        <li>sebelum serat disambung</li>
+        <li>setelah sambungan ditutup</li>
+        <li>setelah pengujian</li>
+        <li>tidak perlu</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Setelah tersambung, sleeve tidak bisa dimasukkan lagi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>9. Pengirim +2 dBm dan redaman total 15 dB. Daya terima …</p>
+      <ol>
+        <li>-17 dBm</li>
+        <li>13 dBm</li>
+        <li>17 dBm</li>
+        <li>-13 dBm</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 2 − 15 = −13.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>10. Redaman kabel 10 km pada 0,35 dB/km adalah …</p>
+      <ol>
+        <li>35 dB</li>
+        <li>0,35 dB</li>
+        <li>3,5 dB</li>
+        <li>10,35 dB</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: 10 × 0,35 = 3,5.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>11. Lampu LOS merah pada ONT berarti …</p>
+      <ol>
+        <li>kata sandi salah</li>
+        <li>DHCP aktif</li>
+        <li>cahaya tidak diterima atau terlalu lemah</li>
+        <li>Wi-Fi terlalu cepat</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Periksa kabel dan konektor fiber.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>12. Aturan keselamatan utama saat bekerja dengan fiber adalah …</p>
+      <ol>
+        <li>tidak melihat ujung fiber aktif</li>
+        <li>menekuk kabel tajam</li>
+        <li>melepas kacamata pelindung</li>
+        <li>membuang potongan serat di lantai</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Cahayanya tidak terlihat, tetapi berbahaya.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>

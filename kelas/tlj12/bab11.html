@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bab 11 – Proxy Server | TLJ Kelas XII</title>
+  <script src="../../assets/js/tema.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../../assets/css/master.css">
+</head>
+<body class="kb">
+
+  <!-- Judul bab muncul otomatis dari data/tlj12.js -->
+  <header id="kb-hero"></header>
+
+  <main class="kb-materi">
+    <h2>Tujuan pembelajaran</h2>
+    <p>Setelah mempelajari bab ini, kamu mampu:</p>
+    <ul>
+      <li>Menjelaskan fungsi proxy, filtering, dan cache.</li>
+      <li>Memasang proxy server Squid di Ubuntu.</li>
+      <li>Membuat aturan akses berdasarkan jaringan, situs, dan waktu.</li>
+      <li>Membaca log proxy dan memahami batasannya.</li>
+    </ul>
+    <ul class="kb-daftar" aria-label="Isi bab"><li><a href="#a">A. Fungsi proxy</a></li><li><a href="#b">B. Memasang Squid</a></li><li><a href="#c">C. Mengatur client</a></li><li><a href="#d">D. Batasan proxy di era HTTPS</a></li><li><a href="#praktik">Praktik</a></li><li><a href="#kuis">Kuis</a></li></ul>
+
+    <p><strong>Proxy server</strong> adalah perantara antara komputer dan internet. Client meminta kepada proxy, lalu proxy mengambilkan halaman untuk client.</p>
+    <ol class="kb-alur"><li><b>Client</b>Meminta halaman</li><li><b>Proxy</b>Memeriksa aturan</li><li><b>Cache</b>Sudah ada? Langsung diberikan</li><li><b>Server web</b>Belum ada? Diambil dari internet</li></ol>
+    <h2 id="a">A. Fungsi proxy</h2>
+    <div class="kb-grid"><div class="kb-kartu"><h3>Filtering</h3><p>Mengizinkan atau menolak situs.</p></div><div class="kb-kartu"><h3>Cache</h3><p>Menyimpan berkas yang sering diminta.</p></div><div class="kb-kartu"><h3>Pencatatan</h3><p>Mencatat waktu, alamat, dan situs.</p></div><div class="kb-kartu"><h3>Kontrol akses</h3><p>Mengatur siapa dan kapan boleh internet.</p></div></div>
+    <div class="kb-tabel"><table><tr><th></th><th>NAT</th><th>Proxy</th></tr><tr><td>Lapisan utama</td><td>Network dan Transport</td><td>Application</td></tr><tr><td>Pengaturan client</td><td>Tidak perlu</td><td>Biasanya perlu alamat proxy</td></tr><tr><td>Bisa menyaring nama situs</td><td>Tidak langsung</td><td>Ya</td></tr><tr><td>Cache</td><td>Tidak</td><td>Ya</td></tr></table></div>
+    <p><strong>Forward proxy</strong> mewakili client, seperti yang kita buat di sini. <strong>Reverse proxy</strong> mewakili server, misalnya Nginx di depan aplikasi web.</p>
+    <h2 id="b">B. Memasang Squid</h2>
+    <p>Server: Ubuntu dengan IP 192.168.10.1. Squid memakai port <strong>3128</strong>.</p>
+<pre>sudo apt update
+sudo apt install squid
+sudo systemctl status squid</pre>
+    <p>Buat daftar situs yang diblokir di <code>/etc/squid/blokir.txt</code>. Titik di depan berarti termasuk semua subdomain:</p>
+<pre>.contohgame.com
+.contohjudi.com</pre>
+    <p>Lalu buat <code>/etc/squid/conf.d/sekolah.conf</code>:</p>
+<pre>acl lan src 192.168.10.0/24
+acl situs_blokir dstdomain "/etc/squid/blokir.txt"
+acl jam_belajar time MTWHF 07:00-15:00
+
+http_access deny situs_blokir jam_belajar
+http_access allow lan
+
+cache_mem 256 MB
+maximum_object_size 64 MB
+cache_dir ufs /var/spool/squid 2000 16 256
+visible_hostname proxy.sekolahku.sch.id</pre>
+    <div class="kb-tabel"><table><tr><th>Baris</th><th>Artinya</th></tr><tr><td><code>acl</code></td><td>Memberi nama pada syarat</td></tr><tr><td><code>http_access</code></td><td>Mengizinkan atau menolak</td></tr><tr><td>Dua ACL dalam satu baris</td><td>Keduanya harus terpenuhi</td></tr><tr><td><code>MTWHF</code></td><td>Senin sampai Jumat (H = Kamis)</td></tr><tr><td><code>cache_dir … 2000</code></td><td>Cache di disk maksimal 2000 MB</td></tr></table></div>
+    <p><code>http_access</code> juga dibaca <strong>dari atas ke bawah</strong>. Pada contoh ini, situs di daftar hanya ditolak pada jam belajar. Hapus <code>jam_belajar</code> bila ingin menolaknya setiap waktu.</p>
+    <div class="kb-alat" data-alat="terminal"><script type="application/json">{"judul": "Latihan menjalankan Squid", "pengantar": "Berkas sekolah.conf dan blokir.txt sudah dibuat.", "langkah": [{"p": "khalid@asj-server01:~$", "t": "Periksa penulisan konfigurasi Squid.", "j": ["sudo squid -k parse"], "h": "Processing Configuration File: /etc/squid/conf.d/sekolah.conf (depth 1)"}, {"p": "khalid@asj-server01:~$", "t": "Restart layanan squid.", "j": ["sudo systemctl restart squid"], "h": ""}, {"p": "khalid@asj-server01:~$", "t": "Izinkan jaringan 192.168.10.0/24 mengakses TCP port 3128 di UFW.", "j": ["sudo ufw allow from 192.168.10.0/24 to any port 3128 proto tcp"], "h": "Rule added"}, {"p": "khalid@asj-server01:~$", "t": "Uji dengan curl lewat proxy http://192.168.10.1:3128, tampilkan header saja dari http://example.com.", "j": ["curl -I -x http://192.168.10.1:3128 http://example.com", "curl -x http://192.168.10.1:3128 -I http://example.com"], "h": "HTTP/1.1 200 OK\nVia: 1.1 proxy.sekolahku.sch.id (squid)"}, {"p": "khalid@asj-server01:~$", "t": "Pantau log akses secara langsung.", "j": ["sudo tail -f /var/log/squid/access.log"], "h": "192.168.10.25 TCP_MISS/200 GET http://example.com/ - HIER_DIRECT\n192.168.10.25 TCP_DENIED/403 CONNECT www.contohgame.com:443 - HIER_NONE"}]}</script></div>
+    <h2 id="c">C. Mengatur client</h2>
+    <p>Di Windows: <strong>Settings, Network &amp; internet, Proxy, Manual proxy setup</strong>. Isi alamat 192.168.10.1 dan port 3128.</p>
+    <p>Agar siswa tidak melewati proxy, tambahkan aturan firewall di router: hanya proxy yang boleh keluar ke port 80 dan 443.</p>
+<pre>/ip firewall filter
+add chain=forward src-address=192.168.10.1 protocol=tcp dst-port=80,443 action=accept
+add chain=forward src-address=192.168.10.0/24 out-interface=ether1 protocol=tcp dst-port=80,443 action=drop
+add chain=forward src-address=192.168.10.0/24 out-interface=ether1 protocol=udp dst-port=443 action=drop comment="QUIC"</pre>
+    <p>Pada contoh ini alamat router harus berbeda, misalnya 192.168.10.254, karena 192.168.10.1 dipakai server proxy.</p>
+    <h3>Membaca log</h3>
+    <div class="kb-tabel"><table><tr><th>Kode</th><th>Artinya</th></tr><tr><td>TCP_MISS</td><td>Belum ada di cache, diambil dari internet</td></tr><tr><td>TCP_HIT / TCP_MEM_HIT</td><td>Diberikan dari cache</td></tr><tr><td>TCP_REFRESH_UNMODIFIED</td><td>Cache dipakai setelah dicek ke server</td></tr><tr><td>TCP_DENIED/403</td><td>Ditolak aturan</td></tr><tr><td>TCP_TUNNEL</td><td>Sambungan HTTPS diteruskan</td></tr></table></div>
+    <h2 id="d">D. Batasan proxy di era HTTPS</h2>
+    <p>Hampir semua situs memakai HTTPS. Isi percakapannya terenkripsi, sehingga proxy biasa:</p>
+    <ul><li><strong>bisa</strong> melihat nama domain yang diminta dan memblokirnya;</li><li><strong>tidak bisa</strong> melihat halaman atau kata sandi di dalamnya;</li><li><strong>tidak bisa</strong> menyimpan isinya di cache.</li></ul>
+    <p>Akibatnya, penghematan dari cache sekarang jauh lebih kecil daripada dulu. <strong>SSL inspection</strong> dapat membuka HTTPS dengan memasang sertifikat khusus di setiap perangkat, tetapi menyangkut privasi dan keamanan. Jangan diterapkan tanpa kebijakan tertulis dan persetujuan.</p>
+    <div class="kb-catatan kuning"><p><strong>Log berisi data pribadi.</strong> Beri tahu pengguna bahwa akses dicatat, batasi siapa yang boleh membacanya, dan hapus setelah masa simpan berakhir.</p></div>
+    <p>Fitur <strong>Web Proxy</strong> bawaan MikroTik hanya menangani HTTP, sehingga kurang berguna untuk web sekarang. Untuk memblokir kategori situs di seluruh sekolah, <strong>DNS penyaring</strong> sering lebih sederhana.</p>
+    <div class="kb-alat" data-alat="kategori"><script type="application/json">{"judul": "Bisa atau tidak dengan proxy biasa?", "pengantar": "Situsnya memakai HTTPS dan tanpa SSL inspection.", "pilihan": ["Bisa", "Tidak bisa"], "soal": [["Menolak domain www.contohgame.com", 0, "Nama domain terlihat pada permintaan CONNECT."], ["Membaca isi pesan di situs itu", 1, "Isinya terenkripsi."], ["Mencatat waktu dan alamat IP client", 0, "Keduanya tercatat di access.log."], ["Memblokir satu video tertentu di sebuah situs video", 1, "Proxy hanya melihat domain, bukan alamat halaman lengkapnya."], ["Membatasi akses hanya pada jam tertentu", 0, "Gunakan ACL time."]]}</script></div>
+
+    <h2 id="praktik">Praktik</h2>
+    <ol><li>Pasang Squid pada VM server, lalu izinkan hanya jaringan lab.</li><li>Atur satu client memakai proxy dan buktikan aksesnya tercatat.</li><li>Blokir dua domain latihan yang disepakati dengan guru. Uji lewat HTTP dan HTTPS.</li><li>Unduh berkas yang sama dua kali dari situs HTTP latihan (web server Bab 11 ASJ). Bandingkan kode di log.</li><li>Kumpulkan konfigurasi, lima baris log beserta artinya, dan satu paragraf tentang privasi pengguna.</li></ol>
+    <p>Kirim hasilnya lewat tombol <strong>Kumpulkan tugas</strong> di bagian atas halaman.</p>
+
+    <h2>Ringkasan</h2>
+    <ul>
+      <li>Proxy menjadi perantara, penyaring, penyimpan cache, dan pencatat akses.</li>
+      <li>Squid memakai port 3128 dan aturan http_access dibaca berurutan.</li>
+      <li>Proxy biasa dapat memblokir domain HTTPS, tetapi tidak melihat isinya.</li>
+      <li>Cache kurang berpengaruh pada situs HTTPS.</li>
+      <li>Log akses adalah data pribadi yang harus dijaga.</li>
+    </ul>
+
+    <h2>Refleksi</h2>
+    <ul>
+      <li>Bagaimana menyeimbangkan keamanan siswa dan privasinya?</li>
+      <li>Kapan DNS penyaring lebih tepat daripada proxy?</li>
+    </ul>
+
+    <h2 id="kuis">Kuis</h2>
+    <p>Kerjakan 12 soal, tekan Periksa jawaban, lalu tekan <strong>Kirim ke guru</strong> agar nilaimu masuk rekap.</p>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>1. Fungsi proxy server adalah …</p>
+      <ol>
+        <li>menjadi perantara client dan internet</li>
+        <li>mengatur VLAN</li>
+        <li>menyambung fiber</li>
+        <li>membagikan IP</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Proxy mengambilkan halaman untuk client.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>2. Port bawaan Squid adalah …</p>
+      <ol>
+        <li>3306</li>
+        <li>53</li>
+        <li>8291</li>
+        <li>3128</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Client diarahkan ke port ini.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>3. Menyimpan berkas agar permintaan berikutnya lebih cepat disebut …</p>
+      <ol>
+        <li>roaming</li>
+        <li>filtering</li>
+        <li>cache</li>
+        <li>routing</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Cache mengurangi unduhan berulang.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>4. Baris yang mengizinkan jaringan bernama lan adalah …</p>
+      <ol>
+        <li>http_port lan</li>
+        <li>cache_dir lan</li>
+        <li>acl deny lan</li>
+        <li>http_access allow lan</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: acl hanya memberi nama pada syarat.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>5. Awalan titik pada .contohgame.com berarti …</p>
+      <ol>
+        <li>termasuk semua subdomain</li>
+        <li>situs diizinkan</li>
+        <li>komentar</li>
+        <li>hanya domain utama</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Contohnya www.contohgame.com ikut cocok.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="d">
+      <p>6. http_access deny situs_blokir jam_belajar akan menolak bila …</p>
+      <ol>
+        <li>tidak ada syarat</li>
+        <li>client memakai Linux</li>
+        <li>salah satu syarat terpenuhi</li>
+        <li>kedua syarat terpenuhi</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: ACL dalam satu baris digabung dengan DAN.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>7. Kode log TCP_DENIED/403 berarti …</p>
+      <ol>
+        <li>berkas dari cache</li>
+        <li>unduhan selesai</li>
+        <li>permintaan ditolak aturan</li>
+        <li>server web mati</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Periksa urutan http_access.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="c">
+      <p>8. Kode TCP_MISS berarti …</p>
+      <ol>
+        <li>proxy mati</li>
+        <li>IP salah</li>
+        <li>belum ada di cache</li>
+        <li>ditolak</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Proxy mengambilnya dari internet.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>9. Pada situs HTTPS, proxy biasa tetap bisa melihat …</p>
+      <ol>
+        <li>kata sandi</li>
+        <li>nama domain</li>
+        <li>isi pesan</li>
+        <li>gambar di halaman</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Isi percakapan terenkripsi.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>10. Agar pengguna tidak melewati proxy, atur …</p>
+      <ol>
+        <li>lease time lebih lama</li>
+        <li>firewall agar hanya proxy yang boleh keluar</li>
+        <li>SSID tersembunyi</li>
+        <li>monitor lebih kecil</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Akses langsung ke port web ditolak.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="a">
+      <p>11. Perintah memeriksa konfigurasi Squid adalah …</p>
+      <ol>
+        <li>sudo squid -k parse</li>
+        <li>sudo testparm</li>
+        <li>sudo named-checkconf</li>
+        <li>sudo sshd -t</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Jalankan sebelum restart.</p>
+    </div>
+
+    <div class="kb-soal" data-jawaban="b">
+      <p>12. Sikap yang benar terhadap log akses adalah …</p>
+      <ol>
+        <li>menyebarkannya di grup</li>
+        <li>membatasi pembacanya dan memberi tahu pengguna</li>
+        <li>menghapus fitur log diam-diam</li>
+        <li>menyimpannya selamanya</li>
+      </ol>
+      <p class="kb-pembahasan">Pembahasan: Log memuat kebiasaan pribadi pengguna.</p>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/alat.js"></script>
+  <script src="../../assets/js/master.js"></script>
+</body>
+</html>
