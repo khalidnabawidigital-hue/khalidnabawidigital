@@ -1,0 +1,18 @@
+/* Menyelaraskan halaman materi ASJ XI dengan master.css. Hanya tampilan, bukan isi. */
+:root { --a-kartu: 255 255 255; --a-latar: 244 246 251; --a-garis: 220 227 239; --a-teks: 47 60 87; --a-teks2: 82 96 124; --a-primer: 29 78 216; --a-sekunder: 3 105 161; --a-kuning: #a16207; }
+html.dark { --a-kartu: 23 33 56; --a-latar: 14 21 38; --a-garis: 52 67 102; --a-teks: 211 220 238; --a-teks2: 166 179 204; --a-primer: 126 166 255; --a-sekunder: 125 211 252; --a-kuning: #facc15; }
+body.kb-asj11 { background: var(--kb-latar); color: var(--kb-teks); }
+.kb-asj11 .bg-gray-800\/40, .kb-asj11 .bg-gray-800\/50, .kb-asj11 .bg-gray-800\/60 { background-color: var(--kb-kartu2); }
+.kb-asj11 main { padding-top: 48px; padding-bottom: 0; }
+/* hero */
+.kb-asj11 header.bg-grid { padding-block: clamp(44px, 7vw, 84px); background: var(--kb-hero); border: 0; }
+.kb-asj11 header.bg-grid > .absolute { display: none; }
+.kb-asj11 header.bg-grid h1 { background: none; color: #fff; font-size: clamp(2rem, 5vw, 3.3rem); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
+.kb-asj11 header.bg-grid span { padding: 0; background: none; color: #fbc95c; letter-spacing: 0; } .kb-asj11 header.bg-grid p { color: #d5e0ff; }
+/* kuis, tabel, kode */
+.kb-asj11 .quiz-option:hover, .kb-asj11 .quiz-option.selected { border-color: var(--kb-primer); } .kb-asj11 .quiz-option.selected { background-color: var(--kb-primer-lembut); }
+.kb-asj11 details[open] summary { color: var(--kb-primer) !important; }
+.kb-asj11 .tbl-compare :is(th, td) { border-color: var(--kb-garis); } .kb-asj11 .tbl-compare th { background: var(--kb-kartu2); color: var(--kb-teks); } .kb-asj11 .tbl-compare tr:nth-child(even) td { background: var(--kb-latar); }
+.kb-asj11 pre.term { border-color: #1e293b; border-left-color: #3b82f6; background: #0f1a33; }
+.kb-asj11 code.cmd { background: var(--kb-kartu2); color: var(--kb-primer-tua); }
+html:not(.dark) .kb-asj11 .bg-yellow-900\/20 { background: #fef6dc; } html:not(.dark) .kb-asj11 .bg-red-900\/20 { background: #fdecec; }

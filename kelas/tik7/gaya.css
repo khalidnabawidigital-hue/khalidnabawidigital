@@ -1,0 +1,53 @@
+/* Menyelaraskan halaman materi Kelas VII dengan master.css. Hanya tampilan, bukan isi. */
+body.kb-tik7 {
+  --bg-0: var(--kb-latar); --bg-1: var(--kb-kartu); --bg-2: var(--kb-kartu2);
+  --surface: var(--kb-kartu); --surface-strong: var(--kb-kartu2); --border: var(--kb-garis); --border-soft: var(--kb-garis);
+  --text-0: var(--kb-teks); --text-1: var(--kb-teks2); --text-2: var(--kb-teks2);
+  --accent: var(--kb-primer); --accent-soft: var(--kb-primer-lembut); --accent-glow: transparent;
+  --neon-cyan: var(--kb-primer); --neon-pink: #db2777; --neon-mint: #059669; --neon-amber: #a34a07;
+  --font-display: var(--kb-font); --font-mono: var(--kb-mono); --radius-lg: 18px; --radius-md: 14px; --radius-sm: 10px;
+}
+html.dark body.kb-tik7 { --neon-mint: #4ade80; --neon-amber: #fbbf24; --neon-pink: #f472b6; }
+.kb-tik7 #particles-canvas { display: none; }
+.kb-tik7 .kb-nav, .kb-tik7 .kb-nav nav { z-index: 2000; }
+.kb-tik7 .kb-nav { position: fixed; }
+.kb-tik7 .scroll-progress { top: var(--kb-nav); z-index: 1999; background: none; }
+.kb-tik7 .scroll-progress__bar { background: var(--kb-kuning); box-shadow: none; }
+.kb-tik7 .kb-subnav { position: sticky; top: var(--kb-nav); z-index: 900; display: flex; gap: 4px; overflow-x: auto; padding: 8px clamp(10px, 2.5vw, 28px); background: var(--kb-kartu); border-bottom: 1px solid var(--kb-garis); }
+.kb-tik7 .kb-subnav a { flex: none; padding: 7px 12px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--kb-teks2); }
+.kb-tik7 .kb-subnav a:hover { background: var(--kb-kartu2); color: var(--kb-teks); }
+.kb-tik7 .tab-nav { top: var(--kb-nav); background: var(--kb-kartu); }
+/* hero */
+.kb-tik7 .hero { --text-0: #fff; --text-1: #d5e0ff; --text-2: #d5e0ff; --surface: rgb(255 255 255 / .1); --border: rgb(255 255 255 / .3); --border-soft: rgb(255 255 255 / .18); min-height: 0; padding: clamp(48px, 7vw, 84px) 24px; background: var(--kb-hero); color: #fff; }
+.kb-tik7 .hero__title { font-size: clamp(2rem, 5vw, 3.3rem); color: #fff; }
+.kb-tik7 .hero__title-gradient { background: none; color: #fbc95c; animation: none; }
+.kb-tik7 .hero__stats { border-radius: 16px; } .kb-tik7 .hero__stat-num { color: #fff; }
+.kb-tik7 .hero .eyebrow { padding: 0; border: 0; background: none; font-family: var(--kb-font); font-size: 14px; font-weight: 600; letter-spacing: 0; color: #fbc95c; } .kb-tik7 .eyebrow__dot { display: none; }
+.kb-tik7 .hero .btn-glow { background: #fff; color: #1e3a8a; } .kb-tik7 .hero .btn-ghost { color: #fff; }
+.kb-tik7 .btn-glow, .kb-tik7 .btn-ghost { border-radius: 11px; box-shadow: none !important; }
+.kb-tik7 .content-section { padding-block: 56px; }
+.kb-tik7 .section-kicker { font-family: var(--kb-font); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+/* bidang berwarna: teks putih di atas biru */
+.kb-tik7 :is(.flow-step__num, .pancasila-card__icon, .tab-btn.active, .search-sim__bar button, .mindmap__center, .praktik-card__num, .email-sim__toolbar), .kb-tik7 main .btn-glow:not(.hero .btn-glow) { background: #1d4ed8; color: #fff; box-shadow: none; }
+.kb-tik7 .progress-fill { background: var(--kb-primer); } .kb-tik7 .progress-track { background: var(--kb-kartu2); }
+.kb-tik7 .glass-card, .kb-tik7 .quiz-box { background: var(--kb-kartu); backdrop-filter: none; }
+.kb-tik7 .glass-card:hover, .kb-tik7 .element-card:hover { box-shadow: 0 12px 28px -18px rgb(15 23 42 / .45); transform: none; }
+.kb-tik7 .element-card, .kb-tik7 .team-role-item, .kb-tik7 .checklist-pill, .kb-tik7 .tab-btn:not(.active) { background: var(--kb-kartu); }
+.kb-tik7 .comm-card { background: var(--kb-primer-lembut); } .kb-tik7 .schedule-table th, .kb-tik7 .ext-table th { background: var(--kb-primer-lembut); }
+.kb-tik7 .tab-btn:not(.active):hover, .kb-tik7 .tree-node:not(.file):hover, .kb-tik7 .quiz-option:not(.correct):not(.wrong):hover { background: var(--kb-primer-lembut); color: var(--kb-teks); }
+.kb-tik7 .quiz-option { background: var(--kb-kartu2); }
+.kb-tik7 .quiz-option.correct { background: var(--kb-hijau-lembut) !important; border-color: var(--kb-hijau) !important; color: var(--kb-teks); }
+.kb-tik7 .quiz-option.wrong { background: var(--kb-merah-lembut) !important; border-color: var(--kb-merah) !important; color: var(--kb-teks); }
+.kb-tik7 :is(.checklist-pill.done, .email-sim__sent, .gloss-item__term, .score-ring__num, .save-toast) { color: var(--kb-teks); }
+.kb-tik7 .score-ring { background: conic-gradient(var(--neon-mint) calc(var(--pct, 0) * 1%), var(--kb-kartu2) 0); } .kb-tik7 .score-ring::before { background: var(--kb-kartu); }
+.kb-tik7 :is(.reflect-item textarea, .search-sim__bar input, .bit-box:not(.on)) { background: var(--kb-kartu2); }
+.kb-tik7 .bit-box.on { background: var(--kb-primer-lembut); box-shadow: none; }
+.kb-tik7 .xp-hud { background: var(--kb-kartu); box-shadow: 0 10px 26px -12px rgb(15 23 42 / .5); } .kb-tik7 .xp-hud__icon { background: var(--kb-kuning); }
+.kb-tik7 .modal-content { background: var(--kb-kartu) !important; color: var(--kb-teks); }
+html:not(.dark) .kb-tik7 main .text-white { color: var(--kb-teks) !important; } html:not(.dark) .kb-tik7 .modal .text-white { color: var(--kb-teks) !important; }
+html:not(.dark) .kb-tik7 .hero .text-white, html:not(.dark) .kb-tik7 .btn-glow .text-white { color: #fff !important; }
+.kb-tik7 .text-muted { color: var(--kb-teks2) !important; }
+.kb-tik7 :is(main, section, .content-section) { overflow-x: clip; }                                         /* animasi masuk tidak melebarkan layar HP */
+html:not(.dark) .kb-tik7 .element-card__code { filter: brightness(.75); }
+html.dark .kb-tik7 .element-card__code { filter: brightness(1.5); }
+.kb-tik7 .badge.bg-purple { background: #6d28d9; color: #fff !important; }

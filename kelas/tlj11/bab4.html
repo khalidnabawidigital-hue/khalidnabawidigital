@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../../assets/js/tema.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>Teknik Layanan Jaringan - BAB 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        primaryDark: '#1e40af',
+                        accent: '#22c55e',
+                        darkBg: '#121212',
+                        darkCard: '#1E1E1E'
+                    },
+                    fontFamily: {
+                        poppins: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+        .dark .glass {
+            background: rgba(30, 30, 30, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .dark .glass-panel {
+            background: rgba(30, 30, 30, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .slide-in-right { animation: slideInRight 0.4s ease-out forwards; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #90CAF9; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #424242; }
+
+        /* Interactive Match */
+        .match-item { transition: all 0.2s; cursor: pointer; }
+        .match-item.selected { border-color: #2563eb; background-color: #E3F2FD; transform: scale(1.02); }
+        .dark .match-item.selected { border-color: #64B5F6; background-color: #0D47A1; }
+        .match-item.matched { opacity: 0.5; pointer-events: none; border-color: #22c55e; background-color: #E8F5E9; }
+        .dark .match-item.matched { background-color: #1B5E20; color: white; }
+
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+
+        /* Komponen Bab 3 yang dipakai ulang */
+        .wire-chip { min-height:2.75rem; border-radius:0.6rem; display:flex; align-items:center; justify-content:center; box-shadow: 0 2px 6px rgba(0,0,0,.2); border:1px solid rgba(0,0,0,.18); transition:.2s; user-select:none; padding: 2px; }
+        .wl { font-size:0.68rem; font-weight:700; padding:1px 6px; border-radius:0.4rem; text-align:center; line-height:1.15; }
+        .wl-d { background:rgba(0,0,0,.42); color:#fff; }
+        .wl-l { background:rgba(255,255,255,.93); color:#111; }
+        .pin-box { width:2.6rem; height:2.6rem; border-radius:0.6rem; display:flex; align-items:center; justify-content:center; font-weight:800; cursor:pointer; transition:.2s; color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+        .pin-box:hover { transform: translateY(-4px); }
+        .pin-box.active { outline: 3px solid #2563eb; outline-offset:2px; }
+        .badge-card.locked { filter: grayscale(1); opacity: .4; }
+        .modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,.65); z-index:9998; display:flex; align-items:center; justify-content:center; padding:1rem; }
+        .device-node { cursor:pointer; transition:.2s; }
+        .device-node:hover { transform: translateY(-4px); }
+        .tab-btn.active-tab { background:#2563eb !important; color:#fff !important; font-weight:700; }
+        .conn-line { height:3px; background: repeating-linear-gradient(90deg,#2563eb,#2563eb 6px,transparent 6px,transparent 12px); flex:1; align-self:center; }
+
+        /* Tambahan Bab 4 */
+        select, textarea, input[type=text], input[type=date] { background:#fff; color:#111827; border:1px solid #cbd5e1; }
+        .dark select, .dark textarea, .dark input[type=text], .dark input[type=date] { background:#1f2937; color:#e5e7eb; border-color:#374151; }
+        .led { width:2.2rem; height:2.2rem; border-radius:9999px; background:#9ca3af; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.8rem; color:#fff; transition:.15s; }
+        .led.on { background:#22c55e; box-shadow:0 0 12px 3px rgba(34,197,94,.7); }
+        .led.scan { background:#facc15; color:#111; box-shadow:0 0 10px 2px rgba(250,204,21,.7); }
+        .tester-unit { background:#1e293b; border-radius:1rem; padding:.9rem; border:3px solid #475569; }
+        .crimp-bar { height:14px; border-radius:9999px; background:#e5e7eb; overflow:hidden; }
+        .crimp-bar > div { height:100%; width:0; background:#22c55e; transition:width 1.2s ease-in-out; }
+        .opt-btn { transition:.15s; }
+        .opt-btn.ok { border-color:#22c55e !important; background:#dcfce7 !important; color:#14532d !important; }
+        .opt-btn.bad { border-color:#ef4444 !important; background:#fee2e2 !important; color:#7f1d1d !important; }
+        .dark .opt-btn.ok { background:#14532d !important; color:#dcfce7 !important; }
+        .dark .opt-btn.bad { background:#7f1d1d !important; color:#fee2e2 !important; }
+        #toast { transition: opacity .3s, transform .3s; }
+
+        /* Cetak: hanya bagian yang dipilih, tanpa navigasi dan tombol */
+        @media print {
+            #sidebar, .topbar-m, #progress-wrap, .no-print, #confetti-canvas, #toast { display:none !important; }
+            body { display:block !important; overflow:visible !important; background:#fff !important; color:#000 !important; }
+            main { height:auto !important; overflow:visible !important; padding:0 !important; }
+            #content-container { max-width:none !important; padding:0 !important; min-height:0 !important; }
+            .glass, .glass-panel { background:#fff !important; box-shadow:none !important; backdrop-filter:none !important; border:1px solid #bbb !important; }
+            .fade-in { animation:none !important; }
+            body.pm-laporan .pr-block:not(.pr-laporan) { display:none !important; }
+            body.pm-checklist .pr-block:not(.pr-checklist) { display:none !important; }
+            select, textarea, input { background:#fff !important; color:#000 !important; border:1px solid #999 !important; }
+        }
+    </style>
+<link rel="stylesheet" href="../../assets/css/master.css">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body class="kb kb-tlj11 bg-blue-50 text-gray-800 dark:bg-darkBg dark:text-gray-200 min-h-screen flex flex-col md:flex-row overflow-hidden" data-tanpa-kaki>
+
+    <canvas id="confetti-canvas"></canvas>
+    <div id="toast" class="fixed bottom-24 md:bottom-6 right-4 z-[9997] bg-accent text-white font-semibold px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none"></div>
+
+    <!-- Sidebar / Bottom Nav -->
+    <nav id="sidebar" class="glass-panel w-full md:w-64 md:min-h-screen flex flex-col justify-between fixed md:relative bottom-0 md:bottom-auto z-50 transition-all duration-300">
+        <div class="p-4 hidden md:block">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-3">
+                <a href="bab3.html" class="hover:text-primary dark:hover:text-blue-400 transition flex items-center gap-1"><i class="fas fa-arrow-left"></i> Bab 3</a>
+                <a href="index.html" class="hover:text-primary dark:hover:text-blue-400 transition">Roadmap</a>
+                <a href="bab5.html" class="hover:text-primary dark:hover:text-blue-400 transition flex items-center gap-1">Bab 5 <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <h1 class="text-xl font-bold text-primary dark:text-blue-400 flex items-center gap-2">
+                <i class="fas fa-network-wired"></i> TLJ Kelas XI
+            </h1>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">BAB 4: Pengkabelan Jaringan</p>
+            <p class="text-[11px] text-gray-400 dark:text-gray-500">SMK Bintang Raudloh</p>
+            <p class="text-[11px] mt-2 font-semibold text-accent" id="progress-text">Progres: 0%</p>
+        </div>
+
+        <ul class="flex md:flex-col flex-row w-full justify-around md:justify-start overflow-x-auto md:overflow-y-auto gap-2 p-2 md:p-4 text-sm md:text-base flex-1">
+            <li onclick="app.navigate('home')" id="nav-home" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition text-center md:text-left min-w-[70px]">
+                <i class="fas fa-home text-lg"></i> <span class="hidden md:inline">Beranda</span>
+            </li>
+            <li onclick="app.navigate('intro')" id="nav-intro" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-screwdriver-wrench text-lg"></i> <span class="hidden md:inline">Pengenalan &amp; Alat</span>
+            </li>
+            <li onclick="app.navigate('konektor')" id="nav-konektor" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-plug text-lg"></i> <span class="hidden md:inline">Konektor &amp; Pin</span>
+            </li>
+            <li onclick="app.navigate('standar')" id="nav-standar" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-palette text-lg"></i> <span class="hidden md:inline">T568A &amp; T568B</span>
+            </li>
+            <li onclick="app.navigate('kabel')" id="nav-kabel" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-shuffle text-lg"></i> <span class="hidden md:inline">Straight &amp; Crossover</span>
+            </li>
+            <li onclick="app.navigate('crimping')" id="nav-crimping" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-hammer text-lg"></i> <span class="hidden md:inline">Crimping</span>
+            </li>
+            <li onclick="app.navigate('tester')" id="nav-tester" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-gauge text-lg"></i> <span class="hidden md:inline">LAN Tester</span>
+            </li>
+            <li onclick="app.navigate('trouble')" id="nav-trouble" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-bug text-lg"></i> <span class="hidden md:inline">Troubleshooting</span>
+            </li>
+            <li onclick="app.navigate('praktik')" id="nav-praktik" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-flask text-lg"></i> <span class="hidden md:inline">Praktik Nyata</span>
+            </li>
+            <li onclick="app.navigate('kuis')" id="nav-kuis" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-clipboard-list text-lg text-accent"></i> <span class="hidden md:inline font-semibold">Kuis Akhir</span>
+            </li>
+            <li onclick="app.navigate('refleksi')" id="nav-refleksi" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-pen-to-square text-lg"></i> <span class="hidden md:inline">Refleksi</span>
+            </li>
+        </ul>
+
+        <div class="p-4 hidden md:flex flex-col gap-3">
+            <button onclick="app.toggleTheme()" class="w-full py-2 px-4 rounded-xl glass hover:bg-blue-100 dark:hover:bg-gray-700 transition flex items-center justify-center gap-2 shadow-sm" aria-label="Ganti mode gelap/terang">
+                <i id="theme-icon" class="fas fa-moon"></i> <span id="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-screen overflow-y-auto pb-20 md:pb-0 relative" id="main-scroll">
+        <!-- Topbar Mobile -->
+        <div class="topbar-m md:hidden flex justify-between items-center p-4 glass-panel sticky top-0 z-40">
+            <a href="bab3.html" class="p-2 -ml-2 rounded-full glass" aria-label="Kembali ke Bab 3"><i class="fas fa-arrow-left text-primary dark:text-blue-400"></i></a>
+            <h1 class="font-bold text-primary dark:text-blue-400"><i class="fas fa-network-wired"></i> Bab 4: Pengkabelan</h1>
+            <button onclick="app.toggleTheme()" class="p-2 rounded-full glass" aria-label="Ganti mode gelap/terang"><i id="theme-icon-mobile" class="fas fa-moon"></i></button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-wrap" class="h-1 bg-gray-200 dark:bg-gray-700 w-full fixed top-0 md:top-0 z-50">
+            <div id="progress-bar" class="h-full bg-accent transition-all duration-300 w-0"></div>
+        </div>
+
+        <!-- Dynamic Content Container -->
+        <div id="content-container" class="p-4 md:p-8 max-w-5xl mx-auto min-h-[90vh] flex flex-col justify-center">
+        </div>
+    </main>
+
+    <!-- Generic Modal -->
+    <div id="app-modal" class="modal-overlay hidden" onclick="if(event.target===this) app.closeModal()">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-8 relative fade-in" onclick="event.stopPropagation()">
+            <button onclick="app.closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-red-100 dark:hover:bg-red-900 flex items-center justify-center transition" aria-label="Tutup"><i class="fas fa-times"></i></button>
+            <div id="app-modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+
+        // Audio Engine for Sound Effects (No external files)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const playSound = (type) => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'win') {
+                osc.type = 'square';
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                    setTimeout(() => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.frequency.value = freq;
+                        g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                        o.start(); o.stop(audioCtx.currentTime + 0.3);
+                    }, i * 150);
+                });
+            }
+        };
+
+        const initConfetti = () => {
+            const canvas = $('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 2,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    tilt: Math.floor(Math.random() * 10) - 10,
+                    tiltAngleInc: (Math.random() * 0.07) + 0.05,
+                    tiltAngle: 0
+                });
+            }
+            let animationId;
+            const draw = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, i) => {
+                    p.tiltAngle += p.tiltAngleInc;
+                    p.y += (Math.cos(p.tiltAngle) + 1 + p.r / 2) / 2;
+                    p.x += Math.sin(p.tiltAngle) * 2;
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+                    ctx.stroke();
+                    if (p.y > canvas.height) particles.splice(i, 1);
+                });
+                if (particles.length > 0) animationId = requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            };
+            draw();
+            setTimeout(() => { cancelAnimationFrame(animationId); ctx.clearRect(0, 0, canvas.width, canvas.height); }, 5000);
+        };
+
+        // ============= DATA WARNA & STANDAR =============
+        const COLORS = {
+            'Putih-Hijau':   { base: '#16a34a', stripe: true },
+            'Hijau':         { base: '#16a34a' },
+            'Putih-Orange':  { base: '#f97316', stripe: true },
+            'Orange':        { base: '#f97316' },
+            'Biru':          { base: '#2563eb' },
+            'Putih-Biru':    { base: '#2563eb', stripe: true },
+            'Putih-Cokelat': { base: '#92400e', stripe: true },
+            'Cokelat':       { base: '#92400e' }
+        };
+        const COLOR_NAMES = ['Biru', 'Cokelat', 'Hijau', 'Orange', 'Putih-Biru', 'Putih-Cokelat', 'Putih-Hijau', 'Putih-Orange'];
+        const wireBg = (n) => {
+            const c = COLORS[n];
+            if (!c) return '#9ca3af';
+            return c.stripe ? `repeating-linear-gradient(45deg,#ffffff 0 7px,${c.base} 7px 14px)` : c.base;
+        };
+        const chip = (name, label) => {
+            const c = COLORS[name];
+            if (!c) return `<div class="wire-chip" style="background:#e5e7eb"><span class="wl wl-l">${label || '—'}</span></div>`;
+            return `<div class="wire-chip" style="background:${wireBg(name)}"><span class="wl ${c.stripe ? 'wl-l' : 'wl-d'}">${label !== undefined ? label : name}</span></div>`;
+        };
+        const STD = {
+            A: ['Putih-Hijau', 'Hijau', 'Putih-Orange', 'Biru', 'Putih-Biru', 'Orange', 'Putih-Cokelat', 'Cokelat'],
+            B: ['Putih-Orange', 'Orange', 'Putih-Hijau', 'Biru', 'Putih-Biru', 'Hijau', 'Putih-Cokelat', 'Cokelat']
+        };
+        const mapEnds = (A, B) => A.map(c => { const j = c ? B.indexOf(c) : -1; return j < 0 ? null : j + 1; });
+        const CROSS_MAP = [3, 6, 1, 4, 5, 2, 7, 8];
+        const PIN_FN = {
+            1: 'TX+ (kirim data +) pada Ethernet 10/100',
+            2: 'TX− (kirim data −) pada Ethernet 10/100',
+            3: 'RX+ (terima data +) pada Ethernet 10/100',
+            6: 'RX− (terima data −) pada Ethernet 10/100',
+            4: 'Tidak dipakai pada 10/100; dipakai pada Gigabit Ethernet (pasangan biru)',
+            5: 'Tidak dipakai pada 10/100; dipakai pada Gigabit Ethernet (pasangan biru)',
+            7: 'Tidak dipakai pada 10/100; dipakai pada Gigabit Ethernet (pasangan cokelat)',
+            8: 'Tidak dipakai pada 10/100; dipakai pada Gigabit Ethernet (pasangan cokelat)'
+        };
+        const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+        // ============= DATA ALAT & BAHAN =============
+        const TOOLS = [
+            { key: 'crimp', jenis: 'Alat', nama: 'Tang Crimping', icon: 'fa-screwdriver-wrench', color: '#2563eb',
+              fungsi: 'Menekan konektor 8P8C agar kontak logamnya menembus isolasi konduktor sehingga tersambung dan konektor terkunci pada kabel.',
+              cara: 'Masukkan konektor berisi konduktor ke slot yang sesuai, pastikan posisi benar, lalu tekan tang sampai tuas menutup penuh.',
+              salah: 'Memakai slot yang tidak sesuai ukuran konektor; menekan sebelum konduktor masuk sampai ujung; menekan terlalu lemah sehingga kontak tidak menembus isolasi.',
+              aman: 'Jaga jari dari area tekan dan bagian pemotong. Jangan menekan konektor saat kabel terhubung ke perangkat aktif.' },
+            { key: 'tester', jenis: 'Alat', nama: 'LAN Tester', icon: 'fa-gauge', color: '#16a34a',
+              fungsi: 'Memeriksa kontinuitas dan pemetaan pin kabel dengan menyalakan indikator 1–8 pada unit utama dan unit remote.',
+              cara: 'Pasang satu ujung kabel ke unit utama dan ujung lain ke unit remote, nyalakan tester, lalu amati urutan lampu.',
+              salah: 'Menguji kabel yang masih tersambung ke perangkat aktif; baterai lemah sehingga lampu redup dianggap kabel rusak; konektor tidak terpasang penuh di port tester.',
+              aman: 'Lepaskan kabel dari perangkat aktif sebelum diuji. Periksa baterai dan kondisi port tester.' },
+            { key: 'strip', jenis: 'Alat', nama: 'Cable Stripper', icon: 'fa-scissors', color: '#f59e0b',
+              fungsi: 'Mengupas jacket luar kabel UTP tanpa melukai isolasi konduktor di dalamnya.',
+              cara: 'Jepit kabel pada ukuran yang sesuai, putar atau tarik secukupnya sehingga jacket terkupas, lalu lepaskan potongan jacket.',
+              salah: 'Menekan terlalu dalam sehingga isolasi atau tembaga tergores; mengupas terlalu panjang atau terlalu pendek.',
+              aman: 'Jangan arahkan mata pisau ke tangan atau orang lain. Gunakan di meja kerja yang stabil.' },
+            { key: 'cutter', jenis: 'Alat', nama: 'Pemotong Kabel', icon: 'fa-cut', color: '#dc2626',
+              fungsi: 'Memotong kabel sesuai panjang yang dibutuhkan dan meratakan ujung konduktor sebelum dimasukkan ke konektor.',
+              cara: 'Posisikan kabel tegak lurus pada bilah pemotong, lalu potong dalam sekali tekan agar ujungnya rata.',
+              salah: 'Memotong miring sehingga ujung konduktor tidak rata; memotong terlalu pendek.',
+              aman: 'Bagian pemotong tajam. Jangan mengarahkan alat ke orang lain dan letakkan kembali dengan aman setelah dipakai.' },
+            { key: 'utp', jenis: 'Bahan', nama: 'Kabel UTP', icon: 'fa-ethernet', color: '#7c3aed',
+              fungsi: 'Media yang membawa data berupa sinyal listrik melalui 4 pasang konduktor tembaga terpilin (8 konduktor).',
+              cara: 'Ukur dan potong sesuai kebutuhan, lalu terminasi kedua ujung dengan konektor menggunakan standar yang konsisten.',
+              salah: 'Memilin pasangan kabel terlalu jauh dari titik terminasi dibuka; kabel tertekuk tajam atau terkelupas.',
+              aman: 'Periksa kondisi jacket sebelum dipakai; hindari kabel yang retak atau tertekuk parah.' },
+            { key: 'rj45', jenis: 'Bahan', nama: 'Konektor 8P8C (RJ45)', icon: 'fa-plug', color: '#0ea5e9',
+              fungsi: 'Konektor modular dengan 8 posisi kontak yang dipasang di ujung kabel UTP agar dapat dihubungkan ke port Ethernet.',
+              cara: 'Masukkan 8 konduktor yang sudah tersusun ke jalur konektor sampai menyentuh ujung, lalu crimping.',
+              salah: 'Konduktor tidak masuk sampai ujung; jacket tidak masuk cukup jauh sehingga tidak tertahan strain relief; konektor cacat atau tidak kompatibel dengan jenis kabel.',
+              aman: 'Periksa konektor sebelum dipakai; jangan memakai konektor yang kontaknya bengkok atau retak.' },
+            { key: 'boot', jenis: 'Bahan', nama: 'Boot Konektor', icon: 'fa-ring', color: '#64748b',
+              fungsi: 'Pelindung karet atau plastik di pangkal konektor untuk melindungi dari tarikan dan tekukan serta membantu klip tidak tersangkut.',
+              cara: 'Pasang boot pada kabel sebelum crimping, lalu geser menutup pangkal konektor setelah kabel selesai di-crimp.',
+              salah: 'Lupa memasang boot sebelum crimping sehingga harus membuka konektor kembali.',
+              aman: 'Tidak ada risiko khusus, tetapi pastikan boot tidak menghalangi pemeriksaan hasil crimping.' }
+        ];
+
+        // ============= DATA KUIS SINGKAT =============
+        const MINI = {
+            fungsi: { title: 'Fungsi Pengkabelan', items: [
+                { q: 'Fungsi utama kabel LAN dalam jaringan adalah...', o: ['Menyimpan data pengguna', 'Menghubungkan perangkat berantarmuka Ethernet agar data dapat dikirim dan diterima', 'Memberi alamat IP otomatis', 'Mempercepat prosesor komputer'], a: 1, e: 'Kabel LAN adalah jalur fisik yang menghubungkan perangkat Ethernet seperti PC, switch, router, dan Access Point.' },
+                { q: 'Mengapa standar pengkabelan penting?', o: ['Agar susunan konduktor sesuai dengan pin konektor sehingga koneksi bekerja benar', 'Agar kabel terlihat lebih menarik', 'Agar kabel tidak perlu diuji', 'Agar kabel dapat dipakai tanpa konektor'], a: 0, e: 'Standar memastikan setiap konduktor berada di pin yang tepat di kedua ujung kabel.' },
+                { q: 'Perangkat yang umum dihubungkan memakai kabel LAN di laboratorium adalah...', o: ['PC–switch, router–switch, Access Point–switch', 'Hanya keyboard–mouse', 'Hanya monitor–speaker', 'Hanya proyektor–layar'], a: 0, e: 'Semua perangkat yang memiliki antarmuka Ethernet dapat dihubungkan memakai kabel LAN.' }
+            ]},
+            alat: { title: 'Alat dan Bahan', items: [
+                { q: 'Alat untuk menekan konektor 8P8C ke ujung kabel UTP adalah...', o: ['Cable stripper', 'Tang crimping', 'LAN Tester', 'Obeng'], a: 1, e: 'Tang crimping menekan konektor agar kontaknya menembus isolasi konduktor.' },
+                { q: 'LAN Tester dipakai untuk...', o: ['Memotong kabel', 'Memeriksa kontinuitas dan pemetaan pin kabel', 'Mengubah alamat IP', 'Memasang boot konektor'], a: 1, e: 'LAN Tester membantu memeriksa apakah tiap konduktor tersambung dan terpetakan ke pin yang tepat.' },
+                { q: 'Tindakan keselamatan yang benar saat crimping adalah...', o: ['Crimping saat kabel masih terhubung ke switch aktif', 'Mengarahkan bagian pemotong ke teman agar cepat', 'Memastikan kabel tidak terhubung ke perangkat aktif dan menjaga jari dari bagian pemotong', 'Tidak perlu memeriksa alat sebelum dipakai'], a: 2, e: 'Kabel harus lepas dari perangkat aktif dan alat dipakai sesuai fungsinya dengan hati-hati.' }
+            ]},
+            pin: { title: 'Konektor dan Pin', items: [
+                { q: 'Berapa posisi kontak (pin) pada konektor 8P8C yang dipakai Ethernet?', o: ['4', '6', '8', '12'], a: 2, e: 'Konektor 8P8C memiliki 8 posisi kontak yang berhubungan dengan 8 konduktor kabel UTP.' },
+                { q: 'Mengapa urutan warna konduktor harus benar?', o: ['Agar tiap pin tersambung ke konduktor dan pasangan yang tepat', 'Agar warnanya serasi dengan casing PC', 'Supaya kabel lebih ringan', 'Tidak penting, selama konektornya masuk'], a: 0, e: 'Urutan yang benar menjaga pemetaan pin di kedua ujung dan pasangan terpilin yang sesuai.' },
+                { q: 'Pada kabel straight, pin 1 di ujung A terhubung ke...', o: ['Pin 1 di ujung B', 'Pin 3 di ujung B', 'Pin 8 di ujung B', 'Tidak terhubung ke pin mana pun'], a: 0, e: 'Straight memetakan pin n ujung A ke pin n ujung B.' }
+            ]},
+            t568a: { title: 'Urutan T568A', items: [
+                { q: 'Pin 1 pada T568A adalah...', o: ['Putih-Orange', 'Putih-Hijau', 'Biru', 'Cokelat'], a: 1, e: 'T568A: 1 Putih-Hijau, 2 Hijau, 3 Putih-Orange, 4 Biru, 5 Putih-Biru, 6 Orange, 7 Putih-Cokelat, 8 Cokelat.' },
+                { q: 'Pin 3 pada T568A adalah...', o: ['Putih-Orange', 'Putih-Hijau', 'Putih-Biru', 'Hijau'], a: 0, e: 'Pada T568A pin 3 adalah Putih-Orange.' },
+                { q: 'Pin 6 pada T568A adalah...', o: ['Hijau', 'Biru', 'Orange', 'Cokelat'], a: 2, e: 'Pada T568A pin 6 adalah Orange.' }
+            ]},
+            t568b: { title: 'Urutan T568B', items: [
+                { q: 'Pin 1 pada T568B adalah...', o: ['Putih-Hijau', 'Putih-Orange', 'Orange', 'Biru'], a: 1, e: 'T568B: 1 Putih-Orange, 2 Orange, 3 Putih-Hijau, 4 Biru, 5 Putih-Biru, 6 Hijau, 7 Putih-Cokelat, 8 Cokelat.' },
+                { q: 'Pin 6 pada T568B adalah...', o: ['Orange', 'Hijau', 'Biru', 'Putih-Cokelat'], a: 1, e: 'Pada T568B pin 6 adalah Hijau.' },
+                { q: 'Perbedaan utama T568A dan T568B adalah...', o: ['Pasangan biru dan cokelat bertukar', 'Pasangan hijau dan orange bertukar posisi', 'T568B memakai 6 konduktor', 'Tidak ada perbedaan'], a: 1, e: 'Pasangan hijau dan orange bertukar posisi, sedangkan biru dan cokelat tetap.' }
+            ]},
+            kabel: { title: 'Straight dan Crossover', items: [
+                { q: 'Jika ujung pertama T568B dan ujung kedua T568A, jenis kabel yang terbentuk adalah...', o: ['Straight', 'Crossover', 'Fiber optic', 'Kabel rollover'], a: 1, e: 'Standar kedua ujung berbeda, sehingga terbentuk crossover klasik.' },
+                { q: 'Kabel straight dibuat dengan...', o: ['Standar sama di kedua ujung', 'Standar berbeda di kedua ujung', 'Hanya 4 konduktor', 'Tanpa konektor'], a: 0, e: 'Straight: A–A atau B–B.' },
+                { q: 'Mengapa crossover sering tidak diperlukan pada perangkat modern?', o: ['Karena perangkat modern tidak memakai kabel', 'Karena banyak perangkat memiliki Auto MDI-X yang menyesuaikan pasangan kirim/terima', 'Karena crossover berbahaya', 'Karena T568A tidak valid'], a: 1, e: 'Auto MDI-X membuat banyak port dapat menyesuaikan sendiri, sehingga straight pun dapat dipakai antar perangkat sejenis.' }
+            ]},
+            crimping: { title: 'Prosedur Crimping', items: [
+                { q: 'Setelah konduktor tersusun sesuai standar, langkah berikutnya sebelum memasukkan ke konektor adalah...', o: ['Meratakan ujung konduktor', 'Menyambung ke router', 'Mengganti standar warna', 'Langsung menguji dengan ping'], a: 0, e: 'Ujung konduktor diratakan agar semuanya masuk sampai ujung konektor.' },
+                { q: 'Jacket kabel sebaiknya masuk cukup jauh ke konektor agar...', o: ['Warna terlihat lebih jelas', 'Tertahan oleh strain relief konektor', 'Kabel menjadi lebih pendek', 'LAN Tester tidak diperlukan'], a: 1, e: 'Jacket yang tertahan strain relief membuat sambungan tidak mudah lepas saat kabel ditarik.' },
+                { q: 'Langkah yang dilakukan setelah crimping selesai adalah...', o: ['Langsung dipasang tanpa uji', 'Menguji dengan LAN Tester', 'Membuang kabel', 'Mengganti konektor tanpa alasan'], a: 1, e: 'Kabel harus diuji dan hasilnya didokumentasikan.' }
+            ]},
+            tester: { title: 'LAN Tester', items: [
+                { q: 'Pada kabel straight yang normal, lampu pada unit utama dan remote umumnya...', o: ['Menyala berurutan 1 sampai 8 dengan nomor yang sama', 'Tidak menyala', 'Menyala acak', 'Hanya lampu 1 dan 8 yang menyala'], a: 0, e: 'Pemetaan lurus 1–8 menghasilkan nomor lampu yang sama di kedua unit (pola dapat berbeda antar model).' },
+                { q: 'Satu lampu remote (misalnya nomor 4) tidak menyala. Kemungkinan terbesar adalah...', o: ['Jalur tersebut tidak tersambung (konduktor putus atau kontak tidak menyentuh)', 'Kabel pasti sempurna', 'Switch rusak', 'Standar T568B salah'], a: 0, e: 'Hilangnya satu jalur menandakan masalah kontinuitas pada jalur itu. Penyebab pastinya perlu diperiksa lebih lanjut.' },
+                { q: 'Tester sederhana...', o: ['Pasti mendeteksi semua masalah kabel', 'Tidak selalu mampu mendeteksi masalah seperti split pair', 'Mengukur kecepatan internet', 'Menggantikan konektor'], a: 1, e: 'Kemampuan deteksi bergantung pada jenis alat; tester sederhana tidak selalu mendeteksi split pair.' }
+            ]},
+            trouble: { title: 'Troubleshooting', items: [
+                { q: 'Langkah awal troubleshooting yang tepat adalah...', o: ['Mengganti seluruh kabel', 'Mengamati gejala dan memeriksa koneksi fisik', 'Menginstal ulang sistem operasi', 'Mengganti switch'], a: 1, e: 'Mulai dari yang paling sederhana: gejala dan koneksi fisik.' },
+                { q: 'LAN Tester tidak menyala sama sekali. Yang diperiksa lebih dulu adalah...', o: ['Baterai dan pemasangan konektor di tester', 'Mengganti seluruh jaringan sekolah', 'Menghapus data PC', 'Mengganti IP'], a: 0, e: 'Kerusakan tester atau baterai habis dapat meniru gejala kabel rusak.' },
+                { q: 'Setelah memperbaiki terminasi, langkah yang benar adalah...', o: ['Uji ulang lalu dokumentasikan hasil', 'Langsung dianggap beres', 'Menghapus catatan', 'Mengganti warna kabel'], a: 0, e: 'Uji ulang memastikan perbaikan berhasil dan dokumentasi mencatat hasilnya.' }
+            ]}
+        };
+
+        // ============= DATA CRIMPING =============
+        const CRIMP_STEPS = [
+            { t: 'Menentukan Kebutuhan', icon: 'fa-list-check', color: '#2563eb', d: 'Tentukan apakah kabel yang dibuat straight atau crossover berdasarkan kebutuhan dan kemampuan perangkat yang dihubungkan.', salah: 'Langsung membuat kabel tanpa tahu fungsinya.', tip: 'Tuliskan jenis kabel dan standar yang dipilih sebelum mulai agar konsisten.' },
+            { t: 'Mengukur Kabel', icon: 'fa-ruler', color: '#0ea5e9', d: 'Ukur panjang kabel sesuai kebutuhan pemasangan. Panjang kabel Ethernet twisted pair umumnya dibatasi hingga 100 meter untuk satu channel Ethernet standar yang sesuai dengan konfigurasi instalasi yang tepat.', salah: 'Mengukur terlalu pendek sehingga kabel tegang, atau terlalu panjang sehingga kusut.', tip: 'Sisakan sedikit kelonggaran untuk antisipasi pengulangan crimping.' },
+            { t: 'Memotong Kabel', icon: 'fa-cut', color: '#dc2626', d: 'Potong kabel sesuai panjang yang dibutuhkan.', salah: 'Memotong miring atau memotong sebelum mengukur.', tip: 'Potong tegak lurus dan jauhkan alat potong dari tubuh.' },
+            { t: 'Mengupas Jacket', icon: 'fa-scissors', color: '#f59e0b', d: 'Kupas bagian luar kabel secukupnya tanpa merusak isolasi konduktor.', salah: 'Menekan terlalu dalam sehingga isolasi atau tembaga tergores.', tip: 'Kupas sedikit demi sedikit; lebih mudah menambah daripada memperbaiki.' },
+            { t: 'Mengatur Urutan Warna', icon: 'fa-palette', color: '#7c3aed', d: 'Luruskan konduktor dengan hati-hati, lalu susun berdasarkan T568A atau T568B yang dipilih. Pertahankan pilinan sedekat mungkin dengan titik terminasi.', salah: 'Urutan terbalik atau menukar pin 3 dan 6 secara tidak sengaja; membuka pilinan terlalu jauh.', tip: 'Baca nomor pin dari ujung 1 ke 8 dan periksa ulang sebelum lanjut.', showChips: true },
+            { t: 'Meratakan Ujung Kabel', icon: 'fa-ruler-horizontal', color: '#16a34a', d: 'Potong ujung konduktor agar rata, dengan panjang yang sesuai untuk masuk ke konektor.', salah: 'Ujung tidak rata sehingga ada konduktor yang tidak menyentuh ujung konektor.', tip: 'Potong sekali dan tegak lurus.' },
+            { t: 'Memasukkan ke Konektor', icon: 'fa-plug', color: '#0ea5e9', d: 'Masukkan setiap konduktor ke jalur yang benar. Pastikan semua konduktor masuk sampai ujung konektor dan jacket masuk cukup jauh agar tertahan oleh strain relief konektor.', salah: 'Konduktor tidak sampai ujung atau jacket tidak masuk cukup jauh.', tip: 'Lihat dari sisi tembus pandang konektor untuk memastikan semua konduktor menyentuh ujung.' },
+            { t: 'Crimping', icon: 'fa-screwdriver-wrench', color: '#2563eb', d: 'Gunakan tang crimping yang sesuai untuk menekan konektor hingga kontaknya menembus isolasi konduktor sesuai desain konektor.', salah: 'Menekan sebelum posisi benar atau terlalu lemah.', tip: 'Pastikan kabel tidak terhubung ke perangkat aktif dan jari jauh dari area tekan.' },
+            { t: 'Membuat Ujung Kedua', icon: 'fa-rotate', color: '#7c3aed', d: 'Ulangi proses pada ujung kedua sesuai standar yang sudah dipilih.', salah: 'Berpindah standar di tengah pekerjaan tanpa sadar.', tip: 'Letakkan catatan urutan warna di dekat meja kerja.' },
+            { t: 'Pengujian', icon: 'fa-gauge', color: '#16a34a', d: 'Hubungkan kedua ujung kabel ke LAN Tester dan periksa hasilnya.', salah: 'Menguji kabel yang masih terhubung ke perangkat aktif atau mengabaikan lampu yang tidak menyala.', tip: 'Amati urutan lampu satu per satu, jangan sekadar melihat sekilas.' },
+            { t: 'Dokumentasi', icon: 'fa-clipboard-list', color: '#92400e', d: 'Catat standar yang digunakan, hasil pengujian, dan masalah yang ditemukan.', salah: 'Tidak mencatat sehingga masalah berulang sulit dilacak.', tip: 'Beri label pada kabel agar mudah diidentifikasi.' }
+        ];
+
+        // ============= DATA LAN TESTER =============
+        const TESTER_MODES = {
+            A: { nama: 'Mode A — Kabel Normal', map: [1, 2, 3, 4, 5, 6, 7, 8],
+                 q: 'Apa kesimpulan dari pola lampu ini?',
+                 o: ['Lolos kontinuitas dan pemetaan lurus 1–8', 'Ada satu konduktor putus', 'Terjadi hubungan pendek', 'Kabel pasti crossover'], a: 0,
+                 e: 'Lampu 1–8 menyala berurutan dengan nomor yang sama di unit utama dan remote, artinya kontinuitas baik dan pemetaan lurus. Perlu diingat bahwa tester sederhana tidak membuktikan semua aspek, misalnya split pair atau performa kecepatan.' },
+            B: { nama: 'Mode B — Kabel Putus', map: [1, 2, 3, null, 5, 6, 7, 8],
+                 q: 'Lampu remote nomor 4 tidak menyala. Diagnosis awal yang paling tepat?',
+                 o: ['Pemetaan tertukar', 'Hubungan pendek', 'Jalur 4 tidak tersambung (konduktor putus atau kontak konektor tidak menyentuh)', 'Kabel normal'], a: 2,
+                 e: 'Hanya jalur 4 yang tidak sampai ke remote. Kemungkinan: konduktor putus, konduktor tidak masuk sampai ujung konektor, atau kontak tidak menembus isolasi. Pemeriksaan lanjutan: lihat konektor, crimping ulang atau pasang konektor baru, lalu uji ulang.' },
+            C: { nama: 'Mode C — Salah Urutan', map: [1, 2, 5, 4, 3, 6, 7, 8],
+                 q: 'Lampu unit utama 3 membuat lampu remote 5 menyala, dan sebaliknya. Apa artinya?',
+                 o: ['Kabel normal', 'Pin 3 dan 5 terpetakan silang, urutan warna salah pada salah satu ujung', 'Konduktor putus', 'Baterai habis'], a: 1,
+                 e: 'Semua jalur ada, tetapi nomor tidak sama: pemetaan tidak sesuai susunan yang direncanakan. Periksa urutan warna di kedua ujung dan bandingkan dengan standar, lalu perbaiki terminasi yang salah.' },
+            D: { nama: 'Mode D — Hubungan Pendek', map: [1, 2, [3, 4], [3, 4], 5, 6, 7, 8],
+                 q: 'Saat uji pin 3 dan 4, lampu remote 3 dan 4 menyala bersamaan. Apa indikasinya?',
+                 o: ['Kabel normal', 'Satu konduktor putus', 'Indikasi hubungan pendek antara konduktor 3 dan 4', 'Tester pasti rusak'], a: 2,
+                 e: 'Dua jalur menyala bersamaan menunjukkan kedua konduktor kemungkinan bersentuhan. Penyebab umum: tembaga yang terbuka saling menyentuh di ujung konektor. Pola lampu dan cara tester menampilkan hubungan pendek dapat berbeda antar model.' },
+            E: { nama: 'Mode E — Open Circuit', map: [null, null, null, null, null, null, null, null],
+                 q: 'Lampu unit utama berjalan 1–8, tetapi tidak ada lampu remote yang menyala. Apa kemungkinan terbaik?',
+                 o: ['Kabel normal', 'Tidak ada jalur tersambung ke remote: periksa pemasangan remote, konektor, kabel, dan baterai', 'Hubungan pendek', 'Salah urutan warna saja'], a: 1,
+                 e: 'Tidak ada jalur yang sampai ke remote (open circuit). Penyebabnya bisa kabel belum terpasang ke remote, konektor tidak terpasang penuh, seluruh konduktor tidak terhubung, atau baterai remote bermasalah. Jangan langsung menyimpulkan satu penyebab.' }
+        };
+
+        const BACA_CASES = [
+            { id: 'A', judul: 'Kasus A — Semua Pin Terhubung Sesuai', gejala: 'Semua pin ujung A terhubung ke pin dengan nomor yang sama di ujung B.', map: [1, 2, 3, 4, 5, 6, 7, 8],
+              o: ['Lolos pemeriksaan kontinuitas dan pemetaan pin', 'Kabel pasti rusak', 'Ada hubungan pendek', 'Tidak dapat dianalisis'], a: 0,
+              e: 'Semua jalur ada dan nomornya cocok. Ini lolos pemeriksaan kontinuitas dan pemetaan pin.',
+              sebab: 'Terminasi sesuai rencana (straight).', lanjut: 'Dokumentasikan hasil. Bila perlu, uji kinerja dengan alat yang lebih lengkap.' },
+            { id: 'B', judul: 'Kasus B — Pin Nomor 3 Tidak Terhubung', gejala: 'Pin 3 ujung A tidak mendapatkan pasangan di ujung B.', map: [1, 2, null, 4, 5, 6, 7, 8],
+              o: ['Konduktor putus atau kontak konektor tidak tersambung', 'Warna kabel salah semua', 'Switch rusak', 'Kabel crossover yang normal'], a: 0,
+              e: 'Satu jalur tidak tersambung. Penyebab yang mungkin: konduktor putus, konduktor tidak masuk sampai ujung konektor, atau kontak tidak menembus isolasi.',
+              sebab: 'Konduktor putus; konduktor tidak sampai ujung; crimping kurang kuat.', lanjut: 'Periksa konektor secara visual, crimping ulang atau ganti konektor, lalu uji ulang.' },
+            { id: 'C', judul: 'Kasus C — Pin Tertukar', gejala: 'Pin 1 ujung A terhubung ke pin 2 ujung B dan sebaliknya; pin lain normal.', map: [2, 1, 3, 4, 5, 6, 7, 8],
+              o: ['Pemetaan tidak sesuai: pin 1 dan 2 tertukar', 'Konduktor putus', 'Kabel baru pasti sempurna', 'Tester kehabisan baterai'], a: 0,
+              e: 'Semua jalur tersambung, tetapi nomornya tertukar. Itu ketidaksesuaian pemetaan.',
+              sebab: 'Dua konduktor terpasang terbalik di salah satu ujung.', lanjut: 'Periksa susunan warna kedua ujung terhadap standar dan perbaiki ujung yang salah.' },
+            { id: 'D', judul: 'Kasus D — Indikator Tidak Menyala', gejala: 'Tidak ada indikator yang menyala pada unit utama maupun remote.', map: [null, null, null, null, null, null, null, null], tidakAdaLampu: true,
+              o: ['Kabel pasti putus semua', 'Periksa dulu baterai, kondisi tester, dan pemasangan konektor sebelum menyimpulkan', 'Konektor pasti salah standar', 'Switch pasti rusak'], a: 1,
+              e: 'Gejala ini punya banyak kemungkinan penyebab: baterai tester habis, tester rusak, konektor tidak terpasang penuh, atau kabel bermasalah. Diagnosis pasti belum bisa dibuat.',
+              sebab: 'Baterai habis; tester rusak; konektor longgar; kabel atau terminasi bermasalah.', lanjut: 'Ganti baterai, uji tester dengan kabel yang diketahui baik, pasang ulang konektor, lalu uji kembali.' }
+        ];
+
+        const TROUBLE_PROBLEMS = [
+            { t: 'Kabel tidak terdeteksi', g: 'Kabel sudah dipasang, tetapi PC dan switch sama-sama tidak menunjukkan link.', s: 'Kemungkinan: kabel/konektor longgar, konduktor putus, port atau perangkat bermasalah. Periksa pemasangan, coba port lain, lepas kabel dan uji dengan LAN Tester.' },
+            { t: 'Salah urutan warna', g: 'LAN Tester menunjukkan nomor lampu tidak sama di kedua sisi.', s: 'Bandingkan susunan kedua ujung dengan standar yang direncanakan, lalu potong konektor yang salah, susun ulang, pasang konektor baru, dan uji ulang.' },
+            { t: 'Konektor longgar', g: 'Konektor mudah bergoyang atau terlepas dari port.', s: 'Periksa klip konektor dan port. Jika klip patah atau konektor tidak pas, ganti konektor dan pastikan terpasang sampai berbunyi klik.' },
+            { t: 'Konduktor tidak masuk sampai ujung konektor', g: 'Satu atau beberapa lampu tester tidak menyala.', s: 'Lihat ujung konektor dari sisi tembus pandang. Jika ada konduktor yang tidak menyentuh ujung, potong konektor dan ulangi pemasangan dengan ujung konduktor yang rata.' },
+            { t: 'Jacket tidak tertahan dengan baik', g: 'Kabel mudah tertarik dari konektor, kadang koneksi putus-nyambung.', s: 'Jacket belum cukup masuk sehingga tidak tertahan strain relief. Ulangi terminasi dengan jacket masuk cukup jauh, lalu uji tarik ringan dan uji dengan tester.' },
+            { t: 'Kabel tertekuk atau rusak', g: 'Koneksi hilang saat kabel digerakkan.', s: 'Periksa jacket dan bagian yang tertekuk. Kabel yang rusak internal sebaiknya diganti; hindari tekukan tajam pada instalasi.' },
+            { t: 'LAN Tester tidak menyala (baterai habis)', g: 'Tidak ada lampu menyala di tester walaupun kabel baru.', s: 'Ganti baterai, uji tester dengan kabel yang diketahui baik, lalu ulangi pengujian kabel yang dicurigai.' }
+        ];
+
+        const KASUS = [
+            { judul: 'Studi Kasus 1 — PC Laboratorium Tidak Terhubung',
+              situasi: 'Sebuah PC di laboratorium SMK Bintang Raudloh tidak menunjukkan koneksi Ethernet, sedangkan komputer lain berjalan normal.',
+              qs: [
+                { type: 'multi', q: 'Pilih semua kemungkinan penyebab yang masuk akal.', opts: [
+                    { t: 'Kabel LAN longgar atau tidak terpasang penuh', ok: true, why: 'Masalah fisik paling sederhana dan paling sering.' },
+                    { t: 'Konektor rusak atau crimping tidak sempurna', ok: true, why: 'Terminasi yang buruk membuat jalur tidak tersambung.' },
+                    { t: 'Port switch bermasalah atau dinonaktifkan', ok: true, why: 'Port perangkat dapat mati atau diatur nonaktif.' },
+                    { t: 'NIC PC dinonaktifkan atau bermasalah', ok: true, why: 'Gangguan juga bisa dari komputer itu sendiri.' },
+                    { t: 'Pasti hanya kabel, tidak mungkin yang lain', ok: false, why: 'Mengasumsikan satu penyebab terlalu dini.' },
+                    { t: 'Resolusi layar PC terlalu rendah', ok: false, why: 'Tidak berhubungan dengan koneksi Ethernet.' } ] },
+                { type: 'single', q: 'Langkah pemeriksaan pertama yang paling efisien adalah...', opts: [
+                    { t: 'Mengganti seluruh kabel lab', ok: false, why: 'Terlalu mahal dan tidak berdasarkan gejala.' },
+                    { t: 'Memeriksa lampu link di NIC/port dan memasang ulang kabel, lalu mencoba kabel atau port lain', ok: true, why: 'Mulai dari koneksi fisik lalu isolasi penyebab dengan menukar komponen.' },
+                    { t: 'Menginstal ulang sistem operasi', ok: false, why: 'Terlalu jauh sebelum memeriksa fisik.' },
+                    { t: 'Mereset seluruh router sekolah', ok: false, why: 'Berdampak ke semua pengguna dan belum tentu relevan.' } ] },
+                { type: 'single', q: 'Alat yang tepat untuk menguji kabel setelah dilepas dari perangkat adalah...', opts: [
+                    { t: 'Tang crimping', ok: false, why: 'Untuk memasang konektor, bukan menguji.' },
+                    { t: 'LAN Tester', ok: true, why: 'Memeriksa kontinuitas dan pemetaan pin.' },
+                    { t: 'Cable stripper', ok: false, why: 'Untuk mengupas jacket.' },
+                    { t: 'Boot konektor', ok: false, why: 'Pelindung pangkal konektor, bukan alat uji.' } ] }
+              ]},
+            { judul: 'Studi Kasus 2 — Salah Urutan Warna',
+              situasi: 'Seorang siswa membuat kabel dengan T568B pada ujung pertama, tetapi ujung kedua disusun dengan T568A. Rencana awalnya adalah kabel straight untuk menghubungkan PC ke switch.',
+              qs: [
+                { type: 'single', q: 'Apa jenis kabel yang terbentuk?', opts: [
+                    { t: 'Straight', ok: false, why: 'Straight memakai standar sama di kedua ujung.' },
+                    { t: 'Crossover', ok: true, why: 'Standar berbeda di kedua ujung (A–B) menghasilkan crossover.' },
+                    { t: 'Kabel fiber', ok: false, why: 'Kabel ini tembaga UTP.' } ] },
+                { type: 'single', q: 'Apakah hasil ini sesuai rencana (straight PC–switch)?', opts: [
+                    { t: 'Sesuai, karena T568A dan T568B identik', ok: false, why: 'Keduanya valid tetapi berbeda posisi pasangan hijau dan orange.' },
+                    { t: 'Tidak sesuai rencana; ujung kedua perlu disusun ulang sebagai T568B. Perangkat modern dengan Auto MDI-X mungkin tetap bekerja, tetapi tidak boleh diandalkan.', ok: true, why: 'Terminasi harus sesuai kebutuhan dan dokumentasi yang direncanakan.' },
+                    { t: 'Sesuai, karena crossover selalu dibutuhkan ke switch', ok: false, why: 'Anggapan itu keliru.' } ] }
+              ]},
+            { judul: 'Studi Kasus 3 — Kabel Baru Gagal Diuji',
+              situasi: 'Kabel sudah selesai di-crimp, tetapi LAN Tester menunjukkan jalur nomor 5 tidak tersambung.',
+              qs: [
+                { type: 'multi', q: 'Pilih kemungkinan masalah yang masuk akal.', opts: [
+                    { t: 'Konduktor 5 tidak masuk sampai ujung konektor', ok: true, why: 'Sering terjadi bila ujung tidak rata.' },
+                    { t: 'Konduktor 5 terluka atau putus saat pengupasan', ok: true, why: 'Pengupasan terlalu dalam dapat merusak konduktor.' },
+                    { t: 'Kontak konektor tidak menembus isolasi karena crimping kurang sempurna', ok: true, why: 'Penekanan tidak penuh membuat kontak tidak tersambung.' },
+                    { t: 'Bandwidth internet sekolah penuh', ok: false, why: 'Tidak berhubungan dengan kontinuitas kabel.' } ] },
+                { type: 'single', q: 'Langkah perbaikan yang tepat adalah...', opts: [
+                    { t: 'Abaikan karena tinggal satu jalur', ok: false, why: 'Satu jalur putus tetap cacat terminasi.' },
+                    { t: 'Periksa konektor, lalu crimping ulang atau pasang konektor baru, dan uji ulang', ok: true, why: 'Perbaikan diikuti pengujian ulang.' },
+                    { t: 'Menekan konektor semakin keras berulang kali tanpa memeriksa', ok: false, why: 'Dapat merusak konektor tanpa menyelesaikan akar masalah.' } ] },
+                { type: 'single', q: 'Mengapa pengujian perlu diulang setelah perbaikan?', opts: [
+                    { t: 'Untuk memastikan perbaikan berhasil dan tidak menimbulkan masalah baru', ok: true, why: 'Pengujian ulang memverifikasi hasil perbaikan.' },
+                    { t: 'Agar terlihat sibuk', ok: false, why: 'Bukan tujuan teknis.' },
+                    { t: 'Karena tester hanya bisa dipakai sekali', ok: false, why: 'Tester dapat dipakai berulang.' } ] }
+              ]},
+            { judul: 'Studi Kasus 4 — Pemasangan Jaringan untuk 30 Komputer',
+              situasi: 'Sekolah ingin menghubungkan 30 komputer laboratorium ke switch.',
+              qs: [
+                { type: 'single', q: 'Jenis kabel yang paling sesuai untuk PC ke switch adalah...', opts: [
+                    { t: 'Straight UTP', ok: true, why: 'PC dan switch adalah perangkat berbeda jenis.' },
+                    { t: 'Crossover untuk semua kabel', ok: false, why: 'Tidak diperlukan untuk PC ke switch.' },
+                    { t: 'Fiber optic untuk tiap PC', ok: false, why: 'Berlebihan untuk jarak pendek di dalam ruangan.' } ] },
+                { type: 'single', q: 'Standar terminasi yang tepat adalah...', opts: [
+                    { t: 'Satu standar yang konsisten, misalnya T568B, pada semua kabel dan semua ujung', ok: true, why: 'Konsistensi memudahkan pemasangan dan pelacakan masalah.' },
+                    { t: 'Dicampur acak tiap kabel', ok: false, why: 'Mempersulit pemeliharaan.' },
+                    { t: 'Tidak perlu memakai standar', ok: false, why: 'Standar menjaga pemetaan pin.' } ] },
+                { type: 'multi', q: 'Pilih alat dan bahan yang dibutuhkan.', opts: [
+                    { t: 'Kabel UTP dan konektor 8P8C (plus boot bila perlu)', ok: true, why: 'Bahan utama.' },
+                    { t: 'Tang crimping', ok: true, why: 'Untuk memasang konektor.' },
+                    { t: 'Cable stripper atau pemotong kabel', ok: true, why: 'Untuk mengupas dan memotong.' },
+                    { t: 'LAN Tester', ok: true, why: 'Untuk menguji setiap kabel.' },
+                    { t: 'Konektor LC fiber', ok: false, why: 'Untuk fiber, bukan untuk kabel UTP ini.' } ] },
+                { type: 'multi', q: 'Pilih langkah pengujian dan dokumentasi yang tepat.', opts: [
+                    { t: 'Menguji setiap kabel dengan LAN Tester sebelum dipasang', ok: true, why: 'Setiap kabel perlu diverifikasi.' },
+                    { t: 'Mencatat standar, hasil uji, perbaikan, dan memberi label', ok: true, why: 'Dokumentasi memudahkan pelacakan.' },
+                    { t: 'Menguji satu kabel saja sebagai sampel', ok: false, why: 'Kabel lain belum tentu baik.' },
+                    { t: 'Tidak perlu dokumentasi', ok: false, why: 'Dokumentasi bagian dari kerja profesional.' } ] }
+              ]}
+        ];
+
+        const PRAKTIK_STEPS = [
+            'Siapkan alat dan bahan.', 'Periksa kondisi alat.', 'Tentukan standar T568B untuk kedua ujung.', 'Kupas jacket secukupnya.',
+            'Susun delapan konduktor sesuai T568B.', 'Ratakan ujung konduktor.', 'Masukkan konduktor ke konektor.',
+            'Periksa kembali urutan warna dan posisi konduktor.', 'Lakukan crimping.', 'Ulangi proses pada ujung kedua dengan standar yang sama.',
+            'Uji kabel menggunakan LAN Tester.', 'Catat hasil pengujian.', 'Perbaiki jika ditemukan kesalahan.', 'Uji kembali dan dokumentasikan hasil akhir.'
+        ];
+        const CHECKLIST = [
+            'Menyiapkan alat dan bahan', 'Memilih standar terminasi dengan benar', 'Mengurutkan warna kabel dengan benar',
+            'Mengupas jacket tanpa merusak konduktor', 'Meratakan konduktor dengan baik', 'Memasukkan konduktor ke konektor dengan benar',
+            'Melakukan crimping dengan aman', 'Menguji kabel menggunakan LAN Tester', 'Mengidentifikasi hasil pengujian',
+            'Melakukan perbaikan bila diperlukan', 'Menjaga keselamatan dan kerapian kerja', 'Membuat laporan praktik'
+        ];
+        const STATUS = ['Belum dilakukan', 'Perlu bimbingan', 'Baik', 'Sangat baik'];
+
+        const QUIZ = [
+            { q: 'Pengkabelan jaringan adalah...', o: ['Proses menghubungkan perangkat jaringan dengan kabel dan konektor yang sesuai', 'Proses menginstal aplikasi', 'Proses mengganti IP', 'Proses mengatur wallpaper'], a: 0, e: 'Pengkabelan adalah penyambungan perangkat memakai kabel dan konektor agar data dapat dikirim dan diterima.' },
+            { q: 'Berapa jumlah konduktor pada kabel UTP untuk Ethernet standar?', o: ['4', '6', '8', '12'], a: 2, e: 'Kabel UTP memiliki 4 pasang atau 8 konduktor.' },
+            { q: 'Konektor yang lazim disebut RJ45 pada kabel Ethernet secara teknis adalah konektor...', o: ['6P6C', '8P8C', '4P4C', 'BNC'], a: 1, e: 'RJ45 dalam praktik umumnya merujuk pada konektor modular 8P8C.' },
+            { q: 'Pin 1 pada T568A adalah...', o: ['Putih-Orange', 'Putih-Hijau', 'Biru', 'Putih-Cokelat'], a: 1, e: 'T568A dimulai dari Putih-Hijau.' },
+            { q: 'Pin 1 pada T568B adalah...', o: ['Putih-Orange', 'Putih-Hijau', 'Hijau', 'Cokelat'], a: 0, e: 'T568B dimulai dari Putih-Orange.' },
+            { q: 'Pin 6 pada T568B adalah...', o: ['Orange', 'Hijau', 'Biru', 'Cokelat'], a: 1, e: 'Pada T568B pin 6 adalah Hijau.' },
+            { q: 'Pin 4 dan 5 pada T568A maupun T568B...', o: ['Berbeda warna', 'Sama: Biru dan Putih-Biru', 'Tidak dipakai di kedua standar', 'Cokelat dan Putih-Cokelat'], a: 1, e: 'Pasangan biru dan cokelat tetap pada posisi yang sama di kedua standar.' },
+            { q: 'Kabel dengan standar sama di kedua ujung disebut...', o: ['Crossover', 'Straight', 'Rollover', 'Coaxial'], a: 1, e: 'Standar yang sama di kedua ujung disebut straight.' },
+            { q: 'Kabel dengan T568A di satu ujung dan T568B di ujung lain disebut...', o: ['Straight', 'Crossover', 'Fiber', 'Patch panel'], a: 1, e: 'Kombinasi A–B adalah susunan klasik kabel crossover.' },
+            { q: 'Pada crossover klasik 10/100BASE-T, pin 1 dan 2 ujung A terhubung ke pin...', o: ['1 dan 2', '3 dan 6', '4 dan 5', '7 dan 8'], a: 1, e: 'Pasangan transmit dan receive dipertukarkan: 1↔3 dan 2↔6.' },
+            { q: 'Auto MDI-X pada perangkat modern berfungsi...', o: ['Mempercepat internet', 'Menyesuaikan pasangan kirim/terima sehingga crossover sering tidak diperlukan', 'Mengubah kabel menjadi fiber', 'Mengganti konektor'], a: 1, e: 'Auto MDI-X menyesuaikan jalur transmit dan receive secara otomatis.' },
+            { q: 'Alat untuk menekan konektor ke kabel adalah...', o: ['LAN Tester', 'Tang crimping', 'Obeng', 'Multimeter'], a: 1, e: 'Tang crimping menekan konektor agar kontak menembus isolasi konduktor.' },
+            { q: 'Fungsi boot konektor adalah...', o: ['Mengganti LAN Tester', 'Melindungi pangkal konektor dari tarikan dan tekukan', 'Mengupas kabel', 'Menentukan standar warna'], a: 1, e: 'Boot melindungi pangkal konektor dari tarikan dan tekukan.' },
+            { q: 'Panjang kabel twisted pair Ethernet standar umumnya dibatasi hingga...', o: ['10 meter', '50 meter', '100 meter', '1 kilometer'], a: 2, e: 'Batas umum satu channel Ethernet twisted pair adalah 100 meter dengan instalasi yang tepat.' },
+            { q: 'Saat mengupas jacket, hal yang harus dihindari adalah...', o: ['Melukai isolasi konduktor', 'Memakai alat sesuai fungsi', 'Menjaga posisi alat', 'Memeriksa kabel'], a: 0, e: 'Isolasi konduktor tidak boleh tergores atau rusak.' },
+            { q: 'Jacket harus masuk cukup jauh ke konektor agar...', o: ['Tertahan oleh strain relief', 'Kabel terlihat lebih hijau', 'Standar berubah', 'Tester tidak perlu dipakai'], a: 0, e: 'Jacket yang tertahan strain relief mencegah sambungan mudah lepas.' },
+            { q: 'Sebelum crimping, hal yang harus dipastikan adalah...', o: ['Kabel tidak terhubung ke perangkat aktif', 'Switch sedang menyala dan terhubung', 'Alat tidak perlu diperiksa', 'Konektor boleh cacat'], a: 0, e: 'Crimping dilakukan saat kabel tidak terhubung ke perangkat aktif.' },
+            { q: 'LAN Tester dipakai untuk...', o: ['Memeriksa kontinuitas dan pemetaan pin', 'Mengganti alamat IP', 'Memotong kabel', 'Menaikkan bandwidth'], a: 0, e: 'LAN Tester membantu memeriksa kontinuitas dan pemetaan pin kabel.' },
+            { q: 'Salah satu lampu remote tidak menyala. Diagnosis awal yang paling hati-hati adalah...', o: ['Jalur tersebut tidak tersambung; periksa konektor dan konduktor', 'Kabel sempurna', 'Pasti salah IP', 'Switch rusak'], a: 0, e: 'Satu jalur yang tidak tersambung perlu diperiksa pada konduktor dan konektor.' },
+            { q: 'Tester sederhana ... mendeteksi split pair.', o: ['Selalu mampu', 'Tidak selalu mampu', 'Tidak pernah dipakai', 'Hanya mendeteksi warna'], a: 1, e: 'Kemampuan bergantung pada jenis alat.' },
+            { q: 'LAN Tester tidak menyala sama sekali. Yang diperiksa lebih dulu adalah...', o: ['Baterai dan pemasangan', 'Seluruh jaringan sekolah', 'Menginstal ulang OS', 'Mengganti warna kabel'], a: 0, e: 'Tester atau baterai bisa menjadi penyebab, bukan kabel.' },
+            { q: 'Urutan troubleshooting yang paling tepat adalah...', o: ['Amati gejala, periksa fisik, uji, bandingkan dengan standar, perbaiki, uji ulang, dokumentasi', 'Ganti semua perangkat lalu lihat hasil', 'Langsung reset router', 'Abaikan gejala'], a: 0, e: 'Troubleshooting sistematis dimulai dari gejala dan pemeriksaan fisik.' },
+            { q: 'Untuk 30 PC laboratorium yang terhubung ke switch, kebijakan terminasi yang baik adalah...', o: ['Satu standar konsisten (misalnya T568B), semua kabel diuji dan didokumentasikan', 'Standar dicampur tanpa catatan', 'Hanya sampel yang diuji', 'Semua kabel crossover'], a: 0, e: 'Konsistensi, pengujian, dan dokumentasi memudahkan pemeliharaan.' }
+        ];
+
+        const PATH = [
+            { t: 'Pengenalan pengkabelan', p: 'intro', k: ['apersepsi', 'mini_fungsi'] },
+            { t: 'Alat dan bahan', p: 'intro', k: ['alatMatch', 'mini_alat'] },
+            { t: 'Standar T568A', p: 'standar', k: ['simA', 'mini_t568a'] },
+            { t: 'Standar T568B', p: 'standar', k: ['simB', 'mini_t568b'] },
+            { t: 'Kabel straight', p: 'kabel', k: ['simStraight'] },
+            { t: 'Kabel crossover', p: 'kabel', k: ['simCross', 'mini_kabel'] },
+            { t: 'Konektor dan pin', p: 'konektor', k: ['pinCheck', 'mini_pin'] },
+            { t: 'Proses crimping', p: 'crimping', k: ['crimpSteps', 'crimpSim', 'mini_crimping'] },
+            { t: 'Pengujian LAN Tester', p: 'tester', k: ['testerModes', 'baca', 'mini_tester'] },
+            { t: 'Troubleshooting', p: 'trouble', k: ['trouble', 'mini_trouble'] },
+            { t: 'Studi kasus', p: 'trouble', k: ['kasus'] },
+            { t: 'Kuis singkat', p: 'intro', k: Object.keys(MINI).map(k => 'mini_' + k) },
+            { t: 'Refleksi', p: 'refleksi', k: ['refleksi'] },
+            { t: 'Evaluasi akhir', p: 'kuis', k: ['kuisAkhir'] }
+        ];
+        const ALL_ACT = Array.from(new Set(PATH.flatMap(s => s.k)));
+
+        // ============= APP =============
+        const app = {
+            state: { page: 'home', quizIndex: 0, quizScore: 0, quizAnswers: [] },
+            done: new Set(),
+            mq: {},
+            built: null,
+            crimp: null,
+            tester: { mode: null, timer: null, running: false },
+            testerOK: new Set(),
+            bacaOK: new Set(),
+            kasusChecked: {},
+            troubleSeen: new Set(),
+            cs: 0,
+            ct: {},
+            activeQuiz: [],
+
+            init() {
+                if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    this.toggleTheme(true);
+                }
+                try { (JSON.parse(localStorage.getItem('tlj_bab4_done')) || []).forEach(k => this.done.add(k)); } catch (e) {}
+                this.updateProgress();
+                window.addEventListener('afterprint', () => { document.body.classList.remove('pm-laporan', 'pm-checklist'); });
+                this.navigate('home');
+            },
+
+            toggleTheme(forceDark = false) {
+                const isDark = document.documentElement.classList.contains('dark');
+                if (isDark && !forceDark) {
+                    document.documentElement.classList.remove('dark');
+                    $('theme-icon').className = 'fas fa-moon'; $('theme-icon-mobile').className = 'fas fa-moon';
+                    $('theme-text').innerText = 'Dark Mode';
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    $('theme-icon').className = 'fas fa-sun'; $('theme-icon-mobile').className = 'fas fa-sun';
+                    $('theme-text').innerText = 'Light Mode';
+                    localStorage.setItem('theme', 'dark');
+                }
+            },
+
+            // Progres hanya bertambah untuk aktivitas yang benar-benar diselesaikan (sekali per aktivitas)
+            markDone(key) {
+                if (this.done.has(key)) return;
+                this.done.add(key);
+                try { localStorage.setItem('tlj_bab4_done', JSON.stringify([...this.done])); } catch (e) {}
+                this.updateProgress();
+                this.toast('Aktivitas selesai ✓');
+            },
+            updateProgress() {
+                const n = ALL_ACT.filter(k => this.done.has(k)).length;
+                const pct = Math.round(n / ALL_ACT.length * 100);
+                $('progress-bar').style.width = pct + '%';
+                $('progress-text').innerText = `Progres: ${pct}% (${n}/${ALL_ACT.length} aktivitas)`;
+            },
+            toast(msg) {
+                const t = $('toast'); t.innerText = msg; t.style.opacity = '1';
+                clearTimeout(this._tt); this._tt = setTimeout(() => { t.style.opacity = '0'; }, 1800);
+            },
+            stepDone(s) { return s.k.every(k => this.done.has(k)); },
+
+            openModal(html) { playSound('click'); $('app-modal-content').innerHTML = html; $('app-modal').classList.remove('hidden'); },
+            closeModal() { $('app-modal').classList.add('hidden'); },
+
+            navigate(page) {
+                playSound('click');
+                if (this.tester.timer) { clearInterval(this.tester.timer); this.tester.timer = null; this.tester.running = false; }
+                this.state.page = page;
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('bg-blue-100', 'dark:bg-gray-800', 'font-bold', 'border-l-4', 'border-primary');
+                    btn.classList.add('opacity-70');
+                });
+                const activeBtn = $(`nav-${page}`);
+                if (activeBtn) {
+                    activeBtn.classList.add('bg-blue-100', 'dark:bg-gray-800', 'font-bold', 'border-l-4', 'border-primary', 'opacity-100');
+                    activeBtn.classList.remove('opacity-70');
+                }
+                const container = $('content-container');
+                container.innerHTML = '';
+                setTimeout(() => {
+                    switch (page) {
+                        case 'home': container.innerHTML = this.renderHome(); break;
+                        case 'intro': container.innerHTML = this.renderIntro(); this.initIntro(); break;
+                        case 'konektor': container.innerHTML = this.renderKonektor(); this.initKonektor(); break;
+                        case 'standar': container.innerHTML = this.renderStandar(); break;
+                        case 'kabel': container.innerHTML = this.renderKabel(); this.initKabel(); break;
+                        case 'crimping': container.innerHTML = this.renderCrimping(); this.initCrimping(); break;
+                        case 'tester': container.innerHTML = this.renderTester(); this.initTester(); break;
+                        case 'trouble': container.innerHTML = this.renderTrouble(); break;
+                        case 'praktik': container.innerHTML = this.renderPraktik(); this.initPraktik(); break;
+                        case 'kuis': container.innerHTML = this.renderKuisIntro(); break;
+                        case 'refleksi': container.innerHTML = this.renderRefleksi(); this.initRefleksi(); break;
+                    }
+                    $('main-scroll').scrollTop = 0;
+                }, 50);
+            },
+
+            // ---------- komponen umum ----------
+            h2(icon, text, big = true) {
+                return `<h2 class="${big ? 'text-3xl' : 'text-2xl'} font-bold border-b-4 border-accent inline-block pb-2"><i class="fas ${icon} text-primary mr-2"></i> ${text}</h2>`;
+            },
+            checkSimple(el, isCorrect, correctMsg, wrongMsg, doneKey) {
+                const wrap = el.closest('.simple-q').querySelector('.simple-feedback');
+                if (isCorrect) {
+                    playSound('correct');
+                    wrap.innerHTML = `<span class="text-green-600"><i class="fas fa-circle-check"></i> ${correctMsg}</span>`;
+                    if (doneKey) this.markDone(doneKey);
+                } else {
+                    playSound('wrong');
+                    wrap.innerHTML = `<span class="text-red-500"><i class="fas fa-circle-xmark"></i> Belum tepat. ${wrongMsg}</span>`;
+                }
+            },
+            simpleQ(question, options, correctIdx, correctMsg, wrongMsgs, doneKey) {
+                return `<div class="simple-q glass p-6 rounded-2xl text-center">
+                    <p class="font-semibold mb-4">❓ ${question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+                    ${options.map((o, i) => `<button onclick="app.checkSimple(this,${i === correctIdx},'${correctMsg.replace(/'/g, "\\'")}','${(wrongMsgs[i] || '').replace(/'/g, "\\'")}'${doneKey ? `,'${doneKey}'` : ''})" class="glass-panel p-3 rounded-xl font-semibold hover:bg-blue-50 dark:hover:bg-gray-700 transition">${o}</button>`).join('')}
+                    </div><div class="simple-feedback mt-4 text-sm font-semibold"></div></div>`;
+            },
+            miniQuiz(topic) {
+                const d = MINI[topic];
+                return `<div class="glass-panel p-6 rounded-2xl border-t-4 border-accent" id="mq-${topic}">
+                    <h3 class="font-bold text-lg mb-4"><i class="fas fa-clipboard-question text-accent mr-2"></i> Kuis Singkat: ${d.title}</h3>
+                    ${d.items.map((it, qi) => `<div class="mb-5" id="mq-${topic}-${qi}">
+                        <p class="font-semibold mb-2">${qi + 1}. ${it.q}</p>
+                        <div class="grid sm:grid-cols-2 gap-2">${it.o.map((o, oi) => `<button onclick="app.mqAnswer('${topic}',${qi},${oi})" class="opt-btn glass p-3 rounded-xl text-left text-sm border-2 border-transparent hover:border-primary transition"><span class="font-bold text-primary mr-1">${String.fromCharCode(65 + oi)}.</span> ${o}</button>`).join('')}</div>
+                        <div class="mq-fb mt-2 text-sm"></div></div>`).join('')}
+                    <p class="mq-score text-sm font-bold text-primary dark:text-blue-400"></p></div>`;
+            },
+            mqAnswer(topic, qi, oi) {
+                const it = MINI[topic].items[qi];
+                const box = $(`mq-${topic}-${qi}`);
+                if (box.dataset.locked) return;
+                box.dataset.locked = '1';
+                const btns = box.querySelectorAll('button');
+                btns.forEach((b, i) => { b.disabled = true; if (i === it.a) b.classList.add('ok'); else if (i === oi) b.classList.add('bad'); });
+                const ok = oi === it.a;
+                playSound(ok ? 'correct' : 'wrong');
+                box.querySelector('.mq-fb').innerHTML = `<div class="${ok ? 'bg-green-50 dark:bg-green-900/30 border-accent' : 'bg-red-50 dark:bg-red-900/30 border-red-500'} border-l-4 p-3 rounded-r-xl">${ok ? '✅ Tepat!' : '❌ Kurang tepat.'} ${it.e}</div>`;
+                this.mq[topic] = this.mq[topic] || {};
+                this.mq[topic][qi] = ok;
+                const n = Object.keys(this.mq[topic]).length;
+                if (n === MINI[topic].items.length) {
+                    const sc = Object.values(this.mq[topic]).filter(Boolean).length;
+                    $(`mq-${topic}`).querySelector('.mq-score').innerText = `Skor kuis singkat: ${sc} / ${n}`;
+                    this.markDone('mini_' + topic);
+                }
+            },
+            swatch(selId, swId) {
+                const v = $(selId).value; $(swId).style.background = v ? wireBg(v) : 'transparent';
+            },
+            colorSelect(id, onchange, swId) {
+                return `<div class="flex items-center gap-2"><div id="${swId}" class="w-6 h-6 rounded-md border border-gray-400 shrink-0"></div>
+                    <select id="${id}" class="w-full p-2 rounded-xl text-sm" onchange="app.swatch('${id}','${swId}');${onchange || ''}"><option value="">— pilih —</option>${COLOR_NAMES.map(c => `<option value="${c}">${c}</option>`).join('')}</select></div>`;
+            },
+
+            // ============= HOME =============
+            pathHTML() {
+                return `<div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3">${PATH.map((s, i) => {
+                    const ok = this.stepDone(s);
+                    return `<div onclick="app.navigate('${s.p}')" class="glass-panel p-4 rounded-2xl cursor-pointer hover:shadow-xl hover:-translate-y-1 transition flex items-center gap-3 border-l-4 ${ok ? 'border-accent' : 'border-gray-300 dark:border-gray-600'}">
+                        <div class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center font-bold text-sm ${ok ? 'bg-accent text-white' : 'bg-gray-200 dark:bg-gray-700'}">${ok ? '<i class="fas fa-check"></i>' : i + 1}</div>
+                        <div><p class="font-semibold text-sm">${s.t}</p><p class="text-[11px] text-gray-500 dark:text-gray-400">${ok ? 'Selesai' : 'Belum selesai'}</p></div></div>`;
+                }).join('')}</div>`;
+            },
+            renderHome() {
+                return `
+                <div class="fade-in space-y-8">
+                    <div class="flex flex-col items-center justify-center text-center">
+                        <div class="glass p-8 md:p-12 rounded-3xl max-w-3xl w-full shadow-2xl relative overflow-hidden">
+                            <div class="absolute -top-20 -right-20 w-64 h-64 bg-primary opacity-10 rounded-full blur-3xl"></div>
+                            <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-accent opacity-10 rounded-full blur-3xl"></div>
+                            <div class="text-5xl md:text-7xl text-primary dark:text-blue-400 mb-6 drop-shadow-md"><i class="fas fa-plug-circle-bolt"></i></div>
+                            <h2 class="text-xl md:text-2xl font-semibold text-gray-500 dark:text-gray-400 mb-2 tracking-wide uppercase">Bab 4</h2>
+                            <h1 class="text-3xl md:text-5xl font-extrabold text-gray-800 dark:text-white mb-4 leading-tight">Pengkabelan Jaringan</h1>
+                            <p class="text-md md:text-lg text-gray-600 dark:text-gray-300 mb-2 max-w-xl mx-auto">Memahami Standar Kabel, Merakit Kabel LAN, dan Menguji Konektivitas</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-6 max-w-xl mx-auto">Pelajari alat dan bahan, standar T568A/T568B, kabel straight dan crossover, proses crimping, serta pengujian dan troubleshooting kabel LAN.</p>
+                            <div class="flex flex-wrap justify-center gap-2 text-xs mb-8">
+                                <span class="glass px-3 py-1 rounded-full">TLJ Kelas XI</span>
+                                <span class="glass px-3 py-1 rounded-full">Semester Ganjil</span>
+                                <span class="glass px-3 py-1 rounded-full">Tahun Ajaran 2026/2027</span>
+                            </div>
+                            <button onclick="app.navigate('intro')" class="bg-primary hover:bg-primaryDark text-white font-bold py-4 px-10 rounded-full text-lg shadow-lg shadow-blue-500/30 transition-all hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-3 mx-auto"><i class="fas fa-play"></i> Mulai Belajar</button>
+                            <p class="text-xs text-gray-400 mt-6">Guru Pengampu: Khalid Nabawi, S.Kom. — SMK Bintang Raudloh</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl border-t-4 border-accent">
+                        <h3 class="font-bold text-xl mb-3 flex items-center gap-2"><i class="fas fa-graduation-cap text-accent"></i> Capaian Pembelajaran</h3>
+                        <p class="text-gray-700 dark:text-gray-300 leading-relaxed">Peserta didik mampu memahami standar pengkabelan Ethernet, membedakan kabel straight dan crossover, melakukan perakitan kabel LAN sesuai standar, serta menguji hasil pengkabelan menggunakan LAN Tester.</p>
+                        <p class="text-[11px] text-gray-400 mt-2">Rumusan operasional untuk pembelajaran ini, bukan kutipan resmi capaian pembelajaran dari dokumen pemerintah.</p>
+                    </div>
+
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl border-t-4 border-primary">
+                        <h3 class="font-bold text-xl mb-4 flex items-center gap-2"><i class="fas fa-bullseye text-primary"></i> Tujuan Pembelajaran</h3>
+                        <p class="text-sm mb-3 text-gray-600 dark:text-gray-300">Setelah mempelajari bab ini, siswa diharapkan mampu:</p>
+                        <ol class="grid sm:grid-cols-2 gap-x-6 gap-y-2 list-decimal list-inside text-sm text-gray-700 dark:text-gray-300">
+                            <li>Menjelaskan fungsi kabel jaringan dalam komunikasi data.</li>
+                            <li>Mengenali alat dan bahan untuk membuat kabel LAN.</li>
+                            <li>Memahami standar pengurutan warna T568A.</li>
+                            <li>Memahami standar pengurutan warna T568B.</li>
+                            <li>Membedakan kabel straight dan crossover.</li>
+                            <li>Menjelaskan fungsi konektor 8P8C yang umum disebut RJ45 pada kabel Ethernet.</li>
+                            <li>Menjelaskan tahapan crimping kabel LAN.</li>
+                            <li>Menggunakan LAN Tester untuk memeriksa susunan kabel.</li>
+                            <li>Mengidentifikasi kesalahan pengkabelan berdasarkan hasil pengujian.</li>
+                            <li>Memilih jenis kabel yang sesuai dengan kebutuhan jaringan.</li>
+                        </ol>
+                    </div>
+
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl border-t-4 border-yellow-500">
+                        <h3 class="font-bold text-xl mb-4 flex items-center gap-2"><i class="fas fa-list-check text-yellow-500"></i> Indikator Keberhasilan</h3>
+                        <ul class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                            <li><i class="fas fa-circle-check text-accent mr-2"></i> Menyebutkan alat dan bahan pengkabelan beserta fungsinya dengan benar.</li>
+                            <li><i class="fas fa-circle-check text-accent mr-2"></i> Menyusun urutan warna T568A dan T568B 8 dari 8 pin dengan benar pada simulasi.</li>
+                            <li><i class="fas fa-circle-check text-accent mr-2"></i> Mengklasifikasikan kabel straight atau crossover dari kombinasi standar kedua ujung.</li>
+                            <li><i class="fas fa-circle-check text-accent mr-2"></i> Menjelaskan 11 langkah crimping secara runtut dan menyelesaikan simulasi perakitan.</li>
+                            <li><i class="fas fa-circle-check text-accent mr-2"></i> Membaca hasil LAN Tester dan menyusun diagnosis awal yang berhati-hati.</li>
+                            <li><i class="fas fa-circle-check text-accent mr-2"></i> Menerapkan troubleshooting sistematis pada studi kasus laboratorium.</li>
+                            <li><i class="fas fa-circle-check text-accent mr-2"></i> Membuat dan menguji kabel straight pada praktik nyata (dinilai guru melalui checklist).</li>
+                            <li><i class="fas fa-circle-check text-accent mr-2"></i> Mencapai skor kuis akhir sesuai kriteria ketuntasan yang ditetapkan guru (contoh: 80).</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 flex items-center gap-2"><i class="fas fa-route text-primary"></i> Peta Pembelajaran</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Langkah akan bertanda selesai setelah aktivitas di dalamnya benar-benar dikerjakan. Klik langkah untuk membuka materinya.</p>
+                        ${this.pathHTML()}
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-4 text-center"><i class="fas fa-map mr-2"></i> Navigasi Antar Bab</h3>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <a href="bab3.html" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white py-2 px-5 rounded-full shadow-sm hover:opacity-80 transition"><i class="fas fa-arrow-left mr-1"></i> Bab 3</a>
+                            <a href="index.html" class="bg-primary text-white py-2 px-5 rounded-full shadow-sm hover:opacity-90 transition"><i class="fas fa-route mr-1"></i> Roadmap</a>
+                            <a href="bab5.html" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white py-2 px-5 rounded-full shadow-sm hover:opacity-80 transition">Bab 5 <i class="fas fa-arrow-right ml-1"></i></a>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            // ============= INTRO: PENGENALAN + ALAT =============
+            renderIntro() {
+                return `
+                <div class="fade-in space-y-8">
+                    ${this.h2('fa-screwdriver-wrench', 'Pengenalan Pengkabelan Jaringan')}
+
+                    <div class="glass p-6 rounded-2xl space-y-3">
+                        <h3 class="font-bold text-lg">A. Pengertian Pengkabelan Jaringan</h3>
+                        <p><strong>Pengkabelan jaringan</strong> adalah proses menghubungkan perangkat jaringan menggunakan kabel dan konektor yang sesuai agar data dapat dikirim dan diterima dengan baik.</p>
+                        <h3 class="font-bold text-lg pt-2">B. Fungsi Kabel LAN</h3>
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><i class="fas fa-desktop text-primary mr-2"></i> Komputer dengan switch</div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><i class="fas fa-route text-primary mr-2"></i> Router dengan switch</div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><i class="fas fa-tower-cell text-primary mr-2"></i> Access Point dengan switch</div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><i class="fas fa-ethernet text-primary mr-2"></i> Perangkat lain yang memiliki antarmuka Ethernet</div>
+                        </div>
+                        <h3 class="font-bold text-lg pt-2">C. Mengapa Standar Pengkabelan Penting?</h3>
+                        <p>Standar pengkabelan membantu memastikan susunan konduktor sesuai dengan pin konektor, sehingga koneksi Ethernet dapat bekerja dengan benar dan masalah lebih mudah dilacak.</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-4 text-center">D. Contoh Nyata: Alur Pengkabelan</h3>
+                        <div class="flex items-center justify-center gap-2 flex-wrap mb-4">
+                            <div class="glass p-3 rounded-xl text-center w-24"><i class="fas fa-desktop text-2xl text-primary mb-1"></i><p class="text-xs font-bold">PC</p></div>
+                            <div class="conn-line w-6 md:w-10"></div>
+                            <div class="text-[11px] font-bold text-accent">Kabel LAN</div>
+                            <div class="conn-line w-6 md:w-10"></div>
+                            <div class="glass p-3 rounded-xl text-center w-24"><i class="fas fa-network-wired text-2xl text-primary mb-1"></i><p class="text-xs font-bold">Switch</p></div>
+                            <div class="conn-line w-6 md:w-10"></div>
+                            <div class="text-[11px] font-bold text-accent">Kabel LAN</div>
+                            <div class="conn-line w-6 md:w-10"></div>
+                            <div class="glass p-3 rounded-xl text-center w-24"><i class="fas fa-route text-2xl text-primary mb-1"></i><p class="text-xs font-bold">Router</p></div>
+                        </div>
+                        <p class="text-sm text-center text-gray-600 dark:text-gray-300">Contoh di laboratorium komputer SMK Bintang Raudloh: setiap PC siswa dihubungkan dengan kabel LAN ke switch lab, lalu switch dihubungkan ke router yang menuju internet sekolah.</p>
+                    </div>
+
+                    ${this.simpleQ('Jika komputer sudah menyala tetapi tidak dapat terhubung ke jaringan melalui kabel LAN, apakah masalahnya selalu berasal dari komputer?',
+                        ['Ya, pasti dari komputer', 'Tidak selalu; bisa dari kabel, konektor, port switch, atau konfigurasi jaringan', 'Hanya dari switch', 'Hanya dari listrik'], 1,
+                        'Tepat! Gangguan bisa berasal dari komputer, tetapi juga dari kabel, konektor, port switch, atau konfigurasi jaringan.',
+                        ['Komputer hanya salah satu kemungkinan. Kabel, konektor, port switch, dan konfigurasi jaringan juga perlu diperiksa.', '', 'Switch hanya salah satu kemungkinan penyebab.', 'Listrik bukan satu-satunya penyebab.'], 'apersepsi')}
+
+                    ${this.miniQuiz('fungsi')}
+
+                    ${this.h2('fa-toolbox', 'Alat dan Bahan Pengkabelan')}
+                    <p class="text-lg">Klik kartu untuk melihat fungsi, cara penggunaan, kesalahan umum, dan tips keselamatan.</p>
+                    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        ${TOOLS.map((t, i) => `<div onclick="app.openToolModal(${i})" class="glass-panel p-5 rounded-2xl text-center cursor-pointer hover:shadow-xl hover:-translate-y-1 transition border-t-4" style="border-color:${t.color}">
+                            <i class="fas ${t.icon} text-4xl mb-3" style="color:${t.color}"></i>
+                            <p class="font-bold text-sm">${t.nama}</p>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400">${t.jenis}</p>
+                            <p class="text-[11px] mt-2 text-primary dark:text-blue-400 font-semibold">Kenali <i class="fas fa-arrow-right"></i></p></div>`).join('')}
+                    </div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Ikon bersifat simbolis untuk membantu mengenali kategori alat, bukan foto bentuk persis. Kenali bentuk aslinya langsung dari alat di laboratorium.</p>
+
+                    <div class="glass p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-4 text-center">Cocokkan Alat dengan Fungsinya</h3>
+                        <div class="space-y-3" id="alat-match">
+                            ${TOOLS.map((t, i) => `<div class="grid md:grid-cols-2 gap-2 items-center">
+                                <p class="text-sm bg-blue-50 dark:bg-gray-800 p-3 rounded-xl">${t.fungsi}</p>
+                                <div><select id="am-${i}" class="w-full p-2 rounded-xl text-sm"><option value="">— pilih nama alat/bahan —</option>${TOOLS.map((x, j) => `<option value="${j}">${x.nama}</option>`).join('')}</select><p id="am-fb-${i}" class="text-xs mt-1 min-h-[1rem]"></p></div></div>`).join('')}
+                        </div>
+                        <div class="text-center mt-4 space-x-2"><button onclick="app.checkAlatMatch()" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full shadow-md">Periksa Jawaban</button><button onclick="app.navigate('intro')" class="bg-gray-200 dark:bg-gray-700 py-2 px-6 rounded-full shadow-md">Ulangi</button></div>
+                        <p id="am-result" class="text-center font-semibold mt-3"></p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border-t-4 border-red-500">
+                        <h3 class="font-bold text-lg mb-3"><i class="fas fa-helmet-safety text-red-500 mr-2"></i> Keselamatan Kerja</h3>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                            <li>Gunakan alat sesuai fungsinya.</li>
+                            <li>Berhati-hati saat menggunakan bagian pemotong.</li>
+                            <li>Jangan mengarahkan alat pemotong kepada orang lain.</li>
+                            <li>Pastikan alat digunakan di meja kerja yang aman.</li>
+                            <li>Periksa kabel dan konektor sebelum digunakan.</li>
+                            <li>Jangan melakukan crimping saat kabel masih terhubung ke perangkat aktif.</li>
+                        </ul>
+                    </div>
+
+                    ${this.miniQuiz('alat')}
+                </div>`;
+            },
+            initIntro() {},
+            openToolModal(i) {
+                const t = TOOLS[i];
+                this.openModal(`
+                    <div class="text-center mb-4"><i class="fas ${t.icon} text-5xl mb-2" style="color:${t.color}"></i><h3 class="text-2xl font-bold">${t.nama}</h3><p class="text-gray-500 dark:text-gray-400">${t.jenis}</p></div>
+                    <div class="space-y-3 text-sm">
+                        <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong><i class="fas fa-gears mr-1"></i> Fungsi:</strong> ${t.fungsi}</div>
+                        <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong><i class="fas fa-hand mr-1"></i> Cara penggunaan umum:</strong> ${t.cara}</div>
+                        <div class="bg-yellow-50 dark:bg-gray-800 p-3 rounded-xl"><strong class="text-yellow-700 dark:text-yellow-400"><i class="fas fa-triangle-exclamation mr-1"></i> Kesalahan umum:</strong> ${t.salah}</div>
+                        <div class="bg-red-50 dark:bg-gray-800 p-3 rounded-xl"><strong class="text-red-600 dark:text-red-400"><i class="fas fa-helmet-safety mr-1"></i> Keselamatan:</strong> ${t.aman}</div>
+                    </div>`);
+            },
+            checkAlatMatch() {
+                let ok = 0, filled = 0;
+                TOOLS.forEach((t, i) => {
+                    const v = $(`am-${i}`).value; const fb = $(`am-fb-${i}`);
+                    if (v === '') { fb.innerHTML = '<span class="text-yellow-600">Belum dipilih.</span>'; return; }
+                    filled++;
+                    if (parseInt(v) === i) { ok++; fb.innerHTML = `<span class="text-green-600">✅ Benar: ${t.nama}.</span>`; }
+                    else { fb.innerHTML = `<span class="text-red-500">❌ Kurang tepat. Perhatikan kata kunci pada fungsinya dan bandingkan dengan kartu alat di atas.</span>`; }
+                });
+                const r = $('am-result');
+                if (filled < TOOLS.length) { playSound('wrong'); r.innerHTML = `<span class="text-yellow-600">Lengkapi semua pilihan dulu (${filled}/${TOOLS.length}).</span>`; return; }
+                if (ok === TOOLS.length) { playSound('win'); initConfetti(); r.innerHTML = '<span class="text-green-600">🎉 Semua pasangan benar!</span>'; this.markDone('alatMatch'); }
+                else { playSound('wrong'); r.innerHTML = `<span class="text-red-500">Benar ${ok} dari ${TOOLS.length}. Perbaiki yang salah lalu periksa lagi.</span>`; }
+            },
+
+            // ============= KONEKTOR & PIN =============
+            renderKonektor() {
+                return `
+                <div class="fade-in space-y-8">
+                    ${this.h2('fa-plug', 'Konektor 8P8C (RJ45) dan Pin')}
+                    <div class="glass p-6 rounded-2xl space-y-3">
+                        <p>Konektor modular <strong>8P8C</strong> (8 posisi, 8 kontak) lazim disebut <strong>RJ45</strong> dalam praktik Ethernet. Konektor ini dipasang di ujung kabel UTP agar kabel dapat dicolokkan ke port perangkat.</p>
+                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700 dark:text-gray-300">
+                            <li><strong>Fungsi:</strong> menghubungkan 8 konduktor kabel ke 8 kontak di port.</li>
+                            <li><strong>Delapan posisi kontak:</strong> bernomor 1 sampai 8.</li>
+                            <li><strong>Hubungan pin dan konduktor:</strong> setiap konduktor menempati satu jalur dan menyentuh satu kontak.</li>
+                            <li><strong>Urutan warna harus benar</strong> agar pin di kedua ujung cocok dengan rencana dan pasangan terpilin tetap tepat.</li>
+                            <li><strong>Antar ujung kabel:</strong> pin n di ujung A berhubungan dengan pin tertentu di ujung B (straight: n ke n; crossover klasik: 1↔3, 2↔6).</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-3 text-center">Ilustrasi Konektor dan Pin Interaktif</h3>
+                        <div class="flex gap-3 justify-center mb-4">
+                            <button onclick="app.setPlugStd('A')" id="plug-a" class="tab-btn glass py-2 px-6 rounded-full font-semibold transition">T568A</button>
+                            <button onclick="app.setPlugStd('B')" id="plug-b" class="tab-btn glass py-2 px-6 rounded-full font-semibold transition">T568B</button>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6 items-center">
+                            <div id="plug-svg" class="flex justify-center"></div>
+                            <div>
+                                <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 p-3 rounded-r-xl text-sm mb-3">
+                                    <strong>Orientasi pada gambar:</strong> konektor dilihat dari sisi <strong>kontak logam (emas)</strong>. Ujung kontak yang masuk ke port berada di <strong>atas gambar</strong>, kabel masuk dari <strong>bawah</strong>, dan <strong>klip (latch) berada di sisi belakang/bawah konektor sehingga tidak terlihat</strong>. Dengan orientasi ini, pin 1 berada di <strong>sisi kiri gambar</strong>. Jika konektor Anda diputar, pin 1 tidak lagi di kiri; cocokkan dulu dengan posisi klip dan kontak, bukan sekadar membaca kiri ke kanan.
+                                </div>
+                                <div id="pin-info" class="bg-blue-50 dark:bg-gray-800 p-4 rounded-xl text-sm min-h-[110px]">Klik salah satu pin pada gambar untuk melihat nomor, warna menurut standar yang dipilih, pasangan, dan fungsinya.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${this.simpleQ('Pasangan kontak apa yang dipakai untuk Ethernet 10/100 (kirim dan terima)?',
+                        ['Pin 1, 2, 3, dan 6', 'Pin 4, 5, 7, dan 8', 'Hanya pin 1 dan 8', 'Semua pin tidak dipakai'], 0,
+                        'Benar! Ethernet 10/100 memakai pin 1, 2 (kirim) dan 3, 6 (terima). Gigabit memakai keempat pasang.',
+                        ['', 'Pin tersebut dipakai Gigabit, bukan 10/100.', 'Pin 1 dan 8 saja tidak cukup.', 'Pin tetap dipakai.'], 'pinCheck')}
+                    ${this.miniQuiz('pin')}
+                </div>`;
+            },
+            initKonektor() { this.plugStd = 'B'; this.plugSel = null; this.drawPlug(); },
+            setPlugStd(s) { playSound('click'); this.plugStd = s; this.drawPlug(); this.plugSel !== null && this.showPin(this.plugSel); },
+            drawPlug() {
+                const seq = STD[this.plugStd];
+                $('plug-a').classList.toggle('active-tab', this.plugStd === 'A');
+                $('plug-b').classList.toggle('active-tab', this.plugStd === 'B');
+                const pats = ['Putih-Hijau', 'Putih-Orange', 'Putih-Biru', 'Putih-Cokelat'].map(n => `<pattern id="pt-${n}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="${COLORS[n].base}"/><rect width="4" height="8" fill="#fff"/></pattern>`).join('');
+                const fill = (n) => COLORS[n].stripe ? `url(#pt-${n})` : COLORS[n].base;
+                let g = '';
+                seq.forEach((n, i) => {
+                    const x = 52 + i * 31;
+                    const sel = this.plugSel === i;
+                    g += `<g style="cursor:pointer" onclick="app.showPin(${i})">
+                        <rect x="${x}" y="40" width="20" height="50" rx="3" fill="#d4a017" stroke="#92400e" ${sel ? 'stroke-width="3"' : ''}/>
+                        <circle cx="${x + 10}" cy="106" r="11" fill="${sel ? '#2563eb' : '#334155'}"/>
+                        <text x="${x + 10}" y="111" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${i + 1}</text>
+                        <rect x="${x}" y="122" width="20" height="70" rx="6" fill="${fill(n)}" stroke="${sel ? '#2563eb' : '#334155'}" stroke-width="${sel ? 3.5 : 1.5}"/></g>`;
+                });
+                $('plug-svg').innerHTML = `<svg viewBox="0 0 360 250" class="w-full max-w-sm" xmlns="http://www.w3.org/2000/svg"><defs>${pats}</defs>
+                    <text x="180" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">▲ UJUNG KONTAK (masuk ke port)</text>
+                    <rect x="36" y="26" width="288" height="180" rx="12" fill="#e2e8f0" fill-opacity=".55" stroke="#64748b" stroke-width="2"/>
+                    ${g}
+                    <rect x="130" y="206" width="100" height="30" rx="4" fill="#94a3b8"/>
+                    <text x="180" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Kabel masuk ▼</text>
+                    <text x="180" y="246" text-anchor="middle" font-size="10" fill="currentColor">Klip (latch) di sisi belakang, tidak terlihat. Pin 1 di kiri.</text></svg>`;
+            },
+            showPin(i) {
+                playSound('click');
+                this.plugSel = i; this.drawPlug();
+                const n = STD[this.plugStd][i];
+                const fam = n.includes('Hijau') ? 'Hijau' : n.includes('Orange') ? 'Orange' : n.includes('Biru') ? 'Biru' : 'Cokelat';
+                const partner = n.startsWith('Putih-') ? n.replace('Putih-', '') : 'Putih-' + n;
+                $('pin-info').innerHTML = `<div class="flex items-center gap-3 mb-2"><div style="width:90px">${chip(n, '')}</div><div><p class="font-bold">Pin ${i + 1}: ${n}</p><p class="text-xs text-gray-500">Standar T568${this.plugStd} · Pasangan ${fam}</p></div></div>
+                    <p><strong>Pasangan terpilin:</strong> ${n} berpasangan dengan ${partner}.</p>
+                    <p><strong>Fungsi umum:</strong> ${PIN_FN[i + 1]}.</p>
+                    <p class="text-xs mt-2 text-gray-500">Urutan (pin 1–8): ${seq_text(this.plugStd)}</p>`;
+            },
+
+            // ============= STANDAR T568A/B =============
+            stdTable(s) {
+                return `<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2 mb-3">${STD[s].map((c, i) => `<div><p class="text-center text-xs font-bold mb-1">Pin ${i + 1}</p>${chip(c)}</div>`).join('')}</div>
+                <div class="overflow-x-auto"><table class="w-full text-sm text-left border-collapse min-w-[320px]"><thead><tr class="border-b-2 border-primary"><th class="p-2">Pin</th><th class="p-2">Warna T568${s}</th></tr></thead><tbody class="divide-y dark:divide-gray-700">${STD[s].map((c, i) => `<tr><td class="p-2 font-semibold">${i + 1}</td><td class="p-2">${c}</td></tr>`).join('')}</tbody></table></div>`;
+            },
+            stdSimHTML(s) {
+                return `<div class="glass-panel p-6 rounded-2xl border-t-4 border-purple-500">
+                    <h3 class="font-bold text-lg mb-1 text-center">🎮 Simulasi T568${s}: Susun Delapan Warna</h3>
+                    <p class="text-sm text-center text-gray-500 dark:text-gray-400 mb-4">Pilih warna untuk setiap pin, lalu tekan Periksa. Kunci jawaban baru ditampilkan setelah kamu mencoba.</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<div><label class="text-xs font-bold">Pin ${i + 1}</label>${this.colorSelect(`ss-${s}-${i}`, '', `ss-${s}-sw-${i}`)}<div id="ss-${s}-fb-${i}" class="text-[11px] mt-1 min-h-[1rem]"></div></div>`).join('')}</div>
+                    <div class="flex justify-center gap-3 mt-4"><button onclick="app.checkStdSim('${s}')" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full shadow-md">Periksa Jawaban</button><button onclick="app.resetStdSim('${s}')" class="bg-gray-200 dark:bg-gray-700 py-2 px-6 rounded-full shadow-md">Ulangi</button></div>
+                    <p class="text-center font-bold mt-3" id="ss-${s}-score">Posisi benar: 0 / 8</p>
+                    <div id="ss-${s}-res" class="mt-3"></div></div>`;
+            },
+            checkStdSim(s) {
+                const vals = [0, 1, 2, 3, 4, 5, 6, 7].map(i => $(`ss-${s}-${i}`).value);
+                if (vals.some(v => !v)) { playSound('wrong'); $(`ss-${s}-res`).innerHTML = '<p class="text-center text-yellow-600 font-semibold">Pilih warna untuk semua pin terlebih dulu.</p>'; return; }
+                let ok = 0;
+                vals.forEach((v, i) => {
+                    const good = v === STD[s][i]; if (good) ok++;
+                    $(`ss-${s}-fb-${i}`).innerHTML = good ? '<span class="text-green-600">✅ benar</span>' : `<span class="text-red-500">❌ pin ${i + 1} belum sesuai T568${s}</span>`;
+                });
+                $(`ss-${s}-score`).innerText = `Posisi benar: ${ok} / 8`;
+                const explain = s === 'A' ? 'Pada T568A pasangan hijau berada di pin 1–2 dan pasangan orange di pin 3 dan 6.' : 'Pada T568B pasangan orange berada di pin 1–2 dan pasangan hijau di pin 3 dan 6.';
+                $(`ss-${s}-res`).innerHTML = `<div class="bg-blue-50 dark:bg-gray-800 p-4 rounded-xl"><p class="font-semibold mb-2">Urutan yang benar untuk T568${s}:</p><div class="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-2">${STD[s].map((c, i) => `<div><p class="text-center text-[10px] font-bold">${i + 1}</p>${chip(c)}</div>`).join('')}</div><p class="text-sm">${explain} Pasangan biru (4,5) dan cokelat (7,8) tidak berubah.</p></div>`;
+                if (ok === 8) { playSound('win'); initConfetti(); this.markDone('sim' + s); } else playSound('wrong');
+            },
+            resetStdSim(s) {
+                playSound('click');
+                [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => { $(`ss-${s}-${i}`).value = ''; $(`ss-${s}-sw-${i}`).style.background = 'transparent'; $(`ss-${s}-fb-${i}`).innerHTML = ''; });
+                $(`ss-${s}-score`).innerText = 'Posisi benar: 0 / 8'; $(`ss-${s}-res`).innerHTML = '';
+            },
+            renderStandar() {
+                return `
+                <div class="fade-in space-y-8">
+                    ${this.h2('fa-palette', 'Standar T568A')}
+                    <div class="glass p-6 rounded-2xl space-y-3">
+                        <p><strong>T568A</strong> adalah salah satu standar susunan warna konduktor pada terminasi kabel twisted pair.</p>
+                        ${this.stdTable('A')}
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong>Mengapa urutan perlu diikuti?</strong> Agar tiap pin terhubung ke konduktor dan pasangan yang direncanakan, sehingga kedua ujung konsisten.</div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong>Membaca nomor pin:</strong> pin 1 sampai 8 dibaca dari sisi pin 1 sesuai orientasi pada halaman Konektor &amp; Pin.</div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong>Solid vs putih bergaris:</strong> Hijau, Orange, Biru, Cokelat berwarna penuh; konduktor "Putih-…" berwarna putih dengan garis warna pasangannya (pada gambar ditampilkan bergaris).</div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong>Jaga pilinan:</strong> pertahankan pilinan sedekat mungkin dengan titik terminasi sesuai praktik pemasangan yang baik.</div>
+                        </div>
+                    </div>
+                    ${this.stdSimHTML('A')}
+                    ${this.miniQuiz('t568a')}
+
+                    ${this.h2('fa-palette', 'Standar T568B')}
+                    <div class="glass p-6 rounded-2xl space-y-3">
+                        <p><strong>T568B</strong> adalah standar susunan warna yang juga banyak digunakan pada kabel Ethernet. Visualnya konsisten dengan T568A.</p>
+                        ${this.stdTable('B')}
+                    </div>
+                    ${this.stdSimHTML('B')}
+
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-3 text-center">Perbandingan T568A dan T568B</h3>
+                        <div class="text-center mb-4"><button onclick="app.compareStd()" class="bg-primary hover:bg-primaryDark text-white font-bold py-2 px-8 rounded-full shadow-md">Bandingkan Standar</button></div>
+                        <div id="std-compare" class="hidden">
+                            <div class="grid grid-cols-[3rem_1fr_1fr] gap-2 items-center text-xs mb-2 font-bold text-center"><span>Pin</span><span>T568A</span><span>T568B</span></div>
+                            ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<div class="grid grid-cols-[3rem_1fr_1fr] gap-2 items-center mb-1"><span class="text-center font-bold">${i + 1}</span><div class="${STD.A[i] !== STD.B[i] ? 'ring-2 ring-yellow-400 rounded-xl' : ''}">${chip(STD.A[i])}</div><div class="${STD.A[i] !== STD.B[i] ? 'ring-2 ring-yellow-400 rounded-xl' : ''}">${chip(STD.B[i])}</div></div>`).join('')}
+                            <p class="text-xs text-gray-500 mt-2">Bingkai kuning menandai pin yang berbeda (1, 2, 3, dan 6).</p>
+                        </div>
+                        <div class="overflow-x-auto mt-4"><table class="w-full text-sm text-left border-collapse min-w-[420px]"><thead><tr class="border-b-2 border-primary"><th class="p-3">Aspek</th><th class="p-3">T568A</th><th class="p-3">T568B</th></tr></thead><tbody class="divide-y dark:divide-gray-700">
+                            <tr><td class="p-3 font-semibold">Pin 1–2</td><td class="p-3">Pasangan hijau</td><td class="p-3">Pasangan orange</td></tr>
+                            <tr><td class="p-3 font-semibold">Pin 3 dan 6</td><td class="p-3">Pasangan orange</td><td class="p-3">Pasangan hijau</td></tr>
+                            <tr><td class="p-3 font-semibold">Pin 4–5</td><td class="p-3">Biru (sama)</td><td class="p-3">Biru (sama)</td></tr>
+                            <tr><td class="p-3 font-semibold">Pin 7–8</td><td class="p-3">Cokelat (sama)</td><td class="p-3">Cokelat (sama)</td></tr>
+                        </tbody></table></div>
+                        <p class="text-sm mt-3">Perbedaan utama kedua standar adalah <strong>pertukaran posisi pasangan hijau dan orange</strong>, sedangkan pasangan biru dan cokelat tetap pada posisi yang sama. Kedua standar sama-sama valid jika diterapkan sesuai ketentuan dan konsisten dengan kebutuhan pemasangan.</p>
+                    </div>
+                    ${this.miniQuiz('t568b')}
+                </div>`;
+            },
+            compareStd() { playSound('click'); $('std-compare').classList.remove('hidden'); },
+
+            // ============= STRAIGHT & CROSSOVER =============
+            cableSimHTML(k) {
+                return `<div class="glass-panel p-6 rounded-2xl border-t-4 border-purple-500">
+                    <h3 class="font-bold text-lg mb-2 text-center">🎮 Simulasi ${k === 'st' ? 'Straight' : 'Crossover'}</h3>
+                    <p id="${k}-target" class="text-center text-sm font-semibold bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-xl mb-4"></p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <div class="text-center"><p class="font-bold mb-1">UJUNG A</p><select id="${k}-A" onchange="app.updateCable('${k}')" class="p-2 rounded-xl"><option value="">— pilih —</option><option value="A">T568A</option><option value="B">T568B</option></select></div>
+                        <i class="fas fa-arrows-left-right text-2xl text-primary"></i>
+                        <div class="text-center"><p class="font-bold mb-1">UJUNG B</p><select id="${k}-B" onchange="app.updateCable('${k}')" class="p-2 rounded-xl"><option value="">— pilih —</option><option value="A">T568A</option><option value="B">T568B</option></select></div>
+                    </div>
+                    <div id="${k}-out" class="mt-5"></div>
+                    <div class="text-center mt-3"><button onclick="app.checkCableTarget('${k}')" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full shadow-md">Periksa Tantangan</button></div>
+                    <div id="${k}-chk" class="mt-3"></div></div>`;
+            },
+            renderKabel() {
+                return `
+                <div class="fade-in space-y-8">
+                    ${this.h2('fa-arrows-left-right', 'Kabel Straight')}
+                    <div class="glass p-6 rounded-2xl space-y-3">
+                        <p><strong>Kabel straight</strong> menggunakan standar terminasi yang <strong>sama pada kedua ujungnya</strong>: Ujung A T568A dengan Ujung B T568A, atau T568B dengan T568B.</p>
+                        <div class="flex items-center justify-center gap-2 flex-wrap">
+                            <div class="glass p-3 rounded-xl text-center w-28"><i class="fas fa-laptop text-2xl text-primary mb-1"></i><p class="text-xs font-bold">Perangkat A</p></div>
+                            <div class="conn-line w-8 md:w-14"></div><div class="text-xs font-bold text-accent">Kabel Straight</div><div class="conn-line w-8 md:w-14"></div>
+                            <div class="glass p-3 rounded-xl text-center w-28"><i class="fas fa-network-wired text-2xl text-primary mb-1"></i><p class="text-xs font-bold">Perangkat B</p></div>
+                        </div>
+                        <p class="text-sm">Contoh penggunaan umum: komputer ke switch atau perangkat Ethernet ke switch. Catatan: perangkat modern umumnya mendukung <strong>Auto MDI-X</strong>, sehingga kebutuhan jenis kabel dapat bergantung pada perangkat yang dihubungkan.</p>
+                    </div>
+                    ${this.cableSimHTML('st')}
+
+                    ${this.h2('fa-shuffle', 'Kabel Crossover')}
+                    <div class="glass p-6 rounded-2xl space-y-3">
+                        <p>Dalam susunan klasik kabel crossover Ethernet 10/100BASE-T, satu ujung memakai <strong>T568A</strong> dan ujung lainnya <strong>T568B</strong>, sehingga pasangan transmit dan receive dipertukarkan (pin 1↔3 dan 2↔6).</p>
+                        <p class="text-sm">Penggunaan klasik: menghubungkan perangkat sejenis (misalnya PC ke PC atau switch ke switch) yang <strong>tidak mendukung Auto MDI-X</strong>.</p>
+                        <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 p-3 rounded-r-xl text-sm"><strong>Catatan teknis:</strong> tidak semua perangkat modern wajib memakai crossover untuk menghubungkan perangkat sejenis. Auto MDI-X pada banyak perangkat modern dapat menghilangkan kebutuhan crossover dalam penggunaan normal.</div>
+                    </div>
+                    ${this.cableSimHTML('cx')}
+
+                    ${this.h2('fa-table', 'Perbandingan Straight dan Crossover', false)}
+                    <div class="glass p-4 md:p-6 rounded-2xl overflow-x-auto">
+                        <p class="text-xs text-gray-500 mb-2">Klik sebuah baris untuk melihat penjelasan.</p>
+                        <table class="w-full text-sm text-left border-collapse min-w-[560px]"><thead><tr class="border-b-2 border-primary"><th class="p-3">Aspek</th><th class="p-3">Straight</th><th class="p-3">Crossover</th></tr></thead><tbody class="divide-y dark:divide-gray-700">
+                            ${[
+                                ['Standar ujung A dan B', 'Sama', 'Berbeda', 'Straight memakai standar yang sama di kedua ujung; crossover klasik memakai T568A di satu ujung dan T568B di ujung lain.'],
+                                ['Contoh susunan', 'A-A atau B-B', 'A-B atau B-A', 'Kombinasi kedua ujung menentukan klasifikasi kabel.'],
+                                ['Penggunaan klasik', 'Perangkat berbeda jenis', 'Perangkat sejenis tertentu', 'Contoh klasik: PC–switch untuk straight; PC–PC atau switch–switch untuk crossover.'],
+                                ['Dukungan perangkat modern', 'Umum digunakan', 'Bisa tidak diperlukan jika ada Auto MDI-X', 'Auto MDI-X menyesuaikan pasangan kirim/terima secara otomatis pada banyak perangkat modern.']
+                            ].map((r, i) => `<tr class="cursor-pointer hover:bg-blue-50 dark:hover:bg-gray-800" onclick="document.getElementById('cmp-${i}').classList.toggle('hidden');playSound('click')"><td class="p-3 font-semibold">${r[0]} <i class="fas fa-circle-info text-primary text-xs"></i></td><td class="p-3">${r[1]}</td><td class="p-3">${r[2]}</td></tr><tr id="cmp-${i}" class="hidden"><td colspan="3" class="p-3 bg-blue-50 dark:bg-gray-800 text-xs">${r[3]}</td></tr>`).join('')}
+                        </tbody></table>
+                    </div>
+                    ${this.miniQuiz('kabel')}
+                </div>`;
+            },
+            initKabel() {
+                this.ct = {
+                    st: { std: Math.random() < 0.5 ? 'A' : 'B' },
+                    cx: { std: Math.random() < 0.5 ? 'A' : 'B' }
+                };
+                $('st-target').innerHTML = `🎯 Tantangan: buat kabel <strong>STRAIGHT</strong> dengan <strong>T568${this.ct.st.std}</strong> di kedua ujung.`;
+                $('cx-target').innerHTML = `🎯 Tantangan: buat kabel <strong>CROSSOVER</strong> dengan <strong>Ujung A = T568${this.ct.cx.std}</strong>.`;
+                this.updateCable('st'); this.updateCable('cx');
+            },
+            updateCable(k) {
+                const a = $(`${k}-A`).value, b = $(`${k}-B`).value, out = $(`${k}-out`);
+                if (!a || !b) { out.innerHTML = '<p class="text-sm text-gray-500 text-center">Pilih standar untuk kedua ujung.</p>'; return; }
+                const A = STD[a], B = STD[b], map = mapEnds(A, B);
+                const straight = a === b;
+                const svgH = 8 * 26 + 16;
+                let lines = '', dotsL = '', dotsR = '';
+                A.forEach((c, i) => {
+                    const yL = 14 + i * 26, j = map[i] - 1, yR = 14 + j * 26, col = COLORS[c].base;
+                    lines += `<line x1="70" y1="${yL}" x2="250" y2="${yR}" stroke="${col}" stroke-width="3" ${COLORS[c].stripe ? 'stroke-dasharray="7 4"' : ''}/>`;
+                    dotsL += `<circle cx="70" cy="${yL}" r="8" fill="${col}" stroke="#fff"/><text x="50" y="${yL + 4}" text-anchor="end" font-size="11" fill="currentColor" font-weight="700">${i + 1}</text>`;
+                    dotsR += `<circle cx="250" cy="${14 + i * 26}" r="8" fill="${COLORS[B[i]].base}" stroke="#fff"/><text x="270" y="${18 + i * 26}" font-size="11" fill="currentColor" font-weight="700">${i + 1}</text>`;
+                });
+                const rows = A.map((c, i) => `<tr><td class="p-1 font-semibold">${i + 1}</td><td class="p-1">${c}</td><td class="p-1">→ pin ${map[i]}</td></tr>`).join('');
+                const reason = straight
+                    ? `Kedua ujung memakai standar yang sama (T568${a} – T568${b}), sehingga setiap pin ujung A terhubung ke pin bernomor sama di ujung B.`
+                    : `Kedua ujung memakai standar berbeda (T568${a} – T568${b}). Pasangan hijau dan orange bertukar posisi, sehingga pin 1↔3 dan 2↔6 saling bersilangan.`;
+                out.innerHTML = `<div class="grid md:grid-cols-2 gap-4 items-start">
+                    <div><div class="grid grid-cols-2 gap-3 mb-3"><div><p class="text-center text-xs font-bold mb-1">Ujung A (T568${a})</p><div class="space-y-1">${A.map((c, i) => `<div class="flex items-center gap-1"><span class="text-xs font-bold w-3">${i + 1}</span><div class="flex-1">${chip(c)}</div></div>`).join('')}</div></div>
+                        <div><p class="text-center text-xs font-bold mb-1">Ujung B (T568${b})</p><div class="space-y-1">${B.map((c, i) => `<div class="flex items-center gap-1"><span class="text-xs font-bold w-3">${i + 1}</span><div class="flex-1">${chip(c)}</div></div>`).join('')}</div></div></div></div>
+                    <div><svg viewBox="0 0 320 ${svgH}" class="w-full max-w-xs mx-auto" xmlns="http://www.w3.org/2000/svg">${lines}${dotsL}${dotsR}</svg>
+                        <p class="text-[11px] text-center text-gray-500">Garis menghubungkan konduktor berwarna sama dari ujung A ke ujung B.</p></div></div>
+                    <div class="mt-4 p-4 rounded-xl ${straight ? 'bg-green-50 dark:bg-green-900/30 border-accent' : 'bg-blue-50 dark:bg-blue-900/30 border-primary'} border-l-4">
+                        <p class="font-bold">Jenis kabel: ${straight ? 'STRAIGHT' : 'CROSSOVER'}</p><p class="text-sm">${reason}</p>
+                        <details class="text-xs mt-2"><summary class="cursor-pointer font-semibold">Lihat tabel hubungan pin</summary><table class="mt-2"><thead><tr><th class="p-1 text-left">Pin A</th><th class="p-1 text-left">Warna</th><th class="p-1 text-left">Terhubung ke</th></tr></thead><tbody>${rows}</tbody></table></details>
+                        <p class="text-xs mt-2 text-gray-600 dark:text-gray-300">${straight ? 'Cocok untuk perangkat berbeda jenis (mis. PC ke switch).' : 'Pada praktik klasik dipakai untuk perangkat sejenis tanpa Auto MDI-X; banyak perangkat modern tidak lagi memerlukannya.'}</p></div>`;
+            },
+            checkCableTarget(k) {
+                const a = $(`${k}-A`).value, b = $(`${k}-B`).value, std = this.ct[k].std, chk = $(`${k}-chk`);
+                if (!a || !b) { chk.innerHTML = '<p class="text-center text-yellow-600 text-sm font-semibold">Pilih kedua ujung dulu.</p>'; return; }
+                let ok;
+                if (k === 'st') ok = a === std && b === std; else ok = a === std && b !== std;
+                if (ok) {
+                    playSound('win'); initConfetti();
+                    chk.innerHTML = `<div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-3 rounded-r-xl text-sm">✅ Tepat! ${k === 'st' ? `Straight berarti standar sama di kedua ujung (T568${std} – T568${std}).` : `Crossover berarti standar berbeda: T568${a} di ujung A dan T568${b} di ujung B.`}</div>`;
+                    this.markDone(k === 'st' ? 'simStraight' : 'simCross');
+                } else {
+                    playSound('wrong');
+                    chk.innerHTML = `<div class="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 p-3 rounded-r-xl text-sm">❌ Belum sesuai tantangan. Kombinasimu menghasilkan <strong>${a === b ? 'straight' : 'crossover'}</strong> (T568${a} – T568${b}). ${k === 'st' ? 'Straight memerlukan standar yang sama pada kedua ujung dan sesuai standar yang diminta.' : 'Crossover memerlukan ujung A sesuai yang diminta dan ujung B memakai standar yang berbeda.'}</div>`;
+                }
+            },
+
+            // ============= CRIMPING =============
+            renderCrimping() {
+                return `
+                <div class="fade-in space-y-8">
+                    ${this.h2('fa-hammer', 'Praktik Virtual: Membuat Kabel LAN')}
+                    <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 p-4 rounded-r-xl text-sm"><i class="fas fa-triangle-exclamation text-yellow-600 mr-1"></i> <strong>Penting:</strong> simulasi virtual tidak sama dengan praktik fisik. Keterampilan motorik crimping tetap harus dilatih menggunakan alat dan kabel nyata dengan pengawasan guru.</div>
+                    <div class="glass p-6 rounded-2xl">
+                        <div class="flex justify-between items-center mb-2 text-sm"><span class="font-bold" id="cs-count"></span><span id="cs-pct" class="text-gray-500"></span></div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 mb-5"><div id="cs-bar" class="bg-accent h-2.5 rounded-full transition-all" style="width:0%"></div></div>
+                        <div id="cs-area"></div>
+                        <div class="flex justify-between mt-5"><button onclick="app.csMove(-1)" class="bg-gray-200 dark:bg-gray-700 py-2 px-6 rounded-full shadow-md"><i class="fas fa-arrow-left mr-1"></i> Langkah Sebelumnya</button><button onclick="app.csMove(1)" class="bg-primary hover:bg-primaryDark text-white py-2 px-6 rounded-full shadow-md">Langkah Berikutnya <i class="fas fa-arrow-right ml-1"></i></button></div>
+                    </div>
+
+                    ${this.h2('fa-flask-vial', 'Simulasi Virtual Crimping')}
+                    <p class="text-sm text-gray-600 dark:text-gray-300">Skenario: kamu diminta membuat <strong>kabel straight</strong> dengan standar <strong>T568B pada kedua ujung</strong> untuk menghubungkan PC lab ke switch. Pilihanmu memengaruhi hasil dan akan dibawa ke simulasi LAN Tester.</p>
+                    <div class="glass p-6 rounded-2xl"><div id="crimp-sim"></div></div>
+                    ${this.miniQuiz('crimping')}
+                </div>`;
+            },
+            initCrimping() {
+                this.cs = 0; this.renderCS();
+                if (!this.crimp) this.crimp = { stage: 1, type: null, stdA: null, stdB: null, A: Array(8).fill(''), B: Array(8).fill(''), crimping: false, ok: false };
+                this.renderCrimp();
+            },
+            renderCS() {
+                const s = CRIMP_STEPS[this.cs];
+                $('cs-count').innerText = `Langkah ${this.cs + 1} dari ${CRIMP_STEPS.length}`;
+                const pct = Math.round((this.cs + 1) / CRIMP_STEPS.length * 100);
+                $('cs-pct').innerText = pct + '%'; $('cs-bar').style.width = pct + '%';
+                $('cs-area').innerHTML = `<div class="grid md:grid-cols-[9rem_1fr] gap-4">
+                    <div class="flex flex-col items-center"><div class="w-28 h-28 rounded-2xl flex items-center justify-center shadow-lg" style="background:${s.color}22"><i class="fas ${s.icon} text-5xl" style="color:${s.color}"></i></div><p class="text-4xl font-black mt-2" style="color:${s.color}">${this.cs + 1}</p></div>
+                    <div class="space-y-2 text-sm"><h3 class="text-xl font-bold">${s.t}</h3><p>${s.d}</p>
+                    ${s.showChips ? `<div class="grid grid-cols-4 sm:grid-cols-8 gap-1">${STD.B.map((c, i) => `<div><p class="text-[10px] text-center font-bold">${i + 1}</p>${chip(c)}</div>`).join('')}</div><p class="text-[11px] text-gray-500">Contoh urutan T568B. Untuk T568A lihat halaman standar.</p>` : ''}
+                    <div class="bg-red-50 dark:bg-gray-800 p-3 rounded-xl"><strong class="text-red-600 dark:text-red-400">⚠ Kesalahan umum:</strong> ${s.salah}</div>
+                    <div class="bg-green-50 dark:bg-gray-800 p-3 rounded-xl"><strong class="text-green-600 dark:text-green-400">💡 Tips praktik:</strong> ${s.tip}</div></div></div>`;
+                if (this.cs === CRIMP_STEPS.length - 1) this.markDone('crimpSteps');
+            },
+            csMove(d) {
+                playSound('click');
+                this.cs = Math.max(0, Math.min(CRIMP_STEPS.length - 1, this.cs + d));
+                this.renderCS();
+            },
+            crimpReset() { playSound('click'); this.crimp = { stage: 1, type: null, stdA: null, stdB: null, A: Array(8).fill(''), B: Array(8).fill(''), crimping: false, ok: false }; this.renderCrimp(); },
+            crimpSet(k, v) {
+                playSound('click'); const c = this.crimp;
+                if (k === 'type') { c.type = v; c.stage = 2; }
+                if (k === 'stdA') { c.stdA = v; c.stage = 3; }
+                if (k === 'stdB') { c.stdB = v; c.stage = 4; }
+                this.renderCrimp();
+            },
+            crimpArr(end, i, v) { this.crimp[end][i] = v; },
+            crimpNext(from) {
+                const c = this.crimp;
+                if (from === 4 || from === 5) {
+                    const arr = from === 4 ? c.A : c.B;
+                    if (arr.some(x => !x)) { playSound('wrong'); this.toast('Lengkapi 8 warna dulu'); return; }
+                }
+                playSound('click'); c.stage = from + 1; this.renderCrimp();
+            },
+            doCrimp() {
+                const c = this.crimp; c.crimping = true; this.renderCrimp();
+                setTimeout(() => { const b = document.querySelector('.crimp-bar > div'); if (b) b.style.width = '100%'; }, 50);
+                playSound('click');
+                setTimeout(() => { c.crimping = false; c.stage = 8; this.renderCrimp(); }, 1400);
+            },
+            crimpEval() {
+                const c = this.crimp;
+                const okA = c.A.every((x, i) => x === STD[c.stdA][i]);
+                const okB = c.B.every((x, i) => x === STD[c.stdB][i]);
+                const typeOk = c.type === 'straight' ? c.stdA === c.stdB : c.stdA !== c.stdB;
+                const scenarioOk = c.type === 'straight' && c.stdA === 'B' && c.stdB === 'B' && okA && okB;
+                return { okA, okB, typeOk, scenarioOk };
+            },
+            renderCrimp() {
+                const c = this.crimp, el = $('crimp-sim'); if (!el) return;
+                const labels = ['Jenis', 'Std A', 'Std B', 'Warna A', 'Warna B', 'Periksa', 'Crimping', 'Hasil'];
+                const nav = `<div class="flex flex-wrap justify-center gap-1 mb-4">${labels.map((l, i) => `<span class="text-[11px] px-2 py-1 rounded-full ${i + 1 === c.stage ? 'bg-primary text-white font-bold' : (i + 1 < c.stage ? 'bg-accent text-white' : 'bg-gray-200 dark:bg-gray-700')}">${i + 1}. ${l}</span>`).join('')}</div>`;
+                const stdBtns = (fn) => `<div class="grid grid-cols-2 gap-3 max-w-md mx-auto"><button onclick="app.crimpSet('${fn}','A')" class="glass-panel p-4 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700">T568A</button><button onclick="app.crimpSet('${fn}','B')" class="glass-panel p-4 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700">T568B</button></div>`;
+                const arrange = (end) => `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<div><label class="text-xs font-bold">Pin ${i + 1}</label>${this.colorSelect(`cr-${end}-${i}`, `app.crimpArr('${end}',${i},this.value)`, `cr-${end}-sw-${i}`)}</div>`).join('')}</div>`;
+                let body = '';
+                if (c.stage === 1) body = `<h3 class="font-bold mb-3 text-center">1. Pilih jenis kabel yang akan dibuat</h3><div class="grid grid-cols-2 gap-3 max-w-md mx-auto"><button onclick="app.crimpSet('type','straight')" class="glass-panel p-4 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700">Straight</button><button onclick="app.crimpSet('type','crossover')" class="glass-panel p-4 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700">Crossover</button></div>`;
+                else if (c.stage === 2) body = `${c.type !== 'straight' ? '<p class="text-sm bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-xl mb-3">⚠ Skenario meminta kabel straight. Kamu boleh melanjutkan, tetapi hasil akhirnya tidak akan sesuai kebutuhan skenario.</p>' : ''}<h3 class="font-bold mb-3 text-center">2. Tentukan standar Ujung A</h3>${stdBtns('stdA')}`;
+                else if (c.stage === 3) body = `<h3 class="font-bold mb-3 text-center">3. Tentukan standar Ujung B</h3><p class="text-sm text-center mb-3">Ujung A: T568${c.stdA}. ${c.type === 'straight' ? 'Straight memerlukan standar yang sama.' : 'Crossover memerlukan standar berbeda.'}</p>${stdBtns('stdB')}`;
+                else if (c.stage === 4) body = `<h3 class="font-bold mb-2 text-center">4. Susun warna Ujung A (T568${c.stdA})</h3>${(c.type === 'straight') !== (c.stdA === c.stdB) ? `<p class="text-sm bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-xl mb-3">⚠ Jenis ${c.type} tidak cocok dengan pilihan standar (A: T568${c.stdA}, B: T568${c.stdB}). Hasil akhirnya akan menyimpang dari jenis yang kamu pilih.</p>` : ''}${arrange('A')}<div class="text-center mt-4"><button onclick="app.crimpNext(4)" class="bg-primary text-white py-2 px-6 rounded-full shadow-md">Lanjut ke Ujung B</button></div>`;
+                else if (c.stage === 5) body = `<h3 class="font-bold mb-3 text-center">5. Susun warna Ujung B (T568${c.stdB})</h3>${arrange('B')}<div class="text-center mt-4"><button onclick="app.crimpNext(5)" class="bg-primary text-white py-2 px-6 rounded-full shadow-md">Periksa Kesesuaian</button></div>`;
+                else if (c.stage === 6) {
+                    const ev = this.crimpEval();
+                    const row = (end, arr, std) => arr.map((x, i) => `<tr><td class="p-1 font-semibold">${i + 1}</td><td class="p-1 w-32">${chip(x)}</td><td class="p-1 text-xs">${x === STD[std][i] ? '<span class="text-green-600">✅ sesuai</span>' : `<span class="text-red-500">❌ tidak sesuai T568${std} (seharusnya ${STD[std][i]})</span>`}</td></tr>`).join('');
+                    body = `<h3 class="font-bold mb-3 text-center">6. Memeriksa kesesuaian standar</h3>
+                        <div class="grid md:grid-cols-2 gap-4"><div><p class="font-bold text-sm mb-1">Ujung A — T568${c.stdA}</p><table class="w-full text-sm">${row('A', c.A, c.stdA)}</table></div><div><p class="font-bold text-sm mb-1">Ujung B — T568${c.stdB}</p><table class="w-full text-sm">${row('B', c.B, c.stdB)}</table></div></div>
+                        <div class="mt-4 text-sm space-y-1">
+                            <p>${ev.okA ? '✅' : '❌'} Ujung A ${ev.okA ? 'sesuai' : 'belum sesuai'} dengan T568${c.stdA}.</p>
+                            <p>${ev.okB ? '✅' : '❌'} Ujung B ${ev.okB ? 'sesuai' : 'belum sesuai'} dengan T568${c.stdB}.</p>
+                            <p>${ev.typeOk ? '✅' : '❌'} Jenis ${c.type} ${ev.typeOk ? 'cocok' : 'tidak cocok'} dengan kombinasi standar kedua ujung.</p>
+                            <p>${ev.scenarioOk ? '✅' : '⚠'} Skenario (straight, T568B–T568B): ${ev.scenarioOk ? 'terpenuhi.' : 'belum terpenuhi.'}</p></div>
+                        <div class="flex justify-center gap-3 mt-4"><button onclick="app.crimp.stage=4;app.renderCrimp()" class="bg-gray-200 dark:bg-gray-700 py-2 px-6 rounded-full shadow-md">Perbaiki Susunan</button><button onclick="app.crimpNext(6)" class="bg-primary text-white py-2 px-6 rounded-full shadow-md">Lanjut ke Crimping</button></div>`;
+                } else if (c.stage === 7) body = `<h3 class="font-bold mb-3 text-center">7. Simulasi crimping</h3><p class="text-sm text-center mb-3">Pastikan kabel tidak terhubung ke perangkat aktif dan jari jauh dari area tekan.</p>${c.crimping ? '<div class="crimp-bar max-w-md mx-auto"><div></div></div><p class="text-center text-sm mt-2">Menekan konektor...</p>' : '<div class="text-center"><button onclick="app.doCrimp()" class="bg-accent hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full shadow-md"><i class="fas fa-screwdriver-wrench mr-2"></i> Tekan Tang Crimping</button></div>'}`;
+                else if (c.stage === 8) {
+                    const ev = this.crimpEval();
+                    this.built = { A: [...c.A], B: [...c.B] };
+                    const ready = ev.okA && ev.okB && ev.typeOk;
+                    c.ok = ev.scenarioOk;
+                    if (ev.scenarioOk) { playSound('win'); initConfetti(); this.markDone('crimpSim'); }
+                    body = `<h3 class="font-bold mb-3 text-center">8. Hasil Terminasi</h3>
+                        <div class="${ready ? 'bg-green-50 dark:bg-green-900/30 border-accent' : 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-500'} border-l-4 p-4 rounded-r-xl text-sm">
+                        <p class="font-bold mb-1">${ready ? '✅ Terminasi siap diuji' : '⚠ Terminasi selesai, tetapi ada ketidaksesuaian'}</p>
+                        <p>Jenis: ${c.type} · Ujung A: T568${c.stdA} · Ujung B: T568${c.stdB}</p>
+                        ${ev.scenarioOk ? '<p class="mt-1">Sesuai skenario: straight T568B–T568B. Lanjutkan ke LAN Tester untuk mengujinya.</p>' : `<p class="mt-1">Belum sesuai skenario (straight T568B–T568B).${!ev.okA ? ' Susunan ujung A tidak sesuai standar yang kamu pilih.' : ''}${!ev.okB ? ' Susunan ujung B tidak sesuai standar yang kamu pilih.' : ''}${!ev.typeOk ? ' Kombinasi standar tidak cocok dengan jenis kabel.' : ''} Kabel ini tetap dapat kamu uji untuk melihat akibatnya, atau ulangi untuk memperbaiki.</p>`}</div>
+                        <div class="flex justify-center gap-3 mt-4"><button onclick="app.navigate('tester')" class="bg-primary text-white py-2 px-6 rounded-full shadow-md"><i class="fas fa-gauge mr-1"></i> Lanjut ke LAN Tester</button><button onclick="app.crimpReset()" class="bg-gray-200 dark:bg-gray-700 py-2 px-6 rounded-full shadow-md">Reset Simulasi</button></div>`;
+                }
+                el.innerHTML = nav + body + (c.stage < 8 ? `<div class="text-center mt-4"><button onclick="app.crimpReset()" class="text-xs underline text-gray-500">Mulai ulang simulasi</button></div>` : '');
+                if (c.stage === 4 || c.stage === 5) {
+                    const end = c.stage === 4 ? 'A' : 'B';
+                    c[end].forEach((v, i) => { if (v) { $(`cr-${end}-${i}`).value = v; this.swatch(`cr-${end}-${i}`, `cr-${end}-sw-${i}`); } });
+                }
+            },
+
+            // ============= LAN TESTER =============
+            renderTester() {
+                return `
+                <div class="fade-in space-y-8">
+                    ${this.h2('fa-gauge', 'Mengenal LAN Tester')}
+                    <div class="glass p-6 rounded-2xl space-y-3 text-sm">
+                        <p><strong>LAN Tester</strong> dipakai untuk memeriksa kabel jaringan setelah dirakit. Terdiri dari <strong>unit utama</strong> dan <strong>unit remote</strong>, masing-masing memiliki port untuk memasang ujung kabel dan lampu indikator 1–8.</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><strong>Kontinuitas:</strong> apakah setiap konduktor tersambung dari satu ujung ke ujung lain.</li>
+                            <li><strong>Pemetaan pin:</strong> lampu nomor berapa di remote yang menyala ketika nomor tertentu di unit utama aktif.</li>
+                            <li><strong>Cara membaca:</strong> pada kabel straight normal, lampu 1–8 menyala berurutan di kedua unit dengan nomor yang sama.</li>
+                        </ul>
+                        <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 p-3 rounded-r-xl">LAN Tester sederhana biasanya membantu mendeteksi konduktor terputus, pemetaan pin yang salah, dan beberapa jenis hubungan pendek. Kemampuan mendeteksi split pair atau kesalahan lain bergantung pada jenis alat. Pola lampu dan urutan pemeriksaan dapat berbeda menurut model.</div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-3 text-center">Simulasi Pengujian</h3>
+                        <p class="text-sm text-center text-gray-500 dark:text-gray-400 mb-3">Pilih mode, tekan Mulai Tes, amati lampu, lalu tentukan diagnosismu.</p>
+                        <div class="flex flex-wrap gap-2 justify-center mb-4" id="mode-btns"></div>
+                        <div id="tester-ui"></div>
+                    </div>
+
+                    ${this.h2('fa-magnifying-glass-chart', 'Membaca Hasil LAN Tester')}
+                    <p class="text-sm text-gray-600 dark:text-gray-300">Pelajari diagram pin Ujung A dan Ujung B, lalu pilih diagnosis. Hindari kesimpulan pasti bila gejalanya bisa punya banyak penyebab.</p>
+                    <div class="space-y-5" id="baca-area">${BACA_CASES.map((cs, ci) => this.bacaHTML(cs, ci)).join('')}</div>
+                    ${this.miniQuiz('tester')}
+                </div>`;
+            },
+            mapViewHTML(map) {
+                return `<div class="grid grid-cols-8 gap-1 text-center text-xs">${map.map((m, i) => `<div class="p-1 rounded-lg ${m === i + 1 ? 'bg-green-100 dark:bg-green-900/40' : 'bg-red-100 dark:bg-red-900/40'}"><p class="font-bold">A${i + 1}</p><p>${m === null ? '✖' : '→B' + m}</p></div>`).join('')}</div>`;
+            },
+            bacaHTML(cs, ci) {
+                return `<div class="glass p-5 rounded-2xl" id="baca-${ci}"><h3 class="font-bold mb-1">${cs.judul}</h3><p class="text-sm mb-3"><strong>Gejala:</strong> ${cs.gejala}</p>
+                    ${cs.tidakAdaLampu ? '<div class="grid grid-cols-8 gap-1 mb-3">' + [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<div class="led mx-auto">${n}</div>`).join('') + '</div>' : this.mapViewHTML(cs.map)}
+                    <div class="grid sm:grid-cols-2 gap-2 mt-3">${cs.o.map((o, oi) => `<button onclick="app.answerBaca(${ci},${oi})" class="opt-btn glass-panel p-3 rounded-xl text-left text-sm border-2 border-transparent hover:border-primary">${o}</button>`).join('')}</div>
+                    <div class="baca-fb mt-3 text-sm"></div></div>`;
+            },
+            answerBaca(ci, oi) {
+                const cs = BACA_CASES[ci], box = $(`baca-${ci}`);
+                const btns = box.querySelectorAll('.opt-btn');
+                const ok = oi === cs.a;
+                playSound(ok ? 'correct' : 'wrong');
+                btns.forEach((b, i) => { b.classList.remove('bad'); if (i === oi && !ok) b.classList.add('bad'); if (ok) { b.disabled = true; if (i === cs.a) b.classList.add('ok'); } });
+                box.querySelector('.baca-fb').innerHTML = ok
+                    ? `<div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-3 rounded-r-xl"><p>✅ <strong>Feedback:</strong> ${cs.e}</p><p class="mt-1"><strong>Penyebab yang mungkin:</strong> ${cs.sebab}</p><p class="mt-1"><strong>Pemeriksaan lanjutan:</strong> ${cs.lanjut}</p></div>`
+                    : `<div class="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 p-3 rounded-r-xl">❌ Belum tepat. Perhatikan lagi gejala dan diagram pin, lalu coba pilihan lain.</div>`;
+                if (ok) { this.bacaOK.add(ci); if (this.bacaOK.size === BACA_CASES.length) this.markDone('baca'); }
+            },
+            initTester() {
+                this.tester = { mode: null, timer: null, running: false };
+                const modes = [...Object.keys(TESTER_MODES), 'F'];
+                $('mode-btns').innerHTML = modes.map(m => `<button onclick="app.selectMode('${m}')" id="mb-${m}" class="mode-btn glass py-2 px-4 rounded-xl text-sm font-semibold hover:bg-gray-100 dark:hover:bg-gray-800 transition">${m === 'F' ? 'Mode F — Kabel Buatanmu' : TESTER_MODES[m].nama}</button>`).join('');
+                $('tester-ui').innerHTML = '<p class="text-center text-sm text-gray-500">Pilih salah satu mode di atas.</p>';
+            },
+            selectMode(m) {
+                playSound('click');
+                if (this.tester.timer) { clearInterval(this.tester.timer); this.tester.timer = null; }
+                this.tester = { mode: m, timer: null, running: false };
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('bg-primary', 'text-white'));
+                $(`mb-${m}`).classList.add('bg-primary', 'text-white');
+                const leds = (id) => `<div class="grid grid-cols-8 gap-2">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<div class="led mx-auto" id="${id}-${n}">${n}</div>`).join('')}</div>`;
+                let extra = '';
+                if (m === 'F' && !this.built) extra = '<div class="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-xl text-sm mt-3">Belum ada kabel buatanmu. Selesaikan <button class="underline font-bold" onclick="app.navigate(\'crimping\')">simulasi crimping</button> terlebih dahulu.</div>';
+                $('tester-ui').innerHTML = `<div class="grid md:grid-cols-2 gap-4 mb-4"><div class="tester-unit"><p class="text-xs text-slate-300 font-bold mb-2 text-center">UNIT UTAMA</p>${leds('lm')}</div><div class="tester-unit"><p class="text-xs text-slate-300 font-bold mb-2 text-center">UNIT REMOTE</p>${leds('lr')}</div></div>
+                    <div class="text-center"><button onclick="app.runTest()" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-8 rounded-full shadow-md" ${m === 'F' && !this.built ? 'disabled style="opacity:.5"' : ''}><i class="fas fa-play mr-1"></i> Mulai Tes</button></div>${extra}
+                    <div id="tester-note" class="text-xs text-center text-gray-500 mt-2">Pola lampu dan urutan pemeriksaan dapat berbeda menurut model LAN Tester.</div>
+                    <div id="tester-diag" class="mt-4"></div>`;
+            },
+            getTestMap(m) {
+                if (m === 'F') return mapEnds(this.built.A, this.built.B);
+                return TESTER_MODES[m].map;
+            },
+            runTest() {
+                const t = this.tester; if (t.running || !t.mode) return;
+                if (t.mode === 'F' && !this.built) return;
+                const map = this.getTestMap(t.mode);
+                t.running = true; $('tester-diag').innerHTML = '';
+                [1, 2, 3, 4, 5, 6, 7, 8].forEach(n => { $(`lm-${n}`).className = 'led mx-auto'; $(`lr-${n}`).className = 'led mx-auto'; });
+                let i = 0; playSound('click');
+                t.timer = setInterval(() => {
+                    if (i > 0) { $(`lm-${i}`).className = 'led mx-auto'; const prev = map[i - 1]; (Array.isArray(prev) ? prev : [prev]).forEach(x => { if (x) $(`lr-${x}`).className = 'led mx-auto'; }); }
+                    if (i >= 8) { clearInterval(t.timer); t.timer = null; t.running = false; this.showDiag(); return; }
+                    $(`lm-${i + 1}`).className = 'led mx-auto on';
+                    const cur = map[i]; (Array.isArray(cur) ? cur : [cur]).forEach(x => { if (x) $(`lr-${x}`).className = 'led mx-auto on'; });
+                    playSound('click');
+                    i++;
+                }, 550);
+            },
+            showDiag() {
+                const m = this.tester.mode, box = $('tester-diag');
+                if (m === 'F') {
+                    const map = this.getTestMap('F');
+                    const identity = map.every((v, i) => v === i + 1);
+                    const cross = JSON.stringify(map) === JSON.stringify(CROSS_MAP);
+                    const missing = map.map((v, i) => v === null ? i + 1 : null).filter(Boolean);
+                    const wrong = map.map((v, i) => (v !== null && v !== i + 1) ? `A${i + 1}→B${v}` : null).filter(Boolean);
+                    let msg;
+                    if (identity) msg = '✅ Pemetaan lurus 1–8: kontinuitas baik dan sesuai kabel straight. Ini hanya pemeriksaan kontinuitas dan pemetaan dasar.';
+                    else if (cross) msg = '✅ Pemetaan menunjukkan crossover klasik (1↔3, 2↔6). Sesuai jika memang crossover yang direncanakan; bukan straight.';
+                    else msg = `⚠ Pemetaan tidak sesuai pola straight maupun crossover klasik.${missing.length ? ' Jalur tanpa pasangan: pin ' + missing.join(', ') + '.' : ''}${wrong.length ? ' Pin yang terpetakan menyimpang: ' + wrong.join(', ') + '.' : ''} Periksa susunan warna dan kondisi konektor, lalu perbaiki dan uji ulang.`;
+                    box.innerHTML = `<div class="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-primary p-4 rounded-r-xl text-sm"><p class="font-bold mb-2">Hasil kabel buatanmu</p>${this.mapViewHTML(map.map(v => v))}<p class="mt-2">${msg}</p></div>`;
+                    return;
+                }
+                const d = TESTER_MODES[m];
+                box.innerHTML = `<div class="glass p-4 rounded-2xl"><p class="font-bold mb-3">🔎 ${d.q}</p><div class="grid sm:grid-cols-2 gap-2">${d.o.map((o, oi) => `<button onclick="app.answerMode('${m}',${oi})" class="opt-btn glass-panel p-3 rounded-xl text-left text-sm border-2 border-transparent hover:border-primary">${o}</button>`).join('')}</div><div id="mode-fb" class="mt-3 text-sm"></div></div>`;
+            },
+            answerMode(m, oi) {
+                const d = TESTER_MODES[m], ok = oi === d.a;
+                const btns = $('tester-diag').querySelectorAll('.opt-btn');
+                playSound(ok ? 'correct' : 'wrong');
+                btns.forEach((b, i) => { b.classList.remove('bad'); if (i === oi && !ok) b.classList.add('bad'); if (ok) { b.disabled = true; if (i === d.a) b.classList.add('ok'); } });
+                $('mode-fb').innerHTML = ok
+                    ? `<div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-3 rounded-r-xl">✅ Tepat! ${d.e}</div>`
+                    : '<div class="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 p-3 rounded-r-xl">❌ Belum tepat. Jalankan tes lagi dan amati lampu satu per satu sebelum memilih.</div>';
+                if (ok) { this.testerOK.add(m); if (Object.keys(TESTER_MODES).every(k => this.testerOK.has(k))) this.markDone('testerModes'); }
+            },
+
+            // ============= TROUBLESHOOTING + STUDI KASUS =============
+            renderTrouble() {
+                const steps = ['Amati gejala', 'Periksa koneksi fisik', 'Periksa kondisi kabel', 'Periksa konektor', 'Jalankan LAN Tester', 'Bandingkan hasil dengan standar', 'Perbaiki terminasi jika diperlukan', 'Uji ulang', 'Dokumentasikan hasil'];
+                return `
+                <div class="fade-in space-y-8">
+                    ${this.h2('fa-bug', 'Troubleshooting Pengkabelan')}
+                    <div class="glass p-6 rounded-2xl">
+                        <h3 class="font-bold mb-3 text-center">Metode Sistematis</h3>
+                        <div class="grid sm:grid-cols-3 gap-2">${steps.map((s, i) => `<div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl text-sm flex items-center gap-2"><span class="w-7 h-7 shrink-0 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">${i + 1}</span>${s}</div>`).join('')}</div>
+                    </div>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">Untuk setiap masalah, tulis dugaan penyebab dan langkah pemeriksaanmu (minimal beberapa kata) sebelum membuka solusi.</p>
+                    <div class="space-y-4">${TROUBLE_PROBLEMS.map((p, i) => `<div class="glass p-5 rounded-2xl" id="tp-${i}"><p class="font-bold">Masalah ${i + 1}: ${p.t}</p><p class="text-sm text-gray-600 dark:text-gray-300 mb-2">Gejala: ${p.g}</p>
+                        <textarea id="tp-in-${i}" rows="2" class="w-full p-3 rounded-xl text-sm" placeholder="Tulis dugaan penyebab dan langkah pemeriksaanmu..."></textarea>
+                        <button onclick="app.showSolusi(${i})" class="mt-2 bg-primary hover:bg-primaryDark text-white py-2 px-6 rounded-full shadow-md text-sm">Lihat Solusi</button>
+                        <div id="tp-sol-${i}" class="mt-3 text-sm"></div></div>`).join('')}</div>
+                    ${this.miniQuiz('trouble')}
+
+                    ${this.h2('fa-school', 'Studi Kasus di Laboratorium Sekolah')}
+                    <div class="space-y-6">${KASUS.map((k, ki) => this.kasusHTML(k, ki)).join('')}</div>
+                </div>`;
+            },
+            showSolusi(i) {
+                const v = $(`tp-in-${i}`).value.trim();
+                if (v.length < 10) { playSound('wrong'); $(`tp-sol-${i}`).innerHTML = '<p class="text-yellow-600 font-semibold">Tulis dulu dugaan dan langkah pemeriksaanmu (minimal 10 karakter), lalu buka solusinya.</p>'; return; }
+                playSound('correct');
+                $(`tp-sol-${i}`).innerHTML = `<div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-3 rounded-r-xl"><strong>Solusi yang disarankan:</strong> ${TROUBLE_PROBLEMS[i].s} <p class="text-xs mt-1 text-gray-500">Bandingkan dengan dugaanmu. Penyebab sebenarnya bisa lebih dari satu.</p></div>`;
+                this.troubleSeen.add(i);
+                if (this.troubleSeen.size === TROUBLE_PROBLEMS.length) this.markDone('trouble');
+            },
+            kasusHTML(k, ki) {
+                return `<div class="glass-panel p-6 rounded-2xl border-t-4 border-primary" id="ks-${ki}"><h3 class="font-bold text-lg mb-1">${k.judul}</h3><p class="text-sm mb-4 bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong>Situasi:</strong> ${k.situasi}</p>
+                    ${k.qs.map((q, qi) => `<div class="mb-5" id="ks-${ki}-${qi}"><p class="font-semibold mb-2">${qi + 1}. ${q.q} <span class="text-xs text-gray-500">(${q.type === 'multi' ? 'pilih semua yang sesuai' : 'pilih satu'})</span></p>
+                        <div class="space-y-2">${q.opts.map((o, oi) => `<label class="flex items-start gap-2 glass p-3 rounded-xl cursor-pointer text-sm"><input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" name="ks-${ki}-${qi}" value="${oi}" class="mt-1"><span>${o.t}</span></label>`).join('')}</div>
+                        <button onclick="app.checkKasus(${ki},${qi})" class="mt-2 bg-accent hover:bg-green-600 text-white py-1.5 px-5 rounded-full shadow-md text-sm">Periksa</button><div class="ks-fb mt-2 text-sm"></div></div>`).join('')}</div>`;
+            },
+            checkKasus(ki, qi) {
+                const q = KASUS[ki].qs[qi], box = $(`ks-${ki}-${qi}`);
+                const inputs = [...box.querySelectorAll('input')];
+                const sel = inputs.map((x, i) => x.checked ? i : -1).filter(i => i >= 0);
+                const fb = box.querySelector('.ks-fb');
+                if (!sel.length) { fb.innerHTML = '<span class="text-yellow-600">Pilih dulu minimal satu jawaban.</span>'; return; }
+                const correctSet = q.opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0);
+                const allOk = sel.length === correctSet.length && sel.every(i => correctSet.includes(i));
+                let html = '<ul class="space-y-1">';
+                q.opts.forEach((o, i) => {
+                    const chosen = sel.includes(i);
+                    if (chosen) html += `<li>${o.ok ? '✅' : '❌'} <em>${o.t}</em> — ${o.why}</li>`;
+                    else if (o.ok) html += `<li>➕ <em>Yang terlewat: ${o.t}</em> — ${o.why}</li>`;
+                });
+                html += '</ul>';
+                fb.innerHTML = `<div class="${allOk ? 'bg-green-50 dark:bg-green-900/30 border-accent' : 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-500'} border-l-4 p-3 rounded-r-xl"><p class="font-bold mb-1">${allOk ? 'Tepat!' : 'Belum lengkap/tepat.'}</p>${html}</div>`;
+                playSound(allOk ? 'correct' : 'wrong');
+                if (allOk) {
+                    this.kasusChecked[`${ki}-${qi}`] = true;
+                    const total = KASUS.reduce((a, k) => a + k.qs.length, 0);
+                    if (Object.keys(this.kasusChecked).length === total) this.markDone('kasus');
+                }
+            },
+
+            // ============= PRAKTIK NYATA =============
+            renderPraktik() {
+                return `
+                <div class="fade-in space-y-6">
+                    <div class="pr-block">${this.h2('fa-flask', 'Praktik Laboratorium Nyata')}</div>
+                    <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 p-4 rounded-r-xl text-sm pr-block"><i class="fas fa-user-tie mr-1"></i> Halaman ini untuk <strong>praktik fisik di bawah pengawasan guru</strong>. Penilaian pada checklist berasal dari pengamatan praktik nyata, bukan dari hasil simulasi.</div>
+
+                    <div class="glass p-6 rounded-2xl pr-block">
+                        <h3 class="text-xl font-bold mb-3">Membuat dan Menguji Kabel LAN Straight</h3>
+                        <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                            <div><p class="font-bold mb-1">Alat dan Bahan</p><ul class="list-disc list-inside space-y-1"><li>Kabel UTP dengan panjang sesuai kebutuhan</li><li>Dua konektor modular 8P8C yang kompatibel</li><li>Tang crimping</li><li>LAN Tester</li><li>Alat pengupas kabel jika diperlukan</li></ul></div>
+                            <div><p class="font-bold mb-1">Langkah Praktik</p><ol class="list-decimal list-inside space-y-1">${PRAKTIK_STEPS.map(s => `<li>${s}</li>`).join('')}</ol></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl pr-block pr-laporan" id="print-laporan">
+                        <h3 class="text-xl font-bold mb-4">Laporan Praktik</h3>
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                            <div><label class="font-semibold">Nama siswa</label><input id="rp-nama" type="text" class="w-full p-2 rounded-xl"></div>
+                            <div><label class="font-semibold">Tanggal praktik</label><input id="rp-tgl" type="date" class="w-full p-2 rounded-xl"></div>
+                            <div><label class="font-semibold">Jenis kabel</label><select id="rp-jenis" class="w-full p-2 rounded-xl"><option value="">— pilih —</option><option>Straight</option><option>Crossover</option></select></div>
+                            <div><label class="font-semibold">Standar ujung A</label><select id="rp-a" class="w-full p-2 rounded-xl"><option value="">— pilih —</option><option>T568A</option><option>T568B</option></select></div>
+                            <div><label class="font-semibold">Standar ujung B</label><select id="rp-b" class="w-full p-2 rounded-xl"><option value="">— pilih —</option><option>T568A</option><option>T568B</option></select></div>
+                            <div><label class="font-semibold">Hasil LAN Tester</label><select id="rp-hasil" class="w-full p-2 rounded-xl"><option value="">— pilih —</option><option>Lolos (pemetaan sesuai)</option><option>Tidak lolos</option></select></div>
+                            <div class="sm:col-span-2"><label class="font-semibold">Masalah yang ditemukan</label><textarea id="rp-masalah" rows="2" class="w-full p-2 rounded-xl"></textarea></div>
+                            <div class="sm:col-span-2"><label class="font-semibold">Tindakan perbaikan</label><textarea id="rp-perbaikan" rows="2" class="w-full p-2 rounded-xl"></textarea></div>
+                            <div class="sm:col-span-2"><label class="font-semibold">Kesimpulan</label><textarea id="rp-kesimpulan" rows="2" class="w-full p-2 rounded-xl"></textarea></div>
+                        </div>
+                        <div class="flex flex-wrap gap-3 mt-4 no-print"><button onclick="app.saveLaporan()" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full shadow-md"><i class="fas fa-save mr-1"></i> Simpan</button><button onclick="app.printSection('laporan')" class="bg-primary text-white font-bold py-2 px-6 rounded-full shadow-md"><i class="fas fa-print mr-1"></i> Cetak Laporan</button><span id="rp-msg" class="text-sm text-green-600 self-center"></span></div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl pr-block pr-checklist" id="print-checklist">
+                        <h3 class="text-xl font-bold mb-1">Checklist Kompetensi Praktik</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-4"><strong>Penilaian praktik nyata oleh guru</strong> — berbeda dari skor simulasi virtual di halaman lain.</p>
+                        <div class="overflow-x-auto"><table class="w-full text-sm text-left border-collapse min-w-[600px]"><thead><tr class="border-b-2 border-primary"><th class="p-2">No</th><th class="p-2">Aspek</th><th class="p-2">Status</th><th class="p-2">Catatan guru</th></tr></thead><tbody class="divide-y dark:divide-gray-700">
+                            ${CHECKLIST.map((c, i) => `<tr><td class="p-2">${i + 1}</td><td class="p-2">${c}</td><td class="p-2"><select id="ck-s-${i}" class="p-1 rounded-lg text-xs">${STATUS.map(s => `<option>${s}</option>`).join('')}</select></td><td class="p-2"><input id="ck-n-${i}" type="text" class="w-full p-1 rounded-lg text-xs"></td></tr>`).join('')}
+                        </tbody></table></div>
+                        <div class="flex flex-wrap gap-3 mt-4 no-print"><button onclick="app.saveChecklist()" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full shadow-md"><i class="fas fa-save mr-1"></i> Simpan</button><button onclick="app.printSection('checklist')" class="bg-primary text-white font-bold py-2 px-6 rounded-full shadow-md"><i class="fas fa-print mr-1"></i> Cetak Checklist</button><span id="ck-msg" class="text-sm text-green-600 self-center"></span></div>
+                    </div>
+                </div>`;
+            },
+            initPraktik() {
+                try {
+                    const l = JSON.parse(localStorage.getItem('tlj_bab4_laporan')) || {};
+                    ['nama', 'tgl', 'jenis', 'a', 'b', 'hasil', 'masalah', 'perbaikan', 'kesimpulan'].forEach(k => { if (l[k] && $('rp-' + k)) $('rp-' + k).value = l[k]; });
+                    const c = JSON.parse(localStorage.getItem('tlj_bab4_checklist')) || {};
+                    CHECKLIST.forEach((_, i) => { if (c['s' + i]) $('ck-s-' + i).value = c['s' + i]; if (c['n' + i]) $('ck-n-' + i).value = c['n' + i]; });
+                } catch (e) {}
+            },
+            saveLaporan() {
+                const d = {}; ['nama', 'tgl', 'jenis', 'a', 'b', 'hasil', 'masalah', 'perbaikan', 'kesimpulan'].forEach(k => d[k] = $('rp-' + k).value);
+                try { localStorage.setItem('tlj_bab4_laporan', JSON.stringify(d)); $('rp-msg').innerText = '✓ Tersimpan di perangkat ini'; playSound('correct'); } catch (e) { alert('Gagal menyimpan. Pastikan browser mengizinkan penyimpanan lokal.'); }
+            },
+            saveChecklist() {
+                const d = {}; CHECKLIST.forEach((_, i) => { d['s' + i] = $('ck-s-' + i).value; d['n' + i] = $('ck-n-' + i).value; });
+                try { localStorage.setItem('tlj_bab4_checklist', JSON.stringify(d)); $('ck-msg').innerText = '✓ Tersimpan di perangkat ini'; playSound('correct'); } catch (e) { alert('Gagal menyimpan.'); }
+            },
+            printSection(which) {
+                document.body.classList.remove('pm-laporan', 'pm-checklist');
+                document.body.classList.add(which === 'laporan' ? 'pm-laporan' : 'pm-checklist');
+                // Nilai input perlu tertulis di atribut agar ikut tercetak rapi
+                document.querySelectorAll('#print-laporan input, #print-checklist input').forEach(i => i.setAttribute('value', i.value));
+                window.print();
+            },
+
+            // ============= KUIS AKHIR =============
+            renderKuisIntro() {
+                return `
+                <div class="fade-in text-center h-full flex flex-col items-center justify-center">
+                    <div class="glass p-8 md:p-12 rounded-3xl max-w-2xl w-full shadow-2xl relative">
+                        <i class="fas fa-clipboard-check text-6xl text-accent mb-6"></i>
+                        <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Evaluasi Akhir BAB 4</h2>
+                        <ul class="text-left max-w-md mx-auto space-y-3 mb-8 bg-white/50 dark:bg-black/20 p-6 rounded-xl">
+                            <li><i class="fas fa-info-circle text-primary w-6"></i> Terdiri dari ${QUIZ.length} pertanyaan seputar Pengkabelan Jaringan.</li>
+                            <li><i class="fas fa-bullseye text-primary w-6"></i> Pilih jawaban yang paling tepat.</li>
+                            <li><i class="fas fa-check-double text-primary w-6"></i> Skor dihitung otomatis dan pembahasan ditampilkan di akhir.</li>
+                        </ul>
+                        <button onclick="app.startKuis()" class="bg-accent hover:bg-green-600 text-white font-bold py-3 px-10 rounded-full text-lg shadow-lg shadow-green-500/30 transition-all hover:scale-105">Mulai Kuis Sekarang</button>
+                    </div>
+                </div>`;
+            },
+            startKuis() {
+                playSound('click');
+                this.activeQuiz = shuffle(QUIZ).map(q => {
+                    const idx = shuffle(q.o.map((_, i) => i));
+                    return { q: q.q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a), e: q.e };
+                });
+                this.state.quizIndex = 0; this.state.quizScore = 0; this.state.quizAnswers = [];
+                this.renderKuisSoal();
+            },
+            renderKuisSoal() {
+                const total = this.activeQuiz.length, q = this.activeQuiz[this.state.quizIndex];
+                const progress = (this.state.quizIndex / total) * 100;
+                $('content-container').innerHTML = `
+                <div class="fade-in max-w-3xl mx-auto w-full slide-in-right">
+                    <div class="flex justify-between items-center mb-6"><span class="font-bold text-gray-500">Soal ${this.state.quizIndex + 1} / ${total}</span>
+                        <div class="w-1/2 bg-gray-200 rounded-full h-2.5 dark:bg-gray-700"><div class="bg-accent h-2.5 rounded-full transition-all" style="width: ${progress}%"></div></div></div>
+                    <div class="glass p-8 rounded-3xl shadow-xl mb-6"><h3 class="text-2xl font-bold mb-8 leading-relaxed">${q.q}</h3>
+                        <div class="space-y-4">${q.o.map((opt, i) => `<button onclick="app.jawabKuis(${i})" class="w-full text-left p-4 rounded-xl glass-panel hover:bg-blue-50 dark:hover:bg-gray-700 transition border border-transparent hover:border-primary shadow-sm text-lg"><span class="inline-block w-8 font-bold text-primary">${String.fromCharCode(65 + i)}.</span> ${opt}</button>`).join('')}</div></div></div>`;
+            },
+            jawabKuis(ansIndex) {
+                const q = this.activeQuiz[this.state.quizIndex], isCorrect = ansIndex === q.a;
+                if (isCorrect) { playSound('correct'); this.state.quizScore++; } else playSound('wrong');
+                this.state.quizAnswers.push({ q: q.q, userAns: q.o[ansIndex], correctAns: q.o[q.a], isCorrect, expl: q.e });
+                this.state.quizIndex++;
+                if (this.state.quizIndex < this.activeQuiz.length) this.renderKuisSoal(); else this.renderKuisHasil();
+            },
+            renderKuisHasil() {
+                const score = Math.round(this.state.quizScore / this.activeQuiz.length * 100);
+                let title, icon, colorClass, msg;
+                if (score >= 90) { title = '🏆 Network Expert'; icon = 'fa-trophy'; colorClass = 'text-yellow-500'; msg = 'Luar biasa! Pemahaman pengkabelanmu sangat kuat.'; setTimeout(() => { initConfetti(); playSound('win'); }, 300); }
+                else if (score >= 80) { title = '🚀 Network Explorer'; icon = 'fa-rocket'; colorClass = 'text-blue-500'; msg = 'Bagus sekali, sedikit lagi sempurna.'; setTimeout(() => { initConfetti(); playSound('win'); }, 300); }
+                else if (score >= 70) { title = '👍 Good Job'; icon = 'fa-thumbs-up'; colorClass = 'text-purple-500'; msg = 'Cukup baik, terus berlatih standar warna dan pengujian kabel.'; playSound('correct'); }
+                else { title = '💪 Keep Learning'; icon = 'fa-book-reader'; colorClass = 'text-red-500'; msg = 'Jangan menyerah, ulangi materi standar kabel dan crimping.'; playSound('wrong'); }
+                try { const best = parseInt(localStorage.getItem('tlj_bab4_best') || '0'); if (score > best) localStorage.setItem('tlj_bab4_best', String(score)); } catch (e) {}
+                this.markDone('kuisAkhir');
+                const review = this.state.quizAnswers.map((item, i) => `<div class="p-4 border-b dark:border-gray-700"><p class="font-bold mb-2">${i + 1}. ${item.q}</p>
+                    <p class="text-sm ${item.isCorrect ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}"><i class="fas ${item.isCorrect ? 'fa-check-circle' : 'fa-times-circle'}"></i> Jawabanmu: ${item.userAns}</p>
+                    ${!item.isCorrect ? `<p class="text-sm text-blue-600 dark:text-blue-400"><i class="fas fa-check"></i> Jawaban Benar: ${item.correctAns}</p>` : ''}
+                    <p class="text-xs text-gray-500 mt-2 bg-gray-100 dark:bg-gray-800 p-2 rounded">💡 Pembahasan: ${item.expl}</p></div>`).join('');
+                $('content-container').innerHTML = `
+                <div class="fade-in max-w-4xl mx-auto w-full">
+                    <div class="glass p-10 rounded-3xl shadow-2xl text-center mb-8 relative overflow-hidden">
+                        <i class="fas ${icon} ${colorClass} text-8xl mb-4 drop-shadow-lg"></i>
+                        <h2 class="text-4xl font-black mb-2">${score} / 100</h2>
+                        <p class="text-sm text-gray-500 mb-1">Benar ${this.state.quizScore} dari ${this.activeQuiz.length} soal</p>
+                        <h3 class="text-2xl font-bold ${colorClass} mb-2">${title}</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-lg">${msg}</p>
+                        <div class="mt-8 flex justify-center gap-4"><button onclick="app.startKuis()" class="bg-primary hover:bg-primaryDark text-white py-2 px-6 rounded-full shadow-md"><i class="fas fa-redo"></i> Coba Lagi</button>
+                            <button onclick="document.getElementById('review-box').classList.toggle('hidden')" class="bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-white py-2 px-6 rounded-full shadow-md"><i class="fas fa-list"></i> Lihat Pembahasan</button></div></div>
+                    <div id="review-box" class="hidden glass-panel rounded-2xl p-2 md:p-6 shadow-lg mb-10 text-left"><h3 class="text-xl font-bold mb-4 p-4 border-b">Detail Jawaban &amp; Pembahasan</h3><div class="max-h-96 overflow-y-auto pr-2">${review}</div></div></div>`;
+            },
+
+            // ============= REFLEKSI =============
+            renderRefleksi() {
+                const d = this.done;
+                let best = 0; try { best = parseInt(localStorage.getItem('tlj_bab4_best') || '0'); } catch (e) {}
+                const badges = [
+                    { icon: 'fa-palette', name: 'Standard Keeper', desc: 'Menyelesaikan simulasi T568A dan T568B', ok: d.has('simA') && d.has('simB') },
+                    { icon: 'fa-shuffle', name: 'Cable Classifier', desc: 'Menyelesaikan tantangan straight dan crossover', ok: d.has('simStraight') && d.has('simCross') },
+                    { icon: 'fa-hammer', name: 'Crimping Starter', desc: 'Menyelesaikan simulasi crimping sesuai skenario', ok: d.has('crimpSim') },
+                    { icon: 'fa-gauge', name: 'Tester Analyst', desc: 'Mendiagnosis semua mode dan kasus LAN Tester', ok: d.has('testerModes') && d.has('baca') },
+                    { icon: 'fa-bug', name: 'Troubleshooter', desc: 'Menyelesaikan troubleshooting dan studi kasus', ok: d.has('trouble') && d.has('kasus') },
+                    { icon: 'fa-graduation-cap', name: 'Cabling Master', desc: 'Skor kuis akhir minimal 80', ok: best >= 80 }
+                ];
+                return `
+                <div class="fade-in space-y-8">
+                    ${this.h2('fa-book-open', 'Rangkuman')}
+                    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="glass-panel p-5 rounded-2xl text-center border-t-4 border-blue-500"><i class="fas fa-palette text-3xl text-blue-500 mb-2"></i><p class="font-bold">T568A / T568B</p><p class="text-xs text-gray-500 dark:text-gray-400">Pasangan hijau dan orange bertukar, biru dan cokelat tetap</p></div>
+                        <div class="glass-panel p-5 rounded-2xl text-center border-t-4 border-purple-500"><i class="fas fa-shuffle text-3xl text-purple-500 mb-2"></i><p class="font-bold">Straight vs Crossover</p><p class="text-xs text-gray-500 dark:text-gray-400">Standar sama vs berbeda; Auto MDI-X sering menggantikan crossover</p></div>
+                        <div class="glass-panel p-5 rounded-2xl text-center border-t-4 border-yellow-500"><i class="fas fa-hammer text-3xl text-yellow-500 mb-2"></i><p class="font-bold">Crimping</p><p class="text-xs text-gray-500 dark:text-gray-400">Kupas, susun, ratakan, masukkan, crimping, uji</p></div>
+                        <div class="glass-panel p-5 rounded-2xl text-center border-t-4 border-sky-500"><i class="fas fa-gauge text-3xl text-sky-500 mb-2"></i><p class="font-bold">LAN Tester</p><p class="text-xs text-gray-500 dark:text-gray-400">Kontinuitas dan pemetaan pin; batas kemampuan tergantung alat</p></div>
+                    </div>
+
+                    ${this.h2('fa-route', 'Peta Pembelajaran', false)}
+                    ${this.pathHTML()}
+
+                    ${this.h2('fa-medal', 'Badge Pencapaian', false)}
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">${badges.map(b => `<div class="badge-card ${b.ok ? '' : 'locked'} glass-panel p-4 rounded-2xl text-center"><i class="fas ${b.icon} text-3xl mb-2 ${b.ok ? 'text-yellow-500' : 'text-gray-400'}"></i><p class="font-bold text-sm">${b.name}</p><p class="text-[11px] text-gray-500 dark:text-gray-400">${b.desc}</p>${b.ok ? '<p class="text-[11px] text-green-600 font-bold mt-1">✓ Diperoleh</p>' : '<p class="text-[11px] text-gray-400 mt-1">Terkunci</p>'}</div>`).join('')}</div>
+
+                    ${this.h2('fa-pen-to-square', 'Refleksi Pembelajaran', false)}
+                    <div class="glass p-6 rounded-2xl space-y-4">
+                        ${['Apa hal baru yang kamu pelajari tentang pengkabelan jaringan?', 'Bagian mana yang paling kamu pahami (standar warna, crimping, atau pengujian)?', 'Apa yang masih membingungkan?', 'Kesalahan pengkabelan apa yang menurutmu paling sering terjadi, dan bagaimana mencegahnya?', 'Mengapa pengujian dan dokumentasi kabel penting?'].map((q, i) => `<div><label class="font-semibold block mb-1 text-sm">${i + 1}. ${q}</label><textarea id="ref${i + 1}" rows="2" class="w-full p-3 rounded-xl text-sm" placeholder="Tulis jawabanmu di sini..."></textarea></div>`).join('')}
+                        <div class="text-center"><button onclick="app.saveRefleksi()" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-8 rounded-full shadow-md"><i class="fas fa-save mr-1"></i> Simpan Refleksi</button><p id="ref-saved-msg" class="text-sm text-green-600 mt-2 hidden">✓ Refleksi tersimpan di perangkatmu.</p></div>
+                    </div>
+                </div>`;
+            },
+            initRefleksi() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('tlj_bab4_refleksi')) || {};
+                    ['ref1', 'ref2', 'ref3', 'ref4', 'ref5'].forEach(id => { if (saved[id] && $(id)) $(id).value = saved[id]; });
+                } catch (e) {}
+            },
+            saveRefleksi() {
+                playSound('click');
+                const data = {}; ['ref1', 'ref2', 'ref3', 'ref4', 'ref5'].forEach(id => { data[id] = $(id).value; });
+                if (!Object.values(data).some(v => v.trim().length >= 5)) { this.toast('Tulis refleksimu dulu ya'); return; }
+                try {
+                    localStorage.setItem('tlj_bab4_refleksi', JSON.stringify(data));
+                    $('ref-saved-msg').classList.remove('hidden'); playSound('correct');
+                    this.markDone('refleksi');
+                } catch (e) { alert('Gagal menyimpan refleksi. Pastikan browser mengizinkan penyimpanan lokal.'); }
+            }
+        };
+
+        function seq_text(s) { return STD[s].map((c, i) => `${i + 1} ${c}`).join(' · '); }
+
+        window.addEventListener('DOMContentLoaded', () => { app.init(); });
+    </script>
+<script src="../../assets/js/master.js"></script>
+</body>
+</html>

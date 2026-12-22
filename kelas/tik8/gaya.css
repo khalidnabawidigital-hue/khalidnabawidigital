@@ -1,0 +1,24 @@
+/* Menyelaraskan halaman materi Kelas VIII dengan master.css. Hanya tampilan, bukan isi. */
+body.kb-tik8 {
+  --bg: var(--kb-latar); --bg-2: var(--kb-latar); --surface: var(--kb-kartu2); --surface-strong: var(--kb-kartu); --border: var(--kb-garis);
+  --text: var(--kb-teks); --text-soft: var(--kb-teks2); --shadow: none;
+  --blue-700: #1e3a8a; --blue-600: #1d4ed8; --blue-500: #2563eb; --sky-400: #3b82f6; --sky-300: #7ea6ff;
+  font-family: var(--kb-font); background: var(--kb-latar); color: var(--kb-teks);
+}
+html.dark body.kb-tik8 { --blue-600: #7ea6ff; }
+.kb-tik8.font-poppins { font-family: var(--kb-font); }
+.kb-tik8 :is(.glass, .glass-strong) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.kb-tik8 :is(.btn-gradient, .tab-pill.active) { background: #1d4ed8; color: #fff; box-shadow: none; }
+.kb-tik8 .bg-gradient-to-br { background-image: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+.kb-tik8 .flip-back { background: #1e40af; }
+.kb-tik8 .progress-fill { background: var(--kb-primer); }
+.kb-tik8 .rounded-3xl { border-radius: 18px; }
+/* hero selebar layar */
+.kb-tik8 main { padding-top: 0; }
+.kb-tik8 main > section:first-of-type { --text: #fff; --text-soft: #d5e0ff; --surface: rgb(255 255 255 / .12); --border: rgb(255 255 255 / .2); padding: clamp(44px, 6vw, 72px) 0; background: none; color: #fff; border-radius: 0; border: 0 solid; border-image: var(--kb-hero) fill 0 / 0 / 0 100vmax; }
+.kb-tik8 main > section:first-of-type h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+.kb-tik8 main > section:first-of-type .progress-fill { background: var(--kb-kuning); }
+.kb-tik8 main > section:first-of-type .bg-gradient-to-br { background: rgb(255 255 255 / .16); }
+.kb-tik8 { overflow-x: clip; }
+.kb-tik8 #tab-bar { top: var(--kb-nav); margin-inline: -20px; padding: 10px 20px; background: var(--kb-latar); }
+.kb-tik8 #tab-bar .tab-pill { background: var(--kb-kartu); } .kb-tik8 #tab-bar .tab-pill.active { background: #1d4ed8; }

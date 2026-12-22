@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../../assets/js/tema.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>Teknik Layanan Jaringan - BAB 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        primaryDark: '#1e40af',
+                        accent: '#22c55e',
+                        darkBg: '#121212',
+                        darkCard: '#1E1E1E'
+                    },
+                    fontFamily: {
+                        poppins: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        
+        /* Glassmorphism Classes */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+        .dark .glass {
+            background: rgba(30, 30, 30, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .dark .glass-panel {
+            background: rgba(30, 30, 30, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .slide-in-right { animation: slideInRight 0.4s ease-out forwards; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #90CAF9; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #424242; }
+
+        /* Game Elements */
+        .flashcard-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Interactive Match */
+        .match-item { transition: all 0.2s; cursor: pointer; }
+        .match-item.selected { border-color: #1565C0; background-color: #E3F2FD; transform: scale(1.02); }
+        .dark .match-item.selected { border-color: #64B5F6; background-color: #0D47A1; }
+        .match-item.matched { opacity: 0.5; pointer-events: none; border-color: #4CAF50; background-color: #E8F5E9; }
+        .dark .match-item.matched { background-color: #1B5E20; color: white; }
+
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+    </style>
+<link rel="stylesheet" href="../../assets/css/master.css">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body class="kb kb-tlj11 bg-blue-50 text-gray-800 dark:bg-darkBg dark:text-gray-200 min-h-screen flex flex-col md:flex-row overflow-hidden" data-tanpa-kaki>
+    
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Sidebar / Bottom Nav -->
+    <nav id="sidebar" class="glass-panel w-full md:w-64 md:min-h-screen flex flex-col justify-between fixed md:relative bottom-0 md:bottom-auto z-50 transition-all duration-300">
+        <div class="p-4 hidden md:block">
+            <a href="index.html" class="inline-flex items-center gap-2 text-xs font-semibold text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-blue-400 transition mb-3">
+                <i class="fas fa-arrow-left"></i> Kembali ke Roadmap
+            </a>
+            <h1 class="text-xl font-bold text-primary dark:text-blue-400 flex items-center gap-2">
+                <i class="fas fa-network-wired"></i> TLJ Kelas XI
+            </h1>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">BAB 1: Pengenalan Teknik Layanan Jaringan</p>
+            <p class="text-[11px] text-gray-400 dark:text-gray-500">SMK Bintang Raudloh</p>
+        </div>
+        
+        <ul class="flex md:flex-col flex-row w-full justify-around md:justify-start overflow-x-auto md:overflow-visible gap-2 p-2 md:p-4 text-sm md:text-base flex-1">
+            <li onclick="app.navigate('home')" id="nav-home" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition text-center md:text-left min-w-[70px]">
+                <i class="fas fa-home text-lg"></i> <span class="hidden md:inline">Beranda</span>
+            </li>
+            <li onclick="app.navigate('profesi')" id="nav-profesi" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-user-tie text-lg"></i> <span class="hidden md:inline">Profesi</span>
+            </li>
+            <li onclick="app.navigate('peluang')" id="nav-peluang" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-briefcase text-lg"></i> <span class="hidden md:inline">Peluang</span>
+            </li>
+            <li onclick="app.navigate('k3')" id="nav-k3" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-hard-hat text-lg"></i> <span class="hidden md:inline">Keselamatan</span>
+            </li>
+            <li onclick="app.navigate('etika')" id="nav-etika" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-shield-alt text-lg"></i> <span class="hidden md:inline">Etika</span>
+            </li>
+            <li onclick="app.navigate('games')" id="nav-games" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-gamepad text-lg text-purple-500"></i> <span class="hidden md:inline font-semibold">Games</span>
+            </li>
+            <li onclick="app.navigate('kuis')" id="nav-kuis" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-clipboard-list text-lg text-accent"></i> <span class="hidden md:inline font-semibold">Kuis</span>
+            </li>
+        </ul>
+
+        <div class="p-4 hidden md:flex flex-col gap-3">
+            <button onclick="app.toggleTheme()" class="w-full py-2 px-4 rounded-xl glass hover:bg-blue-100 dark:hover:bg-gray-700 transition flex items-center justify-center gap-2 shadow-sm">
+                <i id="theme-icon" class="fas fa-moon"></i> <span id="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-screen overflow-y-auto pb-20 md:pb-0 relative" id="main-scroll">
+        <!-- Topbar Mobile -->
+        <div class="md:hidden flex justify-between items-center p-4 glass-panel sticky top-0 z-40">
+            <a href="index.html" class="p-2 -ml-2 rounded-full glass" aria-label="Kembali ke Roadmap"><i class="fas fa-arrow-left text-primary dark:text-blue-400"></i></a>
+            <h1 class="font-bold text-primary dark:text-blue-400"><i class="fas fa-network-wired"></i> TLJ Kelas XI</h1>
+            <button onclick="app.toggleTheme()" class="p-2 rounded-full glass"><i id="theme-icon-mobile" class="fas fa-moon"></i></button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="h-1 bg-gray-200 dark:bg-gray-700 w-full fixed top-0 md:top-0 z-50">
+            <div id="progress-bar" class="h-full bg-accent transition-all duration-300 w-0"></div>
+        </div>
+
+        <!-- Dynamic Content Container -->
+        <div id="content-container" class="p-4 md:p-8 max-w-5xl mx-auto min-h-[90vh] flex flex-col justify-center">
+            <!-- Content Injected Here by JS -->
+        </div>
+    </main>
+
+    <script>
+        // Audio Engine for Sound Effects (No external files)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const playSound = (type) => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'win') {
+                osc.type = 'square';
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => { // C E G C
+                    setTimeout(() => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.frequency.value = freq;
+                        g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                        o.start(); o.stop(audioCtx.currentTime + 0.3);
+                    }, i * 150);
+                });
+            }
+        };
+
+        const initConfetti = () => {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particles = [];
+
+            const createParticles = () => {
+                for(let i=0; i<100; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height - canvas.height,
+                        r: Math.random() * 6 + 2,
+                        dx: Math.random() * 4 - 2,
+                        dy: Math.random() * 5 + 2,
+                        color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                        tilt: Math.floor(Math.random() * 10) - 10,
+                        tiltAngleInc: (Math.random() * 0.07) + 0.05,
+                        tiltAngle: 0
+                    });
+                }
+            };
+
+            let animationId;
+            const draw = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, i) => {
+                    p.tiltAngle += p.tiltAngleInc;
+                    p.y += (Math.cos(p.tiltAngle) + 1 + p.r / 2) / 2;
+                    p.x += Math.sin(p.tiltAngle) * 2;
+                    
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+                    ctx.stroke();
+
+                    if(p.y > canvas.height) particles.splice(i, 1);
+                });
+                
+                if(particles.length > 0) animationId = requestAnimationFrame(draw);
+            };
+
+            createParticles();
+            draw();
+            setTimeout(() => cancelAnimationFrame(animationId), 5000); // Stop after 5s
+        };
+
+        const quizData = [
+            { q: "Apa peran utama seorang Network Engineer?", options: ["Membuat desain grafis", "Merancang, mengelola, dan memelihara jaringan", "Memperbaiki hardware komputer", "Membuat aplikasi mobile"], ans: 1, expl: "Network Engineer berfokus pada perancangan dan pengelolaan infrastruktur jaringan komputer." },
+            { q: "Berikut ini adalah Hard Skill wajib seorang Network Engineer, kecuali...", options: ["Subnetting", "Routing", "Public Speaking", "Konfigurasi Firewall"], ans: 2, expl: "Public Speaking adalah Soft Skill, sedangkan sisanya adalah Hard Skill teknis." },
+            { q: "Sertifikasi jaringan tingkat dasar dari Cisco adalah...", options: ["CCNA", "MTCNA", "CompTIA A+", "CEH"], ans: 0, expl: "CCNA (Cisco Certified Network Associate) adalah sertifikasi entry-level dari Cisco." },
+            { q: "Profesi yang fokus melindungi sistem dari serangan cyber adalah...", options: ["Cloud Engineer", "Cyber Security Engineer", "System Administrator", "IT Support"], ans: 1, expl: "Cyber Security bertugas mendeteksi, mencegah, dan mengatasi ancaman keamanan cyber." },
+            { q: "Gelang Anti-Statis (ESD) saat bekerja di lab berfungsi untuk...", options: ["Mencegah tersetrum listrik tegangan tinggi", "Membuang listrik statis dari tubuh agar komponen tidak rusak", "Menjaga kebersihan tangan", "Mempercepat koneksi internet"], ans: 1, expl: "Listrik statis dari tubuh manusia dapat merusak komponen sensitif seperti RAM/Motherboard." },
+            { q: "Apa yang harus dilakukan jika melihat kabel jaringan berserakan di lantai lab?", options: ["Membiarkannya saja", "Melompatinya agar tidak tersandung", "Merapikan dan menggunakan cable tie/pelindung", "Menyiramnya dengan air"], ans: 2, expl: "Kabel yang berserakan adalah bahaya tersandung (tripping hazard). Harus dirapikan." },
+            { q: "Mana dari berikut ini yang melanggar Netiket (Etika Internet)?", options: ["Mengutip sumber saat membuat artikel", "Membagikan password akun ke teman", "Tidak menyebarkan berita hoax", "Berkomentar sopan di forum"], ans: 1, expl: "Membagikan password melanggar privasi dan keamanan data (bukan praktik internet sehat)." },
+            { q: "Benar atau Salah: Menggunakan WiFi sekolah untuk mendownload game besar bajakan adalah tindakan yang benar.", options: ["Benar", "Salah", "Tergantung kecepatan internet", "Boleh jika guru tidak tahu"], ans: 1, expl: "Itu adalah tindakan salah karena melanggar hak cipta dan menghabiskan bandwidth sekolah." },
+            { q: "Tugas seorang 'Wireless Engineer' difokuskan pada...", options: ["Jaringan fiber optik", "Jaringan nirkabel (WiFi/Radio)", "Pembuatan website", "Perbaikan AC server"], ans: 1, expl: "Wireless = Nirkabel. Berfokus pada sinyal radio, WiFi, dan konektivitas tanpa kabel." },
+            { q: "ISP singkatan dari...", options: ["Internet Service Provider", "Internal System Protocol", "Internet Standard Process", "International Server Provider"], ans: 0, expl: "ISP adalah perusahaan penyedia layanan internet." },
+            { q: "SOP dalam laboratorium komputer singkatan dari...", options: ["Sistem Operasi Perangkat", "Standard Operating Procedure", "Standar Operasional Pengguna", "Syarat Orang Pintar"], ans: 1, expl: "SOP adalah prosedur standar yang harus diikuti demi keamanan dan kelancaran." },
+            { q: "Tindakan pertama jika terjadi korsleting listrik dan percikan api di PC adalah...", options: ["Menyiram air ke PC", "Meniup apinya", "Memutus sumber listrik (cabut stop kontak / matikan MCB)", "Berteriak dan lari"], ans: 2, expl: "Selalu putus sumber listrik terlebih dahulu sebelum memadamkan api." },
+            { q: "Alamat IP (IP Address) adalah contoh materi yang dipelajari pada dasar...", options: ["Desain Grafis", "Pemrograman", "Jaringan Komputer", "Multimedia"], ans: 2, expl: "IP Address adalah identitas perangkat dalam jaringan komputer." },
+            { q: "Peluang kerja freelance di bidang jaringan biasanya meliputi jasa...", options: ["Membuat game 3D", "Setting mikrotik & instalasi WiFi warkop", "Jualan pulsa", "Menulis artikel fashion"], ans: 1, expl: "Freelance IT Jaringan sering kali menerima jasa setting router, mikrotik, atau LAN kantor kecil." },
+            { q: "Mencuri bandwidth sekolah dengan melakukan hacking password admin dikategorikan sebagai...", options: ["Tindakan kreatif", "Cyber crime (kejahatan siber)", "Tugas siswa SMK", "Bakat alami"], ans: 1, expl: "Peretasan tanpa izin (illegal access) adalah tindakan kriminal." },
+            { q: "Seorang Network Admin sering menggunakan command line interface (CLI). CLI artinya antarmuka berbasis...", options: ["Teks", "Gambar", "Suara", "Animasi"], ans: 0, expl: "CLI (Command Line Interface) murni menggunakan perintah teks." },
+            { q: "Cloud Engineer bekerja dengan teknologi penyimpanan dan server yang berada di...", options: ["Bawah tanah", "Ruang guru", "Internet (Pusat Data jarak jauh)", "Flashdisk"], ans: 2, expl: "Cloud computing menggunakan server jarak jauh yang diakses via internet." },
+            { q: "Salah satu contoh 'Internet Sehat' adalah...", options: ["Menghina karya orang lain", "Membuka situs terlarang", "Memverifikasi fakta sebelum share berita", "Melakukan cyberbullying"], ans: 2, expl: "Saring sebelum sharing adalah prinsip utama internet sehat." },
+            { q: "Untuk bekerja di Data Center yang dingin, APD yang disarankan berupa...", options: ["Baju renang", "Jaket tebal dan sepatu tertutup", "Kaos oblong", "Helm proyek baja"], ans: 1, expl: "Data Center bersuhu sangat dingin untuk mendinginkan server, sehingga butuh pakaian hangat." },
+            { q: "Mengapa penting menghargai hak cipta dalam jaringan?", options: ["Agar tidak dipenjara saja", "Menghargai jerih payah pembuat karya dan mendukung inovasi", "Karena aturan sekolah", "Agar dapat nilai A"], ans: 1, expl: "Hak cipta melindungi karya cipta intelektual dan mendorong pembuat untuk terus berkarya." }
+        ];
+
+        const app = {
+            state: {
+                page: 'home',
+                theme: 'light',
+                quizIndex: 0,
+                quizScore: 0,
+                quizAnswers: [],
+                gamesData: { matchSelected: null, matchCount: 0 }
+            },
+            
+            init() {
+                // Check theme preference
+                if(localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)){
+                    this.toggleTheme(true);
+                }
+                this.navigate('home');
+            },
+
+            toggleTheme(forceDark = false) {
+                const isDark = document.documentElement.classList.contains('dark');
+                if(isDark && !forceDark) {
+                    document.documentElement.classList.remove('dark');
+                    document.getElementById('theme-icon').className = 'fas fa-moon';
+                    document.getElementById('theme-icon-mobile').className = 'fas fa-moon';
+                    document.getElementById('theme-text').innerText = 'Dark Mode';
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    document.getElementById('theme-icon').className = 'fas fa-sun';
+                    document.getElementById('theme-icon-mobile').className = 'fas fa-sun';
+                    document.getElementById('theme-text').innerText = 'Light Mode';
+                    localStorage.setItem('theme', 'dark');
+                }
+            },
+
+            navigate(page) {
+                playSound('click');
+                this.state.page = page;
+                
+                // Update Nav UI
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('bg-blue-100', 'dark:bg-gray-800', 'font-bold', 'border-l-4', 'border-primary');
+                    btn.classList.add('opacity-70');
+                });
+                const activeBtn = document.getElementById(`nav-${page}`);
+                if(activeBtn) {
+                    activeBtn.classList.add('bg-blue-100', 'dark:bg-gray-800', 'font-bold', 'border-l-4', 'border-primary', 'opacity-100');
+                    activeBtn.classList.remove('opacity-70');
+                }
+
+                // Update Progress Bar loosely based on navigation
+                const pages = ['home', 'profesi', 'peluang', 'k3', 'etika', 'games', 'kuis'];
+                const prog = ((pages.indexOf(page) + 1) / pages.length) * 100;
+                document.getElementById('progress-bar').style.width = `${prog}%`;
+
+                // Render Content
+                const container = document.getElementById('content-container');
+                container.innerHTML = ''; // Clear
+                
+                setTimeout(() => { // Small delay for animation feel
+                    switch(page) {
+                        case 'home': container.innerHTML = this.renderHome(); break;
+                        case 'profesi': container.innerHTML = this.renderProfesi(); break;
+                        case 'peluang': container.innerHTML = this.renderPeluang(); break;
+                        case 'k3': container.innerHTML = this.renderK3(); break;
+                        case 'etika': container.innerHTML = this.renderEtika(); break;
+                        case 'games': container.innerHTML = this.renderGames(); this.initMiniGames(); break;
+                        case 'kuis': container.innerHTML = this.renderKuisIntro(); break;
+                    }
+                    document.getElementById('main-scroll').scrollTop = 0;
+                }, 50);
+            },
+
+            renderHome() {
+                return `
+                <div class="flex flex-col items-center justify-center text-center fade-in h-full my-auto">
+                    <div class="glass p-8 md:p-12 rounded-3xl max-w-3xl w-full shadow-2xl relative overflow-hidden">
+                        <div class="absolute -top-20 -right-20 w-64 h-64 bg-primary opacity-10 rounded-full blur-3xl"></div>
+                        <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-accent opacity-10 rounded-full blur-3xl"></div>
+                        
+                        <div class="text-5xl md:text-7xl text-primary dark:text-blue-400 mb-6 drop-shadow-md">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <h2 class="text-xl md:text-2xl font-semibold text-gray-500 dark:text-gray-400 mb-2 tracking-wide uppercase">Bab 1</h2>
+                        <h1 class="text-3xl md:text-5xl font-extrabold text-gray-800 dark:text-white mb-6 leading-tight">
+                            Pengenalan Teknik Layanan Jaringan
+                        </h1>
+                        <p class="text-md md:text-lg text-gray-600 dark:text-gray-300 mb-10 max-w-xl mx-auto">
+                            Pelajari fondasi utama menjadi seorang Network Engineer, mulai dari profesi, peluang kerja, keselamatan lab, hingga etika berinternet.
+                        </p>
+                        <button onclick="app.navigate('profesi')" class="bg-primary hover:bg-primaryDark text-white font-bold py-4 px-10 rounded-full text-lg shadow-lg shadow-blue-500/30 transition-all hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-3 mx-auto">
+                            <i class="fas fa-play"></i> Mulai Belajar
+                        </button>
+                    </div>
+                </div>`;
+            },
+
+            renderProfesi() {
+                return `
+                <div class="fade-in space-y-8">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-user-tie text-primary mr-2"></i> Profesi Network Engineer</h2>
+                    
+                    <div class="glass p-6 rounded-2xl">
+                        <p class="text-lg"><strong>Network Engineer</strong> adalah seorang profesional yang bertanggung jawab merancang, mengimplementasikan, dan memelihara jaringan komputer agar komunikasi data berjalan lancar dan aman.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass-panel p-6 rounded-2xl border-t-4 border-blue-500 hover:shadow-lg transition">
+                            <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-wrench text-blue-500"></i> Hard Skill (Teknis)</h3>
+                            <ul class="space-y-3">
+                                <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-500 mt-1"></i> Pemahaman Topologi Jaringan & Subnetting</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-500 mt-1"></i> Konfigurasi Router & Switch (Cisco, MikroTik)</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-500 mt-1"></i> Keamanan Jaringan (Firewall, VPN)</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-500 mt-1"></i> Pengetahuan Sistem Operasi (Linux/Windows Server)</li>
+                            </ul>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl border-t-4 border-purple-500 hover:shadow-lg transition">
+                            <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-comments text-purple-500"></i> Soft Skill (Non-Teknis)</h3>
+                            <ul class="space-y-3">
+                                <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-500 mt-1"></i> Problem Solving (Pemecahan Masalah)</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-500 mt-1"></i> Komunikasi (Bekerja dalam tim & lapor ke atasan)</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-500 mt-1"></i> Manajemen Waktu (SLA perbaikan)</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-500 mt-1"></i> Kemauan Belajar (Teknologi selalu berubah)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl text-center">
+                        <h3 class="text-xl font-bold mb-4">Sertifikasi Populer</h3>
+                        <div class="flex flex-wrap justify-center gap-4">
+                            <span class="px-4 py-2 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100 rounded-full font-semibold shadow-sm">CCNA (Cisco)</span>
+                            <span class="px-4 py-2 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100 rounded-full font-semibold shadow-sm">MTCNA (MikroTik)</span>
+                            <span class="px-4 py-2 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100 rounded-full font-semibold shadow-sm">CompTIA Network+</span>
+                            <span class="px-4 py-2 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100 rounded-full font-semibold shadow-sm">JNCIA (Juniper)</span>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            renderPeluang() {
+                const careers = [
+                    { icon: 'fa-tools', title: 'Teknisi Jaringan', desc: 'Instalasi kabel, pasang perangkat fisik di lapangan.' },
+                    { icon: 'fa-server', title: 'Network Administrator', desc: 'Memantau dan mengelola jaringan kantor sehari-hari.' },
+                    { icon: 'fa-satellite-dish', title: 'ISP Engineer', desc: 'Bekerja di penyedia internet, menjaga koneksi ke pelanggan.' },
+                    { icon: 'fa-cloud', title: 'Cloud Engineer', desc: 'Mengelola server dan jaringan virtual di AWS/Google Cloud.' },
+                    { icon: 'fa-user-secret', title: 'Cyber Security', desc: 'Mengamankan sistem dari serangan hacker/malware.' },
+                    { icon: 'fa-wifi', title: 'Wireless Engineer', desc: 'Fokus pada jaringan tanpa kabel, tower, dan sinyal radio.' }
+                ];
+                
+                let cards = careers.map(c => `
+                    <div class="glass-panel p-5 rounded-2xl hover:-translate-y-2 transition-transform duration-300 flex flex-col items-center text-center group cursor-pointer">
+                        <div class="w-16 h-16 bg-blue-100 dark:bg-gray-700 rounded-full flex items-center justify-center text-2xl text-primary mb-4 group-hover:scale-110 transition group-hover:bg-primary group-hover:text-white">
+                            <i class="fas ${c.icon}"></i>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">${c.title}</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">${c.desc}</p>
+                    </div>
+                `).join('');
+
+                return `
+                <div class="fade-in space-y-8">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-briefcase text-primary mr-2"></i> Peluang Kerja</h2>
+                    <p class="text-lg">Lulusan SMK Jurusan Jaringan (TKJ/TLJ) sangat dibutuhkan karena semua perusahaan kini bergantung pada teknologi dan internet.</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${cards}
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl mt-8 flex flex-col md:flex-row items-center gap-6">
+                        <i class="fas fa-laptop-house text-5xl text-accent"></i>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">Peluang Lainnya: Freelance IT / Wirausaha</h3>
+                            <p>Selain bekerja di perusahaan, kamu juga bisa membuka jasa pasang WiFi, perbaikan jaringan rumahan, setting router kafe, atau menjadi Konsultan IT Independen!</p>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            renderK3() {
+                return `
+                <div class="fade-in space-y-8">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-hard-hat text-primary mr-2"></i> Keselamatan Kerja Lab (K3)</h2>
+                    
+                    <div class="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 p-4 rounded-r-xl flex gap-4 items-start">
+                        <i class="fas fa-exclamation-triangle text-red-500 text-2xl mt-1"></i>
+                        <div>
+                            <h3 class="font-bold text-red-700 dark:text-red-400">Peringatan Listrik!</h3>
+                            <p class="text-sm text-red-600 dark:text-red-300">Lab komputer memiliki banyak kabel dan tegangan tinggi. Selalu pastikan tangan kering sebelum menyentuh perangkat keras.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="glass-panel p-6 rounded-2xl">
+                            <h3 class="font-bold text-xl mb-4 border-b pb-2"><i class="fas fa-clipboard-check text-green-500"></i> SOP Lab Komputer</h3>
+                            <ul class="space-y-4">
+                                <li class="flex gap-3"><span class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center font-bold">1</span> Dilarang membawa makanan/minuman ke meja komputer.</li>
+                                <li class="flex gap-3"><span class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center font-bold">2</span> Rapikan kabel LAN dan power agar tidak berserakan di lantai.</li>
+                                <li class="flex gap-3"><span class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center font-bold">3</span> Matikan (Shut Down) komputer dan cabut stop kontak setelah selesai.</li>
+                                <li class="flex gap-3"><span class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center font-bold">4</span> Gunakan APD (Gelang ESD) saat merakit atau membongkar PC.</li>
+                            </ul>
+                        </div>
+
+                        <div class="glass p-6 rounded-2xl">
+                            <h3 class="font-bold text-xl mb-4 text-center">Studi Kasus Interaktif</h3>
+                            <p class="mb-4 text-sm text-center">Apa yang kamu lakukan jika temanmu menumpahkan air ke dekat terminal listrik server?</p>
+                            <div class="space-y-3">
+                                <button onclick="app.k3Simulasi(0)" class="w-full text-left p-3 rounded-lg border border-gray-300 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800 transition">A. Lap dengan tisu basah segera.</button>
+                                <button onclick="app.k3Simulasi(1)" class="w-full text-left p-3 rounded-lg border border-gray-300 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800 transition">B. Putuskan sumber arus listrik dari MCB utama, amankan area.</button>
+                                <button onclick="app.k3Simulasi(2)" class="w-full text-left p-3 rounded-lg border border-gray-300 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800 transition">C. Lari dan biarkan saja karena takut tersetrum.</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            k3Simulasi(choice) {
+                if(choice === 1) {
+                    playSound('correct');
+                    alert("✅ Tepat Sekali! Keselamatan adalah utama. Memutus arus dari jarak aman (MCB) mencegah korsleting parah dan risiko tersetrum.");
+                } else {
+                    playSound('wrong');
+                    alert("❌ Berbahaya! Tindakan itu berisiko menyebabkan sengatan listrik. Ingat: Air + Listrik = Bahaya. Matikan sumber listrik terlebih dahulu.");
+                }
+            },
+
+            renderEtika() {
+                return `
+                <div class="fade-in space-y-8">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-shield-alt text-primary mr-2"></i> Etika Jaringan (Netiket)</h2>
+                    
+                    <p class="text-lg">Berada di dunia maya bukan berarti bebas tanpa aturan. Netiket adalah etika dalam berkomunikasi dan beraktivitas di jaringan internet.</p>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="glass p-6 rounded-2xl border-t-4 border-green-500">
+                            <h3 class="text-xl font-bold mb-4 text-green-600 dark:text-green-400 text-center"><i class="fas fa-thumbs-up"></i> DO (Lakukan)</h3>
+                            <ul class="space-y-4">
+                                <li class="flex items-center gap-3"><i class="fas fa-check text-green-500 text-xl"></i> Menghargai hak cipta & mencantumkan sumber.</li>
+                                <li class="flex items-center gap-3"><i class="fas fa-check text-green-500 text-xl"></i> Menggunakan password yang kuat & aman.</li>
+                                <li class="flex items-center gap-3"><i class="fas fa-check text-green-500 text-xl"></i> Saring sebelum sharing (Anti Hoax).</li>
+                                <li class="flex items-center gap-3"><i class="fas fa-check text-green-500 text-xl"></i> Gunakan internet sekolah untuk belajar.</li>
+                            </ul>
+                        </div>
+
+                        <div class="glass p-6 rounded-2xl border-t-4 border-red-500">
+                            <h3 class="text-xl font-bold mb-4 text-red-600 dark:text-red-400 text-center"><i class="fas fa-thumbs-down"></i> DON'T (Jangan)</h3>
+                            <ul class="space-y-4">
+                                <li class="flex items-center gap-3"><i class="fas fa-times text-red-500 text-xl"></i> Meretas (Hacking) akun/sistem orang lain.</li>
+                                <li class="flex items-center gap-3"><i class="fas fa-times text-red-500 text-xl"></i> Membocorkan password WiFi guru.</li>
+                                <li class="flex items-center gap-3"><i class="fas fa-times text-red-500 text-xl"></i> Mengunduh file bajakan ilegal di lab.</li>
+                                <li class="flex items-center gap-3"><i class="fas fa-times text-red-500 text-xl"></i> Melakukan Cyberbullying.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            renderGames() {
+                return `
+                <div class="fade-in space-y-6">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-gamepad text-purple-500 mr-2"></i> Zona Interaktif</h2>
+                    <p class="text-lg mb-4">Mari bermain sambil belajar untuk menguji ingatanmu!</p>
+
+                    <!-- Game Selector -->
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <button onclick="app.switchGame('match')" class="game-tab-btn flex-1 bg-primary text-white py-2 px-4 rounded-xl shadow-md font-bold">Cocokkan Profesi</button>
+                        <button onclick="app.switchGame('flash')" class="game-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition">Flash Card Alat</button>
+                        <button onclick="app.switchGame('tf')" class="game-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition">Benar/Salah Etika</button>
+                    </div>
+
+                    <!-- Game Containers -->
+                    <div id="game-match" class="game-container block glass p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4 text-center">Pasangkan Profesi dengan Tugasnya</h3>
+                        <p class="text-center text-sm mb-6">Klik satu kartu Profesi di kiri, lalu klik kartu Tugas yang sesuai di kanan.</p>
+                        <div class="flex flex-col md:flex-row gap-8 justify-center">
+                            <div class="flex flex-col gap-3 w-full md:w-1/2" id="match-left"></div>
+                            <div class="flex flex-col gap-3 w-full md:w-1/2" id="match-right"></div>
+                        </div>
+                    </div>
+
+                    <div id="game-flash" class="game-container hidden glass p-6 rounded-2xl text-center">
+                        <h3 class="text-xl font-bold mb-4">Tebak Gambar Perangkat</h3>
+                        <p class="text-sm mb-6">Klik kartu untuk melihat nama perangkanya!</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="flash-grid"></div>
+                    </div>
+
+                    <div id="game-tf" class="game-container hidden glass p-6 rounded-2xl text-center max-w-2xl mx-auto">
+                        <h3 class="text-xl font-bold mb-4">Studi Kasus Etika</h3>
+                        <div id="tf-question" class="text-lg p-6 bg-white dark:bg-gray-800 rounded-xl shadow-inner mb-6 font-semibold"></div>
+                        <div class="flex gap-4 justify-center">
+                            <button onclick="app.handleTF(true)" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg flex items-center gap-2"><i class="fas fa-check"></i> BENAR</button>
+                            <button onclick="app.handleTF(false)" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg flex items-center gap-2"><i class="fas fa-times"></i> SALAH</button>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            switchGame(gameId) {
+                playSound('click');
+                document.querySelectorAll('.game-container').forEach(el => el.classList.add('hidden'));
+                document.getElementById(`game-${gameId}`).classList.remove('hidden');
+                
+                document.querySelectorAll('.game-tab-btn').forEach(btn => {
+                    btn.className = 'game-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition';
+                });
+                event.currentTarget.className = 'game-tab-btn flex-1 bg-primary text-white py-2 px-4 rounded-xl shadow-md font-bold';
+            },
+
+            initMiniGames() {
+                // 1. Match Game
+                const pairs = [
+                    { id: 1, prof: 'Network Admin', task: 'Mengelola jaringan harian' },
+                    { id: 2, prof: 'Cyber Security', task: 'Mencegah serangan hacker' },
+                    { id: 3, prof: 'Cloud Engineer', task: 'Mengelola server AWS/Google' },
+                    { id: 4, prof: 'Wireless Engineer', task: 'Setting antena dan sinyal WiFi' }
+                ];
+                let left = pairs.map(p => ({id: p.id, text: p.prof})).sort(() => Math.random() - 0.5);
+                let right = pairs.map(p => ({id: p.id, text: p.task})).sort(() => Math.random() - 0.5);
+
+                document.getElementById('match-left').innerHTML = left.map(l => `<div onclick="app.selectMatch(this, ${l.id}, 'left')" class="match-item glass-panel p-4 rounded-xl text-center font-bold" data-side="left" data-id="${l.id}">${l.text}</div>`).join('');
+                document.getElementById('match-right').innerHTML = right.map(r => `<div onclick="app.selectMatch(this, ${r.id}, 'right')" class="match-item glass-panel p-4 rounded-xl text-center" data-side="right" data-id="${r.id}">${r.text}</div>`).join('');
+                this.state.gamesData.matchSelected = null;
+                this.state.gamesData.matchCount = 0;
+
+                // 2. Flashcards
+                const devices = [
+                    { icon: 'fa-server', name: 'Server' }, { icon: 'fa-network-wired', name: 'Switch' },
+                    { icon: 'fa-wifi', name: 'Access Point' }, { icon: 'fa-shield-alt', name: 'Firewall' }
+                ];
+                document.getElementById('flash-grid').innerHTML = devices.map(d => `
+                    <div class="flashcard cursor-pointer w-full aspect-square perspective-1000" onclick="this.classList.toggle('flipped'); playSound('click')">
+                        <div class="flashcard-inner relative w-full h-full rounded-2xl shadow-lg transition-transform duration-500">
+                            <div class="flashcard-front glass flex items-center justify-center rounded-2xl bg-blue-50 dark:bg-gray-700">
+                                <i class="fas ${d.icon} text-5xl text-primary dark:text-blue-400"></i>
+                            </div>
+                            <div class="flashcard-back bg-accent text-white flex items-center justify-center rounded-2xl p-2 text-center font-bold">
+                                ${d.name}
+                            </div>
+                        </div>
+                    </div>`).join('');
+
+                // 3. True/False
+                this.tfData = [
+                    { q: `"Temanmu meminta password WiFi guru agar bisa mengunduh game." Tindakanmu adalah memberikannya.`, ans: false },
+                    { q: `"Mengutip artikel dari blog orang lain tanpa izin atau tanpa mencantumkan sumber." Ini pelanggaran hak cipta.`, ans: true },
+                    { q: `Mencabut kabel power server tanpa mematikan OS terlebih dahulu adalah hal yang wajar.`, ans: false }
+                ];
+                this.tfIndex = 0;
+                this.loadTF();
+            },
+
+            selectMatch(el, id, side) {
+                if(el.classList.contains('matched')) return;
+                
+                playSound('click');
+                // Clear selected on same side
+                document.querySelectorAll(`.match-item[data-side="${side}"]`).forEach(n => n.classList.remove('selected'));
+                el.classList.add('selected');
+
+                if(!this.state.gamesData.matchSelected) {
+                    this.state.gamesData.matchSelected = { id, side, el };
+                } else {
+                    if(this.state.gamesData.matchSelected.side !== side) {
+                        // Check match
+                        if(this.state.gamesData.matchSelected.id === id) {
+                            playSound('correct');
+                            el.classList.replace('selected', 'matched');
+                            this.state.gamesData.matchSelected.el.classList.replace('selected', 'matched');
+                            this.state.gamesData.matchCount++;
+                            if(this.state.gamesData.matchCount === 4) {
+                                setTimeout(() => { initConfetti(); playSound('win'); }, 500);
+                            }
+                        } else {
+                            playSound('wrong');
+                            el.classList.remove('selected');
+                            this.state.gamesData.matchSelected.el.classList.remove('selected');
+                        }
+                        this.state.gamesData.matchSelected = null;
+                    } else {
+                        // Changed selection on same side
+                        this.state.gamesData.matchSelected = { id, side, el };
+                    }
+                }
+            },
+
+            loadTF() {
+                if(this.tfIndex < this.tfData.length) {
+                    document.getElementById('tf-question').innerText = this.tfData[this.tfIndex].q;
+                } else {
+                    document.getElementById('game-tf').innerHTML = `<h3 class="text-2xl font-bold text-accent mb-4">Luar Biasa!</h3><p>Kamu sudah menyelesaikan semua studi kasus etika.</p><button onclick="app.initMiniGames()" class="mt-4 bg-primary text-white py-2 px-4 rounded-xl">Main Lagi</button>`;
+                }
+            },
+
+            handleTF(answer) {
+                if(answer === this.tfData[this.tfIndex].ans) {
+                    playSound('correct');
+                    alert("Benar Sekali!");
+                } else {
+                    playSound('wrong');
+                    alert("Kurang Tepat. Mari pahami lagi etikanya.");
+                }
+                this.tfIndex++;
+                this.loadTF();
+            },
+
+            renderKuisIntro() {
+                return `
+                <div class="fade-in text-center h-full flex flex-col items-center justify-center">
+                    <div class="glass p-8 md:p-12 rounded-3xl max-w-2xl w-full shadow-2xl relative">
+                        <i class="fas fa-clipboard-check text-6xl text-accent mb-6"></i>
+                        <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Evaluasi Akhir BAB 1</h2>
+                        <ul class="text-left max-w-md mx-auto space-y-3 mb-8 bg-white/50 dark:bg-black/20 p-6 rounded-xl">
+                            <li><i class="fas fa-info-circle text-primary w-6"></i> Terdiri dari 20 pertanyaan acak.</li>
+                            <li><i class="fas fa-bullseye text-primary w-6"></i> Pilih jawaban yang paling tepat.</li>
+                            <li><i class="fas fa-check-double text-primary w-6"></i> Skor akan otomatis dihitung.</li>
+                        </ul>
+                        <button onclick="app.startKuis()" class="bg-accent hover:bg-green-600 text-white font-bold py-3 px-10 rounded-full text-lg shadow-lg shadow-green-500/30 transition-all hover:scale-105">
+                            Mulai Kuis Sekarang
+                        </button>
+                    </div>
+                </div>`;
+            },
+
+            startKuis() {
+                playSound('click');
+                // Shuffle logic for 20 questions
+                this.activeQuiz = [...quizData].sort(() => Math.random() - 0.5).slice(0, 20);
+                this.state.quizIndex = 0;
+                this.state.quizScore = 0;
+                this.state.quizAnswers = [];
+                this.renderKuisSoal();
+            },
+
+            renderKuisSoal() {
+                const q = this.activeQuiz[this.state.quizIndex];
+                const progress = ((this.state.quizIndex) / 20) * 100;
+
+                const optionsHtml = q.options.map((opt, i) => `
+                    <button onclick="app.jawabKuis(${i})" class="w-full text-left p-4 rounded-xl glass-panel hover:bg-blue-50 dark:hover:bg-gray-700 transition border border-transparent hover:border-primary shadow-sm text-lg">
+                        <span class="inline-block w-8 font-bold text-primary">${String.fromCharCode(65+i)}.</span> ${opt}
+                    </button>
+                `).join('');
+
+                const container = document.getElementById('content-container');
+                container.innerHTML = `
+                <div class="fade-in max-w-3xl mx-auto w-full slide-in-right">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="font-bold text-gray-500">Soal ${this.state.quizIndex + 1} / 20</span>
+                        <div class="w-1/2 bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                            <div class="bg-accent h-2.5 rounded-full transition-all" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass p-8 rounded-3xl shadow-xl mb-6">
+                        <h3 class="text-2xl font-bold mb-8 leading-relaxed">${q.q}</h3>
+                        <div class="space-y-4">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            jawabKuis(ansIndex) {
+                const q = this.activeQuiz[this.state.quizIndex];
+                const isCorrect = (ansIndex === q.ans);
+                
+                if(isCorrect) {
+                    playSound('correct');
+                    this.state.quizScore += 5; // 20 questions * 5 = 100 max
+                } else {
+                    playSound('wrong');
+                }
+
+                this.state.quizAnswers.push({
+                    q: q.q,
+                    userAns: q.options[ansIndex],
+                    correctAns: q.options[q.ans],
+                    isCorrect: isCorrect,
+                    expl: q.expl
+                });
+
+                this.state.quizIndex++;
+                
+                // Show short explanation modal or go direct? Let's go direct for flow, show review at end.
+                if(this.state.quizIndex < 20) {
+                    this.renderKuisSoal();
+                } else {
+                    this.renderKuisHasil();
+                }
+            },
+
+            renderKuisHasil() {
+                const score = this.state.quizScore;
+                let title, icon, colorClass, msg;
+
+                if(score >= 90) {
+                    title = "Network Engineer Hebat!"; icon = "fa-trophy"; colorClass = "text-yellow-500"; msg = "Luar biasa! Pemahamanmu sangat kuat.";
+                    setTimeout(() => { initConfetti(); playSound('win'); }, 300);
+                } else if(score >= 80) {
+                    title = "Teknisi Andal!"; icon = "fa-medal"; colorClass = "text-blue-500"; msg = "Bagus sekali, sedikit lagi sempurna.";
+                    setTimeout(() => { initConfetti(); playSound('win'); }, 300);
+                } else if(score >= 70) {
+                    title = "Calon Administrator"; icon = "fa-award"; colorClass = "text-purple-500"; msg = "Cukup baik, pertahankan dan terus belajar.";
+                    playSound('correct');
+                } else {
+                    title = "Yuk Belajar Lagi"; icon = "fa-book-reader"; colorClass = "text-red-500"; msg = "Jangan menyerah, baca kembali materinya ya.";
+                    playSound('wrong');
+                }
+
+                let reviewHtml = this.state.quizAnswers.map((item, i) => `
+                    <div class="p-4 border-b dark:border-gray-700">
+                        <p class="font-bold mb-2">${i+1}. ${item.q}</p>
+                        <p class="text-sm ${item.isCorrect ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">
+                            <i class="fas ${item.isCorrect ? 'fa-check-circle' : 'fa-times-circle'}"></i> 
+                            Jawabanmu: ${item.userAns}
+                        </p>
+                        ${!item.isCorrect ? `<p class="text-sm text-blue-600 dark:text-blue-400"><i class="fas fa-check"></i> Jawaban Benar: ${item.correctAns}</p>` : ''}
+                        <p class="text-xs text-gray-500 mt-2 bg-gray-100 dark:bg-gray-800 p-2 rounded">💡 Pembahasan: ${item.expl}</p>
+                    </div>
+                `).join('');
+
+                const container = document.getElementById('content-container');
+                container.innerHTML = `
+                <div class="fade-in max-w-4xl mx-auto w-full">
+                    <div class="glass p-10 rounded-3xl shadow-2xl text-center mb-8 relative overflow-hidden">
+                        <i class="fas ${icon} ${colorClass} text-8xl mb-4 drop-shadow-lg"></i>
+                        <h2 class="text-4xl font-black mb-2">${score} / 100</h2>
+                        <h3 class="text-2xl font-bold ${colorClass} mb-2">${title}</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-lg">${msg}</p>
+                        
+                        <div class="mt-8 flex justify-center gap-4">
+                            <button onclick="app.startKuis()" class="bg-primary hover:bg-primaryDark text-white py-2 px-6 rounded-full shadow-md"><i class="fas fa-redo"></i> Coba Lagi</button>
+                            <button onclick="document.getElementById('review-box').classList.toggle('hidden')" class="bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-white py-2 px-6 rounded-full shadow-md"><i class="fas fa-list"></i> Lihat Pembahasan</button>
+                        </div>
+                    </div>
+
+                    <div id="review-box" class="hidden glass-panel rounded-2xl p-2 md:p-6 shadow-lg mb-10 text-left">
+                        <h3 class="text-xl font-bold mb-4 p-4 border-b">Detail Jawaban & Pembahasan</h3>
+                        <div class="max-h-96 overflow-y-auto pr-2">
+                            ${reviewHtml}
+                        </div>
+                    </div>
+                </div>`;
+            }
+        };
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+<script src="../../assets/js/master.js"></script>
+</body>
+</html>

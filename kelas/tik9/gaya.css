@@ -1,0 +1,24 @@
+/* Menyelaraskan halaman materi Kelas IX dengan master.css. Hanya tampilan, bukan isi. */
+body.kb-tik9, body.kb-tik9.light-mode {
+  --bg-deep: var(--kb-latar); --bg-deep-2: var(--kb-latar); --bg-surface: var(--kb-kartu); --bg-surface-2: var(--kb-kartu2);
+  --glass: var(--kb-kartu); --glass-strong: var(--kb-kartu2); --glass-border: var(--kb-garis); --glass-border-hi: var(--kb-primer);
+  --accent-1: var(--kb-primer); --accent-1-soft: var(--kb-primer); --accent-2: #0f766e; --accent-2-soft: #0f766e; --accent-warn: #b45309; --accent-danger: var(--kb-merah);
+  --text-hi: var(--kb-teks); --text-mid: var(--kb-teks); --text-muted: var(--kb-teks2); --text-faint: var(--kb-teks2);
+  --grad-primary: linear-gradient(#1d4ed8, #1d4ed8); --grad-ganjil: linear-gradient(#1d4ed8, #1d4ed8); --grad-genap: linear-gradient(#0f766e, #0f766e);
+  --font-display: var(--kb-font); --font-body: var(--kb-font); --font-mono: var(--kb-mono); --nav-h: var(--kb-nav);
+  --shadow-soft: none; --shadow-glow: none; --r-lg: 18px; --r-xl: 20px;
+  background: var(--kb-latar);
+}
+html.dark body.kb-tik9 { --accent-2: #5eead4; --accent-2-soft: #5eead4; --accent-warn: #fbbf24; }
+.kb-tik9 { overflow-x: clip; }
+.kb-tik9 .btn-primary { box-shadow: none; } .kb-tik9 .fab { box-shadow: 0 10px 24px -10px rgb(15 23 42 / .5); }
+/* hero selebar layar */
+.kb-tik9 .materi-hero { --text-hi: #fff; --text-mid: #fff; --text-muted: #d5e0ff; --text-faint: #d5e0ff; --glass: rgb(255 255 255 / .1); --glass-strong: rgb(255 255 255 / .2); --glass-border: rgb(255 255 255 / .22); --accent-1-soft: #fbc95c; --accent-2: #fbc95c; --accent-2-soft: #fbc95c; --accent-warn: #fbc95c; padding-block: clamp(44px, 6vw, 72px); margin-bottom: 36px; border: 0 solid; border-image: var(--kb-hero) fill 0 / 0 / 0 100vmax; }
+.kb-tik9 .materi-hero h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 800; }
+.kb-tik9 .materi-hero h1 .gradient-text { background: none; color: #fbc95c; }
+.kb-tik9 .materi-hero .btn-primary { background: #fff; color: #1e3a8a; }
+.kb-tik9 .materi-hero-badge { font-family: var(--kb-font); font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0; } .kb-tik9 .materi-hero-badge .num-badge { background: rgb(255 255 255 / .16); }
+.kb-tik9 .materi-chip { white-space: normal; }
+/* keterbacaan warna kuning dan nomor langkah */
+html:not(.dark) .kb-tik9 :is(.b4-tag.plus, .b5-tag.plus, .b6-tag.plus, .b5-ext-banner, .b6-ext-banner, strong[style*="d98e00"]) { color: #8a5200 !important; }
+html.dark .kb-tik9 :is(.b4-goal, .b5-goal, .b6-goal) .n { color: #0b1220; }

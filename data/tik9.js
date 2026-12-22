@@ -1,0 +1,183 @@
+/* Data roadmap Informatika Kelas IX.
+   MENAMBAH MATERI: buat file kelas/tik9/babN.html, lalu ubah  tersedia: false  menjadi  tersedia: true  pada bab itu.
+   Panduan lengkap: PANDUAN.md */
+DATA_KELAS["tik9"] = {
+  judul: "Roadmap Pembelajaran Informatika Kelas IX",
+  deskripsi: "Selamat datang di perjalanan belajar Informatika selama satu tahun. Setiap langkah akan membangun kemampuan berpikir komputasional, kreativitas, kolaborasi, serta keterampilan digital untuk menghadapi masa depan.",
+  statistik: [
+    ["9", "bab"],
+    ["26", "pertemuan"],
+    ["2", "semester"],
+    ["4", "proyek IoT"]
+  ],
+  semester: [
+    { judul: "Semester Ganjil" },
+    { judul: "Semester Genap" }
+  ],
+
+  bab: [
+    {
+      no: 1,
+      judul: "Informatika SMP",
+      ikon: "fa-solid fa-diagram-project",
+      semester: 1,
+      tersedia: false,
+      pertemuan: 1,
+      jp: 2,
+      tingkat: "Mudah",
+      deskripsi: "Mengingat kembali & memetakan keterhubungan 9 elemen Informatika yang dipelajari sejak kelas VII–VIII, sebagai pijakan belajar kelas IX.",
+      capaian: "Siswa mampu menjelaskan hakikat Informatika dan menyusun peta konsep keterhubungan elemen-elemen Informatika.",
+      manfaat: "Agar siswa memiliki gambaran utuh keterkaitan antarelemen Informatika sebelum mendalami materi kelas IX.",
+      materi: ["Apa itu Informatika", "Informatika & Profil Pelajar Pancasila", "Elemen Informatika SMP", "Rencana Pembelajaran Kelas IX"],
+      kompetensi: ["Berpikir reflektif & analitis", "Membuat peta konsep", "Merencanakan aktivitas belajar 1 tahun"],
+      praktik: "Peta Konsep Informatika (kerja kelompok)",
+      refleksi: "Kesiapan & harapan belajar Informatika Kelas IX",
+      kataKunci: "Peta pikiran, Informatika, BK, TIK, SK, JKI, AD, AP, DSI, PLB, Profil Pelajar Pancasila"
+    },
+    {
+      no: 2,
+      judul: "Berpikir Komputasional",
+      ikon: "fa-solid fa-sitemap",
+      semester: 1,
+      tersedia: true,
+      pertemuan: 3,
+      jp: 6,
+      tingkat: "Sedang",
+      deskripsi: "Mendalami struktur data graf & pohon (tree), ekspresi-operasi logika, serta algoritma sebagai dasar penyelesaian masalah.",
+      capaian: "Siswa mampu menganalisis persoalan menggunakan struktur data graf/pohon dan menyusun algoritma penyelesaiannya.",
+      manfaat: "Berpikir komputasional adalah landasan berpikir untuk seluruh elemen Informatika lainnya.",
+      materi: ["Struktur Data (Graf & Tree)", "Ekspresi & Operasi Logika", "Algoritma"],
+      kompetensi: ["Merepresentasikan data dengan graf & tree", "Menyusun ekspresi logika", "Menyusun algoritma runtut"],
+      praktik: "Aktivitas Hitam Putih, Jalar Keluar",
+      refleksi: "Manfaat berpikir komputasional pada masalah sehari-hari",
+      kataKunci: "Berpikir komputasional, penyelesaian masalah, algoritma, struktur data, ekspresi logika, operasi logika"
+    },
+    {
+      no: 3,
+      judul: "Teknologi Informasi & Komunikasi",
+      ikon: "fa-solid fa-file-lines",
+      semester: 1,
+      tersedia: true,
+      pertemuan: 4,
+      jp: 8,
+      tingkat: "Sedang",
+      deskripsi: "Mengintegrasikan konten aplikasi perkantoran (dokumen, lembar kerja, presentasi), lalu membangun eksistensi digital lewat blog & vlog.",
+      capaian: "Siswa mampu mengintegrasikan konten lintas aplikasi perkantoran serta membuat blog dan vlog sederhana.",
+      manfaat: "Kemampuan mengolah dan menyajikan informasi digital dibutuhkan di sekolah maupun dunia kerja mendatang.",
+      materi: ["Integrasi Konten Aplikasi Perkantoran", "Blog", "Vlog"],
+      kompetensi: ["Integrasi dokumen–lembar kerja–presentasi", "Membuat & mengelola blog", "Memproduksi vlog sederhana"],
+      praktik: "Laporan Keuangan Sederhana, Blog & Vlog Sederhana",
+      proyek: "Buku Tahunan Kelas",
+      refleksi: "Etika berbagi konten di ruang digital",
+      kataKunci: "Aplikasi perkantoran, word processing, aplikasi presentasi, pengolah lembar kerja, blog/vlog, analisis tujuan & konten"
+    },
+    {
+      no: 4,
+      judul: "Sistem Komputer",
+      ikon: "fa-solid fa-desktop",
+      semester: 1,
+      tersedia: true,
+      tingkat: "Mudah · Tanpa JP khusus",
+      deskripsi: "Tidak ada jam pelajaran khusus di kelas IX — bab ini mengajak siswa mengingat kembali kebiasaan baik menggunakan komputer dari kelas VII–VIII.",
+      capaian: "Siswa mampu menerapkan kebiasaan penggunaan komputer yang baik dan memahami konsep CS Unplugged.",
+      manfaat: "Menjaga kebiasaan penggunaan komputer yang sehat & aman tetap relevan sepanjang jenjang SMP.",
+      materi: ["Kebiasaan Baik Ber-komputer", "Posisi Duduk yang Benar", "Konsep CS Unplugged"],
+      kompetensi: ["Ergonomi penggunaan komputer", "Kesadaran CS Unplugged"],
+      refleksi: "Kebiasaan menggunakan komputer sehari-hari",
+      kataKunci: "Sistem komputer, ergonomi, CS Unplugged"
+    },
+    {
+      no: 5,
+      judul: "Jaringan Komputer & Internet",
+      ikon: "fa-solid fa-network-wired",
+      semester: 2,
+      tersedia: true,
+      tingkat: "Mudah · Tanpa JP khusus",
+      deskripsi: "Tidak ada jam pelajaran khusus — siswa diajak membuat karya kreatif (poster/komik/video) untuk mengingatkan penggunaan internet yang aman.",
+      capaian: "Siswa mampu mengampanyekan praktik baik penggunaan internet yang aman melalui karya kreatif.",
+      manfaat: "Kesadaran keamanan berinternet perlu terus disegarkan meski tanpa alokasi jam pelajaran formal.",
+      materi: ["Etika & Keamanan Berinternet", "Karya Kampanye (poster/komik/video)"],
+      kompetensi: ["Kesadaran keamanan berinternet", "Kolaborasi membuat karya kampanye"],
+      proyek: "Karya Kampanye Internet Aman (opsional)",
+      refleksi: "Pengalaman pribadi ber-internet aman",
+      kataKunci: "Jaringan komputer, internet, keamanan berinternet"
+    },
+    {
+      no: 6,
+      judul: "Analisis Data",
+      ikon: "fa-solid fa-chart-simple",
+      semester: 2,
+      tersedia: true,
+      tingkat: "Mudah · Tanpa JP khusus",
+      deskripsi: "Tidak ada jam pelajaran khusus — mengingat kembali pengertian data & informasi serta praktik baik mengolah data sehari-hari.",
+      capaian: "Siswa mampu membedakan data dan informasi serta mengenali praktik baik pengolahan data.",
+      manfaat: "Kepekaan terhadap data adalah bekal penting sebelum masuk ke pemrograman berbasis data di bab-bab berikutnya.",
+      materi: ["Pengertian Data & Informasi", "Praktik Baik Analisis Data Sehari-hari"],
+      kompetensi: ["Membedakan data vs informasi", "Kepekaan terhadap kualitas data"],
+      refleksi: "Contoh data yang ditemui sehari-hari",
+      kataKunci: "Data, informasi, analisis data"
+    },
+    {
+      no: 7,
+      judul: "Algoritma & Pemrograman",
+      ikon: "fa-solid fa-code",
+      semester: 2,
+      tersedia: false,
+      pertemuan: 10,
+      jp: 20,
+      tingkat: "Sulit",
+      deskripsi: "Bab terpanjang: dari perbandingan Scratch–Blockly, literasi numerik & sains, modularisasi program, hingga konverter sistem bilangan & parity bit.",
+      capaian: "Siswa mampu membuat program modular (fungsi/prosedur) untuk memecahkan persoalan numerasi, sains, dan konversi bilangan.",
+      manfaat: "Pemrograman modular adalah keterampilan inti Informatika untuk menyusun solusi yang efisien dan dapat digunakan ulang.",
+      materi: ["Scratch vs Blockly", "Literasi Numerik", "Modularisasi Program (1 & 2)", "Literasi Sains", "Konverter Sistem Bilangan", "Parity Bit", "Wrap Up", "Modul Tambahan: Unplugged & Ozobot"],
+      kompetensi: ["Pemrograman visual (Scratch & Blockly)", "Membuat fungsi & prosedur", "Konversi sistem bilangan & parity bit"],
+      praktik: "Modul Fungsi Kuadrat, Volume Tabung, Konverter Biner–Oktal–Desimal",
+      proyek: "Hitung Rata-rata, Hitung KKM, Pertumbuhan 3 Hari/N Hari, Poster Konverter Bilangan",
+      refleksi: "Kesulitan memodularkan program & cara mengatasinya",
+      kataKunci: "Pemrograman visual, algoritma, Scratch, Blockly, parameter, fungsi, prosedur, sistem bilangan, parity bit, ozobot"
+    },
+    {
+      no: 8,
+      judul: "Dampak Sosial Informatika",
+      ikon: "fa-solid fa-shield-halved",
+      semester: 2,
+      tersedia: false,
+      pertemuan: 2,
+      jp: 4,
+      tingkat: "Sedang",
+      deskripsi: "Memahami keamanan data & informasi, ragam ancaman siber, serta perkakas dan kebiasaan untuk melindungi data pribadi.",
+      capaian: "Siswa mampu mengidentifikasi ancaman keamanan data dan menerapkan langkah perlindungan informasi.",
+      manfaat: "Literasi keamanan digital melindungi siswa dari kejahatan siber yang makin marak di kehidupan sehari-hari.",
+      materi: ["Keamanan Data & Informasi", "Perkakas Melindungi Data & Informasi", "Meningkatkan Keamanan Informasi"],
+      kompetensi: ["Mengenali phising, malware & rekayasa sosial", "Menerapkan otentikasi & enkripsi dasar", "Mengelola cookie & privasi"],
+      praktik: "Eksplorasi Situs dengan Cookie, Rancang Autentikasi Ruang Rahasia",
+      refleksi: "Pengalaman pribadi terkait ancaman siber",
+      kataKunci: "Keamanan data & informasi, peretasan, information theft, fraud, otentikasi, enkripsi"
+    },
+    {
+      no: 9,
+      judul: "Praktik Lintas Bidang",
+      ikon: "fa-solid fa-microchip",
+      semester: 2,
+      tersedia: false,
+      pertemuan: 6,
+      jp: 12,
+      tingkat: "Sulit",
+      deskripsi: "Puncak pembelajaran: merancang 4 proyek IoT & robotika menggunakan Arduino dan PictoBlox — dari lampu lalu lintas hingga robot line follower.",
+      capaian: "Siswa mampu merancang dan memprogram sistem IoT sederhana serta robot line follower.",
+      manfaat: "Menerapkan seluruh elemen Informatika sekaligus dalam proyek nyata lintas bidang (hardware + software + sains).",
+      materi: ["IoT Sensor Sederhana (Lampu Lalu Lintas)", "IoT Sensor Cahaya Tanaman", "IoT Sensor Kelembapan Tanah", "Robot Line Follower"],
+      kompetensi: ["Merangkai rangkaian Arduino & sensor", "Memprogram dengan PictoBlox", "Mengintegrasikan sensor cahaya & kelembapan"],
+      praktik: "4 modul praktikum Arduino + PictoBlox",
+      proyek: "Lampu Lalu Lintas IoT, Sensor Cahaya Tanaman, Sensor Kelembapan Tanah, Robot Line Follower",
+      refleksi: "Tantangan merangkai hardware & memprogram sensor",
+      kataKunci: "IoT, Arduino, LED, PictoBlox, sensor cahaya, sensor kelembapan, robot line follower"
+    }
+  ],
+
+  bagian: [
+    { tipe: "kutipan", judul: "Semangat belajar Informatika Kelas IX", isi: "Jangan hanya menjadi pengguna teknologi. Belajarlah menjadi pencipta teknologi." }
+  ],
+
+  sumber: "Sumber materi: Buku Siswa Informatika SMP/MTs Kelas IX, Kemendikbudristek © 2022"
+};

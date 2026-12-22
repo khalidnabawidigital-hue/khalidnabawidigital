@@ -1,0 +1,38 @@
+/* Menyelaraskan halaman materi TLJ XII dengan master.css. Hanya tampilan, bukan isi. */
+body.kb-tlj12 {
+  --primary: #1d4ed8; --secondary: #2563eb;
+  --bg: var(--kb-latar); --surface: var(--kb-kartu); --surface-2: var(--kb-kartu2); --text: var(--kb-teks); --text-muted: var(--kb-teks2); --border: var(--kb-garis);
+  --bg-panel: var(--kb-kartu); --bg-panel-2: var(--kb-kartu2); --ink: var(--kb-teks); --ink-dim: var(--kb-teks2); --ink-faint: var(--kb-teks2); --line: var(--kb-garis); --line-soft: var(--kb-garis); --signal: var(--kb-primer); --signal-dim: var(--kb-primer);
+  background: var(--kb-latar) !important; color: var(--kb-teks);
+}
+html.dark body.kb-tlj12 { --secondary: #7ea6ff; }
+.kb-tlj12 :is(.hero, .hero-band), .kb-tlj12 > header.relative { background: var(--kb-hero); }
+.kb-tlj12 > :is(header.hero, header.relative) { padding-top: clamp(48px, 7vw, 84px); padding-bottom: clamp(48px, 7vw, 84px); }
+.kb-tlj12 .hero-band .hero { background: none; }
+.kb-tlj12 .hero-band .hero h1 { font-weight: 800; }
+.kb-tlj12 :is(#readProgress, .progress-track:has(> #progressFill)) { top: var(--kb-nav); }
+.kb-tlj12 .sticky.top-16 { top: var(--kb-nav); }
+.kb-tlj12 nav.sidebar { top: var(--kb-nav); height: calc(100vh - var(--kb-nav)); }
+.kb-tlj12 :is(.eyebrow, .panel-title) { font-family: var(--kb-font); }
+.kb-tlj12 :is(.svg-text, .svg-muted) { font-family: var(--kb-font); }
+html.dark .kb-tlj12 .toc-link:hover { color: var(--kb-primer); }
+.kb-tlj12 .app { padding-top: 0; }
+.kb-tlj12 main > *, .kb-tlj12 .layout > *, .kb-tlj12 :is(div, main):has(> section.section) { min-width: 0; }
+/* keterbacaan warna */
+.kb-tlj12 .btn-accent, .kb-tlj12 .node[style*="var(--accent)"] { color: #1c1203 !important; }
+.kb-tlj12 .btn-danger { color: var(--kb-merah); }
+html.dark .kb-tlj12 .node[style*="var(--secondary)"] { color: #0b1220 !important; }
+html.dark .kb-tlj12 [style*="color:var(--primary)"]:not([style*="background"]) { color: var(--kb-primer) !important; }
+html.dark .kb-tlj12 code { color: var(--kb-teks) !important; }
+.kb-tlj12 .pizza, .kb-tlj12 .pizza span { color: var(--kb-teks); } .kb-tlj12 .pizza { text-shadow: 0 0 3px var(--kb-kartu), 0 0 3px var(--kb-kartu), 0 0 5px var(--kb-kartu); }
+html:not(.dark) .kb-tlj12 :is(.text-slate-400, code.bg-slate-100) { color: #5b6478 !important; }
+html:not(.dark) .kb-tlj12 .text-accent { color: #92500a; } html:not(.dark) .kb-tlj12 .text-teal-500 { color: #0f766e; }
+html.dark .kb-tlj12 main .text-primary { color: var(--kb-primer); }
+/* kotak pastel tetap terang di mode gelap, jadi teksnya harus gelap */
+html.dark .kb-tlj12 main :is(.bg-amber-50, .bg-emerald-50, .bg-blue-50, .bg-blue-100, .bg-slate-200):not([class*="dark:bg"]), html.dark .kb-tlj12 main :is(.bg-amber-50, .bg-emerald-50, .bg-blue-50, .bg-blue-100, .bg-slate-200):not([class*="dark:bg"]) :is(p, li, span, i, div) { color: #1e293b !important; }
+html.dark .kb-tlj12 #studyProgressLabel { color: var(--kb-primer); }
+html:not(.dark) .kb-tlj12 .badge[style*="22;color"] { filter: brightness(.6); }
+@media (max-width: 600px) { .kb-tlj12 .node { flex-shrink: 1 !important; min-width: 0; padding-inline: 8px; font-size: 12px; overflow-wrap: anywhere; } .kb-tlj12 .reveal :is(div):has(> div > .node), .kb-tlj12 .reveal div:has(> .node) { flex-wrap: wrap; } }
+.kb-tlj12 .app :is(h1, h2, h3) { font-weight: 800; margin-bottom: .5em; } .kb-tlj12 .app main h2 { font-size: 1.6rem; line-height: 1.3; } .kb-tlj12 .app main h3 { font-size: 1.15rem; font-weight: 700; }
+.kb-tlj12 #toast:not(.show) { visibility: hidden; }
+html.dark .kb-tlj12 #materiSearch { background: var(--kb-kartu2); color: var(--kb-teks); border-color: var(--kb-garis); }

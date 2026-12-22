@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="../../assets/js/tema.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<title>Bab 4: Sistem Komputer — Materi Lengkap</title>
+<meta name="description" content="Materi interaktif lengkap Bab 4 — Sistem Komputer (Hardware, Software, Brainware, Sistem Operasi, Heksadesimal, Pengalamatan Memori, CPU), Informatika Kelas VIII" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { darkMode: "class", theme: { extend: { fontFamily: { poppins: ["Poppins", "sans-serif"] } } } };
+</script>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
+
+<link rel="stylesheet" href="style.css" />
+
+<style>
+  /* ---------- Flip cards ---------- */
+  .flip-card { perspective: 1200px; height: 100%; cursor: pointer; }
+  .flip-inner {
+    position: relative; width: 100%; height: 100%; min-height: 168px;
+    transition: transform .6s cubic-bezier(.2,.9,.25,1); transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    border-radius: 1rem; padding: 1.1rem; display: flex; flex-direction: column;
+  }
+  .flip-front { background: var(--surface); border: 1px solid var(--border); }
+  .flip-back {
+    transform: rotateY(180deg); color: #fff; justify-content: center;
+    background: linear-gradient(135deg, var(--blue-700), var(--blue-600) 55%, var(--sky-400));
+  }
+
+  /* ---------- Quiz options ---------- */
+  .quiz-opt {
+    display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left;
+    border: 1px solid var(--border); background: var(--surface); border-radius: .9rem;
+    padding: .7rem .9rem; font-size: .85rem; transition: all .2s ease; cursor: pointer;
+  }
+  .quiz-opt:hover { transform: translateX(3px); }
+  .quiz-opt.selected { border-color: var(--blue-600); background: rgba(47,107,240,.12); }
+  .quiz-opt.correct { border-color: var(--success); background: var(--success-bg); color: #15803d; }
+  html.dark .quiz-opt.correct { color: var(--success); }
+  .quiz-opt.wrong { border-color: #ef4444; background: rgba(239,68,68,.14); color: #b91c1c; }
+  html.dark .quiz-opt.wrong { color: #f87171; }
+  .quiz-opt[disabled], .quiz-opt.locked { cursor: default; }
+
+  .term-btn.active { color: var(--blue-600); background: rgba(47,107,240,.14); border-color: transparent; }
+  html.dark .term-btn.active { color: var(--sky-300); background: rgba(87,199,255,.14); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    opacity: 0; pointer-events: none; transition: all .3s ease; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- Komponen tambahan Bab 4 ---------- */
+  .field {
+    width: 100%; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: .8rem; padding: .6rem .8rem; font-size: .85rem; font-family: inherit;
+  }
+  .field:focus { outline: 2px solid var(--blue-600); outline-offset: 1px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 999px;
+    padding: .45rem .9rem; font-size: .8rem; font-weight: 600; cursor: pointer; transition: all .2s ease;
+  }
+  .chip:hover { transform: translateY(-1px); }
+  .chip.active, .chip.sel { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--blue-700), var(--blue-600) 55%, var(--sky-400)); }
+  .chip.used { opacity: .35; pointer-events: none; }
+  .chip.ok { border-color: var(--success); background: var(--success-bg); color: #15803d; cursor: default; }
+  html.dark .chip.ok { color: var(--success); }
+  .chip.no { border-color: #ef4444; background: rgba(239,68,68,.14); }
+  .card-s { border: 1px solid var(--border); background: var(--surface); border-radius: 1rem; padding: 1rem; }
+  .flow-arrow { text-align: center; font-size: 1.1rem; color: var(--blue-600); line-height: 1; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: .8rem; }
+  .tbl th, .tbl td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: left; }
+  .tbl th { background: rgba(47,107,240,.1); }
+
+  .pc-part { cursor: pointer; }
+  .pc-part rect, .pc-part circle, .pc-part path { fill: var(--surface); stroke: var(--blue-600); stroke-width: 2; transition: fill .2s ease; }
+  .pc-part:hover rect.main, .pc-part.active rect.main { fill: rgba(47,107,240,.22); }
+  .pc-part text { fill: var(--text-soft); font-size: 12px; font-family: Poppins, sans-serif; stroke: none; }
+
+  .mem-cell {
+    border: 1.5px solid var(--border); background: var(--surface); border-radius: .7rem;
+    padding: .5rem .2rem; text-align: center; font-size: .75rem; font-weight: 600; cursor: pointer;
+    font-family: ui-monospace, Menlo, monospace; transition: all .2s ease;
+  }
+  .mem-cell:hover { transform: translateY(-2px); }
+  .mem-cell.active { border-color: var(--blue-600); color: var(--blue-600); background: rgba(47,107,240,.12); }
+
+  .stage-pill { border: 1.5px solid var(--border); border-radius: .9rem; padding: .7rem; text-align: center; font-size: .8rem; font-weight: 600; background: var(--surface); transition: all .3s ease; }
+  .stage-pill.on { color: #fff; border-color: transparent; transform: scale(1.04); background: linear-gradient(135deg, var(--blue-700), var(--blue-600) 55%, var(--sky-400)); }
+  .stage-pill.past { border-color: var(--success); }
+
+  details.acc { border: 1px solid var(--border); background: var(--surface); border-radius: 1rem; padding: .8rem 1rem; }
+  details.acc summary { cursor: pointer; font-weight: 600; font-size: .85rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details.acc summary::-webkit-details-marker { display: none; }
+  details.acc[open] summary { color: var(--blue-600); }
+  details.acc p { margin-top: .5rem; font-size: .8rem; line-height: 1.6; color: var(--text-soft); }
+
+  .fb { border-radius: .9rem; padding: .7rem .9rem; font-size: .82rem; margin-top: .6rem; border: 1px solid var(--border); background: var(--surface); }
+  .fb.good { border-color: var(--success); }
+  .fb.bad { border-color: #ef4444; }
+  .mono { font-family: ui-monospace, Menlo, monospace; }
+</style>
+<link rel="stylesheet" href="../../assets/css/master.css">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body class="kb kb-tik8 font-poppins antialiased">
+
+  
+
+  <main class="mx-auto max-w-5xl px-5 pb-24 pt-10 md:px-8">
+
+    <!-- ==== Hero ==== -->
+    <section class="glass-strong rounded-3xl p-6 md:p-10" data-aos="fade-up">
+      <div class="flex items-start gap-5">
+        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-white">
+          <i data-lucide="cpu" class="h-7 w-7"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-soft)]">Bab 4 • Materi Lengkap Interaktif</p>
+          <h1 class="mt-1 text-2xl font-bold md:text-3xl">Sistem Komputer</h1>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+            Peserta didik memahami <strong class="text-[var(--text)]">komponen sistem komputer</strong>,
+            <strong class="text-[var(--text)]">pengalamatan memori</strong>, <strong class="text-[var(--text)]">sistem heksadesimal</strong>, dan
+            <strong class="text-[var(--text)]">CPU</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-2">
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="book-open" class="h-3.5 w-3.5"></i>Informatika</span>
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="graduation-cap" class="h-3.5 w-3.5"></i>Kelas VIII • Fase D</span>
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="calendar" class="h-3.5 w-3.5"></i>TA 2026/2027</span>
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="user" class="h-3.5 w-3.5"></i>Khalid Nabawi, S.Kom.</span>
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="school" class="h-3.5 w-3.5"></i>SMP Bintang Raudloh</span>
+      </div>
+
+      <div class="mt-6 card-s">
+        <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="target" class="h-3.5 w-3.5"></i>Capaian Pembelajaran</p>
+        <p class="mt-2 text-sm font-semibold">Peserta didik memahami komponen sistem komputer, pengalamatan memori, sistem heksadesimal, dan CPU.</p>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--text-soft)]">
+          Artinya, di bab ini kamu akan belajar <em>apa saja yang membentuk sebuah komputer</em>, bagaimana komputer
+          menandai tempat menyimpan data (alamat memori) dengan bilangan heksadesimal, dan bagaimana CPU — otak komputer —
+          bekerja mengolah perintah.
+        </p>
+        <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">Tujuan Pembelajaran</p>
+        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-[var(--text-soft)]">
+          <li>Menjelaskan pengertian sistem komputer.</li>
+          <li>Mengidentifikasi komponen utama sistem komputer.</li>
+          <li>Membedakan hardware, software, dan brainware.</li>
+          <li>Menjelaskan fungsi perangkat keras komputer.</li>
+          <li>Memahami peran perangkat lunak dan sistem operasi.</li>
+          <li>Mengenal sistem bilangan heksadesimal.</li>
+          <li>Memahami konsep pengalamatan memori.</li>
+          <li>Menjelaskan pengertian dan fungsi CPU.</li>
+          <li>Memahami proses dasar CPU dalam mengolah instruksi.</li>
+          <li>Menjelaskan hubungan antara CPU, memori, dan perangkat input/output.</li>
+        </ol>
+      </div>
+
+      <div class="mt-6">
+        <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="route" class="h-3.5 w-3.5"></i>Roadmap Perjalanan Belajar (klik untuk menuju materi)</p>
+        <div id="roadmap" class="grid grid-cols-1 gap-2 sm:grid-cols-3"></div>
+      </div>
+
+      <div class="mt-8">
+        <div class="flex items-center justify-between text-xs font-medium text-[var(--text-soft)]">
+          <span class="flex items-center gap-1.5"><i data-lucide="flag" class="h-3.5 w-3.5"></i>Progres Materi Dipelajari</span>
+          <span id="materi-progress-label">0 / 9</span>
+        </div>
+        <div class="mt-2 progress-track">
+          <div id="materi-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==== Tabs ==== -->
+    <div class="scrollbar-thin sticky top-[70px] z-40 mt-8 flex gap-2 overflow-x-auto pb-2" id="tab-bar" data-aos="fade-up">
+      <button class="tab-pill" data-tab="1"><i data-lucide="monitor" class="h-3.5 w-3.5"></i>1. Sistem Komputer<span class="done-dot hidden" data-dot="1"></span></button>
+      <button class="tab-pill" data-tab="2"><i data-lucide="boxes" class="h-3.5 w-3.5"></i>2. Komponen<span class="done-dot hidden" data-dot="2"></span></button>
+      <button class="tab-pill" data-tab="3"><i data-lucide="hard-drive" class="h-3.5 w-3.5"></i>3. Hardware<span class="done-dot hidden" data-dot="3"></span></button>
+      <button class="tab-pill" data-tab="4"><i data-lucide="app-window" class="h-3.5 w-3.5"></i>4. Software &amp; OS<span class="done-dot hidden" data-dot="4"></span></button>
+      <button class="tab-pill" data-tab="5"><i data-lucide="hash" class="h-3.5 w-3.5"></i>5. Heksadesimal<span class="done-dot hidden" data-dot="5"></span></button>
+      <button class="tab-pill" data-tab="6"><i data-lucide="map-pin" class="h-3.5 w-3.5"></i>6. Pengalamatan Memori<span class="done-dot hidden" data-dot="6"></span></button>
+      <button class="tab-pill" data-tab="7"><i data-lucide="cpu" class="h-3.5 w-3.5"></i>7. CPU<span class="done-dot hidden" data-dot="7"></span></button>
+      <button class="tab-pill" data-tab="8"><i data-lucide="workflow" class="h-3.5 w-3.5"></i>8. Cara Kerja<span class="done-dot hidden" data-dot="8"></span></button>
+      <button class="tab-pill" data-tab="9"><i data-lucide="clipboard-check" class="h-3.5 w-3.5"></i>9. Praktik &amp; Proyek<span class="done-dot hidden" data-dot="9"></span></button>
+      <button class="tab-pill" data-tab="10"><i data-lucide="pencil-line" class="h-3.5 w-3.5"></i>Kuis</button>
+      <button class="tab-pill" data-tab="11"><i data-lucide="layout-grid" class="h-3.5 w-3.5"></i>Ringkasan</button>
+      <button class="tab-pill" data-tab="12"><i data-lucide="book-a" class="h-3.5 w-3.5"></i>Glosarium</button>
+      <button class="tab-pill" data-tab="13"><i data-lucide="message-square-heart" class="h-3.5 w-3.5"></i>Refleksi &amp; Checkpoint</button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 1 — PENGENALAN SISTEM KOMPUTER -->
+    <!-- ============================================================ -->
+    <section id="section-1" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="monitor" class="h-5 w-5 text-[var(--blue-600)]"></i>Pengenalan Sistem Komputer</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="1">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Sistem komputer</strong> adalah kumpulan komponen yang saling terhubung dan bekerja
+          sama untuk menerima data, mengolahnya, lalu menghasilkan informasi.
+        </p>
+
+        <div class="mt-5 card-s text-sm text-[var(--text-soft)]">
+          <p class="font-semibold text-[var(--text)]">Mengapa komputer disebut sebuah sistem?</p>
+          <p class="mt-1 leading-relaxed">
+            Karena komputer tidak bekerja dengan satu bagian saja. Keyboard, CPU, RAM, monitor, dan program harus bekerja sama.
+            Kalau salah satu tidak ada atau rusak, tugas komputer tidak bisa berjalan dengan baik.
+          </p>
+        </div>
+
+        <div class="mt-5 grid gap-3 md:grid-cols-3">
+          <div class="card-s"><p class="flex items-center gap-1.5 text-sm font-semibold"><i data-lucide="hard-drive" class="h-4 w-4 text-[var(--blue-600)]"></i>Perangkat keras</p><p class="mt-1 text-xs text-[var(--text-soft)]">Bagian fisik yang bisa dilihat dan disentuh.</p></div>
+          <div class="card-s"><p class="flex items-center gap-1.5 text-sm font-semibold"><i data-lucide="app-window" class="h-4 w-4 text-[var(--blue-600)]"></i>Perangkat lunak</p><p class="mt-1 text-xs text-[var(--text-soft)]">Program yang memberi perintah kepada perangkat keras.</p></div>
+          <div class="card-s"><p class="flex items-center gap-1.5 text-sm font-semibold"><i data-lucide="user" class="h-4 w-4 text-[var(--blue-600)]"></i>Pengguna</p><p class="mt-1 text-xs text-[var(--text-soft)]">Manusia yang mengoperasikan komputer dan memberi tujuan kerja.</p></div>
+        </div>
+
+        <div class="mt-6 card-s">
+          <p class="flex items-center gap-1.5 text-sm font-semibold"><i data-lucide="lightbulb" class="h-4 w-4 text-[var(--blue-600)]"></i>Contoh nyata: mengetik tugas</p>
+          <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--text-soft)]">
+            <li><strong class="text-[var(--text)]">Keyboard</strong> digunakan untuk memasukkan teks.</li>
+            <li><strong class="text-[var(--text)]">CPU</strong> memproses instruksi.</li>
+            <li><strong class="text-[var(--text)]">RAM</strong> membantu menyimpan data sementara.</li>
+            <li><strong class="text-[var(--text)]">Monitor</strong> menampilkan hasil.</li>
+            <li><strong class="text-[var(--text)]">Sistem operasi</strong> mengatur kerja perangkat.</li>
+          </ul>
+          <p class="mt-3 text-xs text-[var(--text-soft)]">Sistem komputer juga ada di sekitarmu: mesin kasir di toko, ATM, laptop sekolah, dan komputer di warnet.</p>
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">
+            <i data-lucide="mouse-pointer-click" class="h-3.5 w-3.5"></i>Interaksi: Kenali Sistem Komputer
+          </p>
+          <p class="mb-3 text-xs text-[var(--text-soft)]">Klik bagian-bagian komputer pada gambar (atau tombol di bawahnya) untuk mengetahui nama dan fungsinya.</p>
+          <div class="card-s">
+            <svg viewBox="0 0 600 300" class="mx-auto w-full max-w-xl" role="img" aria-label="Ilustrasi komputer: monitor, keyboard, mouse, casing CPU, speaker, dan printer">
+              <g class="pc-part" data-part="cpu" tabindex="0">
+                <rect class="main" x="40" y="50" width="95" height="180" rx="10"/>
+                <circle cx="87" cy="80" r="8"/>
+                <rect x="58" y="110" width="58" height="8" rx="3"/>
+                <rect x="58" y="128" width="58" height="8" rx="3"/>
+                <text x="87" y="252" text-anchor="middle">CPU / Casing</text>
+              </g>
+              <g class="pc-part" data-part="monitor" tabindex="0">
+                <rect class="main" x="170" y="20" width="210" height="135" rx="10"/>
+                <rect x="184" y="34" width="182" height="107" rx="4"/>
+                <rect x="265" y="155" width="30" height="20" rx="2"/>
+                <rect x="235" y="175" width="90" height="9" rx="4"/>
+                <text x="275" y="200" text-anchor="middle">Monitor</text>
+              </g>
+              <g class="pc-part" data-part="speaker" tabindex="0">
+                <rect class="main" x="400" y="45" width="50" height="95" rx="8"/>
+                <circle cx="425" cy="75" r="9"/>
+                <circle cx="425" cy="110" r="15"/>
+                <text x="425" y="158" text-anchor="middle">Speaker</text>
+              </g>
+              <g class="pc-part" data-part="keyboard" tabindex="0">
+                <rect class="main" x="150" y="220" width="250" height="42" rx="6"/>
+                <rect x="162" y="230" width="226" height="6" rx="2"/>
+                <rect x="162" y="242" width="226" height="6" rx="2"/>
+                <text x="275" y="283" text-anchor="middle">Keyboard</text>
+              </g>
+              <g class="pc-part" data-part="mouse" tabindex="0">
+                <rect class="main" x="425" y="215" width="34" height="52" rx="17"/>
+                <rect x="440" y="222" width="4" height="14" rx="2"/>
+                <text x="442" y="283" text-anchor="middle">Mouse</text>
+              </g>
+              <g class="pc-part" data-part="printer" tabindex="0">
+                <rect x="495" y="140" width="70" height="30" rx="3"/>
+                <rect class="main" x="480" y="170" width="100" height="55" rx="8"/>
+                <rect x="498" y="205" width="64" height="8" rx="2"/>
+                <text x="530" y="245" text-anchor="middle">Printer</text>
+              </g>
+            </svg>
+            <div id="pc-chips" class="mt-3 flex flex-wrap justify-center gap-2"></div>
+            <div id="pc-detail" class="fb mt-3 text-sm text-[var(--text-soft)]">Klik salah satu bagian komputer untuk melihat penjelasannya.</div>
+          </div>
+        </div>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          Komputer adalah sistem: perangkat keras, perangkat lunak, dan pengguna saling bekerja sama.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="2">
+          Lanjut: Komponen Sistem Komputer <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2 — KOMPONEN -->
+    <!-- ============================================================ -->
+    <section id="section-2" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="boxes" class="h-5 w-5 text-[var(--blue-600)]"></i>Komponen Sistem Komputer</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="2">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          Sistem komputer terdiri dari tiga komponen utama. Klik kartu untuk melihat penjelasannya.
+        </p>
+
+        <div id="komp-grid" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="git-commit-vertical" class="h-3.5 w-3.5"></i>Hubungan Ketiganya</p>
+          <div class="mx-auto flex max-w-sm flex-col items-stretch gap-1 text-center text-sm font-semibold">
+            <div class="card-s">BRAINWARE<p class="text-[11px] font-normal text-[var(--text-soft)]">pengguna (manusia)</p></div>
+            <div class="flow-arrow">↓<br><span class="text-[11px] font-medium text-[var(--text-soft)]">MENGGUNAKAN</span></div>
+            <div class="card-s">SOFTWARE<p class="text-[11px] font-normal text-[var(--text-soft)]">program / instruksi</p></div>
+            <div class="flow-arrow">↓<br><span class="text-[11px] font-medium text-[var(--text-soft)]">DIJALANKAN PADA</span></div>
+            <div class="card-s">HARDWARE<p class="text-[11px] font-normal text-[var(--text-soft)]">perangkat keras</p></div>
+          </div>
+          <p class="mt-4 text-sm text-[var(--text-soft)]"><strong class="text-[var(--text)]">Contoh dalam belajar:</strong> kamu (brainware) menggunakan Microsoft Word (software) yang berjalan di laptop sekolah (hardware) untuk menulis laporan.</p>
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="mouse-pointer-click" class="h-3.5 w-3.5"></i>Interaksi: Kelompokkan Komponen</p>
+          <p class="mb-3 text-xs text-[var(--text-soft)]">Pilih satu item (atau seret), lalu pilih kategorinya.</p>
+          <div id="sort-items" class="flex flex-wrap gap-2"></div>
+          <div class="mt-4 grid gap-3 sm:grid-cols-3" id="sort-cats"></div>
+          <div id="sort-feedback" class="fb text-[var(--text-soft)]">Pilih sebuah item terlebih dahulu.</div>
+          <button id="sort-reset" class="glass mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold"><i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>Ulangi</button>
+        </div>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          Hardware adalah bagian fisik, software adalah program, dan brainware adalah manusia yang mengoperasikan.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="3">
+          Lanjut: Hardware <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3 — HARDWARE -->
+    <!-- ============================================================ -->
+    <section id="section-3" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="hard-drive" class="h-5 w-5 text-[var(--blue-600)]"></i>Hardware</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="3">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Hardware (perangkat keras)</strong> dikelompokkan berdasarkan fungsinya:
+          <em>input</em>, <em>processing</em>, <em>output</em>, dan <em>storage</em>. Pilih kategori di bawah.
+        </p>
+
+        <div id="hw-tabs" class="mt-5 flex flex-wrap gap-2"></div>
+        <div id="hw-desc" class="mt-3 text-sm text-[var(--text-soft)]"></div>
+        <div id="hw-grid" class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3"></div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="mouse-pointer-click" class="h-3.5 w-3.5"></i>Interaksi: Tebak Perangkat</p>
+          <p class="mb-3 text-xs text-[var(--text-soft)]">Untuk setiap gambar, kamu menjawab dua hal: nama perangkat dan kategori fungsinya (skor maksimal 20).</p>
+          <div id="tebak-root" class="card-s"></div>
+        </div>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          Input memasukkan data, processing mengolah, output menampilkan hasil, dan storage menyimpan data.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="4">
+          Lanjut: Software dan Sistem Operasi <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4 — SOFTWARE & OS -->
+    <!-- ============================================================ -->
+    <section id="section-4" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="app-window" class="h-5 w-5 text-[var(--blue-600)]"></i>Software dan Sistem Operasi</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="4">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Software (perangkat lunak)</strong> adalah kumpulan program atau instruksi yang
+          memerintahkan hardware agar bekerja. Software tidak bisa disentuh, tetapi hasil kerjanya bisa kita lihat.
+        </p>
+
+        <div class="mt-5 grid gap-3 md:grid-cols-2">
+          <div class="card-s">
+            <p class="flex items-center gap-1.5 text-sm font-semibold"><i data-lucide="settings" class="h-4 w-4 text-[var(--blue-600)]"></i>Software Sistem</p>
+            <p class="mt-1 text-xs leading-relaxed text-[var(--text-soft)]">Mengatur dan mengendalikan kerja komputer. Contoh utamanya adalah <strong class="text-[var(--text)]">sistem operasi</strong>: Windows, Linux, macOS.</p>
+          </div>
+          <div class="card-s">
+            <p class="flex items-center gap-1.5 text-sm font-semibold"><i data-lucide="app-window" class="h-4 w-4 text-[var(--blue-600)]"></i>Software Aplikasi</p>
+            <p class="mt-1 text-xs leading-relaxed text-[var(--text-soft)]">Digunakan pengguna untuk tugas tertentu. Contoh: Microsoft Word, Microsoft Excel, Google Chrome, VLC Media Player.</p>
+          </div>
+        </div>
+
+        <div class="mt-6 card-s">
+          <p class="text-sm font-semibold">Apa itu sistem operasi?</p>
+          <p class="mt-1 text-sm leading-relaxed text-[var(--text-soft)]">
+            <strong class="text-[var(--text)]">Sistem operasi (operating system)</strong> adalah software sistem yang menjadi
+            penghubung antara pengguna, aplikasi, dan hardware. Tanpa sistem operasi, aplikasi tidak bisa berjalan dengan teratur.
+          </p>
+        </div>
+
+        <div class="mt-6">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="list-checks" class="h-3.5 w-3.5"></i>Fungsi Sistem Operasi</p>
+          <div id="os-fn" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3"></div>
+        </div>
+
+        <div class="mt-5 card-s text-sm text-[var(--text-soft)]">
+          <strong class="text-[var(--text)]">Contoh sederhana:</strong> ketika kamu membuka aplikasi pengolah kata, sistem operasi membantu menjalankan aplikasi
+          tersebut dan mengelola sumber daya komputer, seperti memori dan perangkat input/output.
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="mouse-pointer-click" class="h-3.5 w-3.5"></i>Interaksi: Software atau Sistem Operasi?</p>
+          <div id="os-game" class="card-s"></div>
+        </div>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          Sistem operasi adalah software sistem yang mengatur komputer, sedangkan aplikasi dipakai pengguna untuk tugas tertentu.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="5">
+          Lanjut: Sistem Bilangan Heksadesimal <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5 — HEKSADESIMAL -->
+    <!-- ============================================================ -->
+    <section id="section-5" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="hash" class="h-5 w-5 text-[var(--blue-600)]"></i>Sistem Bilangan Heksadesimal</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="5">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Sistem bilangan</strong> adalah cara menuliskan nilai dengan sekumpulan simbol.
+          Banyaknya simbol yang dipakai disebut <strong class="text-[var(--text)]">basis</strong>. Sehari-hari kita memakai sistem desimal, tetapi komputer
+          juga memakai sistem lain.
+        </p>
+
+        <div class="mt-5 overflow-x-auto">
+          <table class="tbl">
+            <thead><tr><th>Sistem</th><th>Basis</th><th>Simbol</th><th>Contoh nilai 26</th></tr></thead>
+            <tbody>
+              <tr><td>Desimal</td><td>10</td><td>0–9</td><td class="mono">26</td></tr>
+              <tr><td>Biner</td><td>2</td><td>0, 1</td><td class="mono">11010</td></tr>
+              <tr><td>Oktal</td><td>8</td><td>0–7</td><td class="mono">32</td></tr>
+              <tr><td>Heksadesimal</td><td>16</td><td>0–9, A–F</td><td class="mono">1A</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-6 card-s">
+          <p class="text-sm font-semibold">Heksadesimal memakai 16 simbol</p>
+          <p class="mono mt-1 text-sm text-[var(--text-soft)]">0 1 2 3 4 5 6 7 8 9 A B C D E F</p>
+          <p class="mt-1 text-xs text-[var(--text-soft)]">Setelah angka 9, nilai 10 sampai 15 ditulis dengan huruf A sampai F.</p>
+          <div id="hex-table" class="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8"></div>
+        </div>
+
+        <div class="mt-6">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="divide" class="h-3.5 w-3.5"></i>Konsep Konversi Desimal → Heksadesimal</p>
+          <p class="text-sm text-[var(--text-soft)]">Bagi bilangan dengan 16 berulang-ulang sampai hasil bagi 0. Catat sisa pembagiannya, lalu baca sisa <strong class="text-[var(--text)]">dari bawah ke atas</strong>.</p>
+          <div class="mt-3 card-s mono text-sm">
+            <p class="font-sans text-xs font-semibold uppercase text-[var(--text-soft)]">Contoh: ubah 26 menjadi heksadesimal</p>
+            <p class="mt-2">26 ÷ 16 = 1 sisa 10 (A)</p>
+            <p>1 ÷ 16 = 0 sisa 1</p>
+            <p class="mt-1 font-sans text-sm">Baca sisa dari bawah ke atas: <strong>26 desimal = 1A heksadesimal</strong>.</p>
+          </div>
+          <div class="mt-3 card-s mono text-sm">
+            <p class="font-sans text-xs font-semibold uppercase text-[var(--text-soft)]">Contoh lain: ubah 255 menjadi heksadesimal</p>
+            <p class="mt-2">255 ÷ 16 = 15 sisa 15 (F)</p>
+            <p>15 ÷ 16 = 0 sisa 15 (F)</p>
+            <p class="mt-1 font-sans text-sm">Hasil: <strong>255 desimal = FF heksadesimal</strong>.</p>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="multiply" class="h-3.5 w-3.5"></i>Konsep Konversi Heksadesimal → Desimal</p>
+          <p class="text-sm text-[var(--text-soft)]">Kalikan setiap digit dengan nilai tempatnya (pangkat 16), mulai dari kanan dengan 16<sup>0</sup> = 1, lalu 16<sup>1</sup> = 16, 16<sup>2</sup> = 256, dan seterusnya. Jumlahkan hasilnya.</p>
+          <div class="mt-3 card-s mono text-sm">
+            <p class="font-sans text-xs font-semibold uppercase text-[var(--text-soft)]">Contoh: ubah 2F menjadi desimal</p>
+            <p class="mt-2">2 × 16<sup>1</sup> = 2 × 16 = 32</p>
+            <p>F (=15) × 16<sup>0</sup> = 15 × 1 = 15</p>
+            <p class="mt-1 font-sans text-sm">32 + 15 = <strong>47</strong>. Jadi 2F heksadesimal = 47 desimal.</p>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="calculator" class="h-3.5 w-3.5"></i>Interaksi: Kalkulator Konversi</p>
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="card-s">
+              <p class="text-sm font-semibold">Desimal → Heksadesimal</p>
+              <div class="mt-2 flex gap-2">
+                <input id="calc-dec" type="text" inputmode="numeric" class="field" placeholder="mis. 26" />
+                <button id="calc-dec-btn" class="btn-gradient shrink-0 rounded-full px-4 py-2 text-xs font-semibold">Ubah</button>
+              </div>
+              <div id="calc-dec-out" class="fb text-[var(--text-soft)]">Masukkan bilangan desimal (0 atau lebih).</div>
+            </div>
+            <div class="card-s">
+              <p class="text-sm font-semibold">Heksadesimal → Desimal</p>
+              <div class="mt-2 flex gap-2">
+                <input id="calc-hex" type="text" class="field mono" placeholder="mis. 1A atau 0x1A" />
+                <button id="calc-hex-btn" class="btn-gradient shrink-0 rounded-full px-4 py-2 text-xs font-semibold">Ubah</button>
+              </div>
+              <div id="calc-hex-out" class="fb text-[var(--text-soft)]">Masukkan digit 0–9 dan A–F.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="pencil-line" class="h-3.5 w-3.5"></i>Latihan 5 Soal Konversi</p>
+          <div id="latihan-hex" class="flex flex-col gap-3"></div>
+        </div>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          Heksadesimal berbasis 16 dan memakai simbol 0–9 serta A–F. Konversi dari desimal dilakukan dengan pembagian 16 berulang.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="6">
+          Lanjut: Pengalamatan Memori <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6 — PENGALAMATAN MEMORI -->
+    <!-- ============================================================ -->
+    <section id="section-6" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="map-pin" class="h-5 w-5 text-[var(--blue-600)]"></i>Pengalamatan Memori</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="6">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Memori komputer</strong> adalah tempat komputer menyimpan data dan instruksi
+          yang sedang atau akan diproses. Memori utama yang dipakai CPU untuk bekerja disebut <strong class="text-[var(--text)]">RAM</strong>.
+        </p>
+
+        <div class="mt-5 card-s text-sm text-[var(--text-soft)]">
+          <p class="font-semibold text-[var(--text)]">Apa itu alamat memori?</p>
+          <p class="mt-1 leading-relaxed">
+            <strong class="text-[var(--text)]">Alamat memori (memory address)</strong> adalah nomor yang menandai sebuah lokasi
+            penyimpanan di memori. Setiap lokasi perlu alamat supaya CPU tahu ke mana harus menyimpan data dan dari mana harus mengambilnya kembali.
+          </p>
+        </div>
+
+        <div class="mt-5 card-s text-sm text-[var(--text-soft)]">
+          <p class="font-semibold text-[var(--text)]">Analogi: lemari penyimpanan</p>
+          <p class="mt-1 leading-relaxed">Bayangkan lemari dengan banyak laci bernomor. Nomor laci adalah alamat, laci adalah lokasi penyimpanan, dan barang di dalam laci adalah data.</p>
+          <div class="mt-3 flex flex-col items-center gap-2 text-xs font-semibold sm:flex-row sm:justify-center">
+            <span class="chip">&lt;ALAMAT MEMORI&gt;</span><span class="text-[var(--blue-600)]">→</span>
+            <span class="chip">&lt;LOKASI PENYIMPANAN&gt;</span><span class="text-[var(--blue-600)]">→</span>
+            <span class="chip">&lt;DATA&gt;</span>
+          </div>
+        </div>
+
+        <div class="mt-5 card-s text-sm text-[var(--text-soft)]">
+          <p class="font-semibold text-[var(--text)]">Alamat dan heksadesimal</p>
+          <p class="mt-1 leading-relaxed">Alamat memori sering ditulis dalam heksadesimal karena lebih ringkas. Awalan <span class="mono font-semibold">0x</span> umum dipakai dalam pemrograman dan komputer untuk menunjukkan bahwa bilangan itu heksadesimal. Contoh alamat:</p>
+          <p class="mono mt-2">0x0001 &nbsp; 0x0002 &nbsp; 0x0003 &nbsp; 0x0004 &nbsp; 0x0005</p>
+        </div>
+
+        <div class="mt-5 rounded-2xl border border-[var(--blue-600)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="alert-circle" class="h-4 w-4 text-[var(--blue-600)]"></i>Ingat!</p>
+          <strong class="text-[var(--text)]">Alamat memori tidak sama dengan isi data.</strong> Alamat hanya menunjukkan <em>di mana</em> data berada. Data di alamat itu bisa berubah, sedangkan alamatnya tetap.
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="mouse-pointer-click" class="h-3.5 w-3.5"></i>Interaksi: Jelajahi Memori</p>
+          <p class="mb-3 text-xs text-[var(--text-soft)]">Simulasi ini hanya ilustrasi untuk pembelajaran, bukan simulasi RAM yang sebenarnya. Klik sebuah alamat.</p>
+          <div id="mem-grid" class="grid grid-cols-4 gap-2 sm:grid-cols-8"></div>
+          <div id="mem-detail" class="fb mt-3 text-sm text-[var(--text-soft)]">Klik salah satu kotak alamat.</div>
+        </div>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          Setiap lokasi memori punya alamat unik supaya data dapat disimpan dan ditemukan kembali. Alamat ≠ isi data.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="7">
+          Lanjut: CPU <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7 — CPU -->
+    <!-- ============================================================ -->
+    <section id="section-7" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="cpu" class="h-5 w-5 text-[var(--blue-600)]"></i>Central Processing Unit (CPU)</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="7">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">CPU (Central Processing Unit)</strong> adalah komponen yang memproses instruksi
+          dan data. CPU sering disebut “otak” komputer.
+        </p>
+
+        <div class="mt-5 grid gap-3 md:grid-cols-2">
+          <div class="card-s text-sm text-[var(--text-soft)]"><strong class="text-[var(--text)]">Hubungan dengan RAM:</strong> CPU mengambil instruksi dan data dari RAM, lalu mengembalikan hasilnya ke RAM.</div>
+          <div class="card-s text-sm text-[var(--text-soft)]"><strong class="text-[var(--text)]">Hubungan dengan input/output:</strong> CPU memproses data dari perangkat input dan mengirim hasilnya ke perangkat output.</div>
+        </div>
+
+        <div class="mt-6">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="mouse-pointer-click" class="h-3.5 w-3.5"></i>Interaksi: Kenali Bagian CPU</p>
+          <div class="card-s">
+            <div class="grid grid-cols-3 items-center gap-2 text-center text-xs font-semibold">
+              <div class="rounded-xl border border-dashed border-[var(--border)] p-3">Input<p class="mt-1 text-[10px] font-normal text-[var(--text-soft)]">⌨️ 🖱️</p></div>
+              <div class="text-[var(--blue-600)]">⇄</div>
+              <div class="rounded-xl border border-dashed border-[var(--border)] p-3">Output<p class="mt-1 text-[10px] font-normal text-[var(--text-soft)]">🖥️ 🖨️</p></div>
+            </div>
+            <div class="my-2 text-center text-[var(--blue-600)]">↕</div>
+            <div class="rounded-2xl border-2 border-[var(--blue-600)] p-3">
+              <p class="mb-2 text-center text-xs font-bold text-[var(--blue-600)]">CPU</p>
+              <div id="cpu-parts" class="grid grid-cols-3 gap-2"></div>
+            </div>
+            <div class="my-2 text-center text-[var(--blue-600)]">↕</div>
+            <div class="rounded-xl border border-dashed border-[var(--border)] p-3 text-center text-xs font-semibold">RAM (memori utama)</div>
+            <div id="cpu-detail" class="fb mt-3 text-sm text-[var(--text-soft)]">Klik ALU, CU, atau Register untuk melihat fungsinya.</div>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-3 md:grid-cols-3">
+          <div class="card-s"><p class="text-sm font-semibold">A. ALU</p><p class="mt-1 text-xs leading-relaxed text-[var(--text-soft)]">Arithmetic Logic Unit. Melakukan operasi aritmetika (tambah, kurang) dan logika (perbandingan).</p></div>
+          <div class="card-s"><p class="text-sm font-semibold">B. CU</p><p class="mt-1 text-xs leading-relaxed text-[var(--text-soft)]">Control Unit. Mengatur dan mengendalikan jalannya instruksi.</p></div>
+          <div class="card-s"><p class="text-sm font-semibold">C. Register</p><p class="mt-1 text-xs leading-relaxed text-[var(--text-soft)]">Penyimpanan kecil dan sangat cepat di dalam CPU untuk data atau instruksi sementara.</p></div>
+        </div>
+        <p class="mt-3 text-sm text-[var(--text-soft)]"><strong class="text-[var(--text)]">Hubungan ketiganya:</strong> CU mengatur alurnya, Register menampung data sementara, dan ALU menghitung. Hasilnya dikembalikan ke Register atau RAM.</p>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          CPU memproses instruksi. Di dalamnya, ALU menghitung, CU mengatur, dan Register menyimpan sementara.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="8">
+          Lanjut: Cara Kerja Sistem Komputer <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 8 — CARA KERJA -->
+    <!-- ============================================================ -->
+    <section id="section-8" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="workflow" class="h-5 w-5 text-[var(--blue-600)]"></i>Cara Kerja Sistem Komputer</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="8">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          Secara dasar, komputer bekerja dengan alur <strong class="text-[var(--text)]">Input → Processing → Output → Storage</strong>.
+        </p>
+
+        <div class="mt-5 grid gap-2 sm:grid-cols-4">
+          <div class="card-s text-center"><p class="text-sm font-semibold">1. Input</p><p class="mt-1 text-[11px] text-[var(--text-soft)]">Keyboard memasukkan angka.</p></div>
+          <div class="card-s text-center"><p class="text-sm font-semibold">2. Processing</p><p class="mt-1 text-[11px] text-[var(--text-soft)]">CPU memproses instruksi.</p></div>
+          <div class="card-s text-center"><p class="text-sm font-semibold">3. Output</p><p class="mt-1 text-[11px] text-[var(--text-soft)]">Hasil tampil di monitor.</p></div>
+          <div class="card-s text-center"><p class="text-sm font-semibold">4. Storage</p><p class="mt-1 text-[11px] text-[var(--text-soft)]">Hasil dapat disimpan ke media penyimpanan.</p></div>
+        </div>
+        <p class="mt-2 text-xs text-[var(--text-soft)]">Contoh: siswa mengetik angka menggunakan keyboard.</p>
+
+        <div class="mt-6 card-s text-sm text-[var(--text-soft)]">
+          <p class="font-semibold text-[var(--text)]">Siklus instruksi CPU: Fetch – Decode – Execute</p>
+          <ul class="mt-2 list-disc space-y-1 pl-5">
+            <li><strong class="text-[var(--text)]">Fetch</strong>: mengambil instruksi.</li>
+            <li><strong class="text-[var(--text)]">Decode</strong>: menerjemahkan instruksi.</li>
+            <li><strong class="text-[var(--text)]">Execute</strong>: menjalankan instruksi.</li>
+          </ul>
+          <p class="mt-2 text-xs">Analogi: seperti mengikuti resep — ambil langkah resep, pahami artinya, lalu kerjakan.</p>
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="mouse-pointer-click" class="h-3.5 w-3.5"></i>Interaksi: Susun Alur Kerja Komputer</p>
+          <p class="mb-3 text-xs text-[var(--text-soft)]">Ketuk langkah-langkah sesuai urutan: Input → Processing → Output → Storage.</p>
+          <div id="flow-root" class="card-s"></div>
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]"><i data-lucide="play" class="h-3.5 w-3.5"></i>Simulasi Fetch – Decode – Execute</p>
+          <div class="card-s">
+            <p class="text-xs text-[var(--text-soft)]">Contoh instruksi (disederhanakan untuk belajar): <span class="mono font-semibold text-[var(--text)]">TAMBAH 25, 15</span>. CPU sungguhan memakai kode biner, bukan teks seperti ini.</p>
+            <div class="mt-3 grid grid-cols-3 gap-2" id="fde-stages">
+              <div class="stage-pill" data-st="1">1. Fetch</div>
+              <div class="stage-pill" data-st="2">2. Decode</div>
+              <div class="stage-pill" data-st="3">3. Execute</div>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-xl border border-[var(--border)] p-2">Register instruksi:<p id="fde-ir" class="mono mt-1 font-semibold">—</p></div>
+              <div class="rounded-xl border border-[var(--border)] p-2">Hasil ALU:<p id="fde-acc" class="mono mt-1 font-semibold">—</p></div>
+            </div>
+            <div id="fde-desc" class="fb text-sm text-[var(--text-soft)]"></div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button id="fde-start" class="btn-gradient rounded-full px-4 py-2 text-xs font-semibold">Mulai</button>
+              <button id="fde-next" class="glass rounded-full px-4 py-2 text-xs font-semibold">Berikutnya</button>
+              <button id="fde-reset" class="glass rounded-full px-4 py-2 text-xs font-semibold">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          Komputer bekerja melalui input, processing, output, dan storage. Di dalam CPU, instruksi diproses dengan siklus Fetch–Decode–Execute.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="9">
+          Lanjut: Praktik dan Proyek <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 9 — PRAKTIK & PROYEK -->
+    <!-- ============================================================ -->
+    <section id="section-9" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="clipboard-check" class="h-5 w-5 text-[var(--blue-600)]"></i>Praktik dan Mini Project</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="9">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+        <p class="mt-3 text-xs text-[var(--text-soft)]">Jawabanmu tersimpan otomatis di perangkat ini (browser).</p>
+
+        <!-- Praktik 1 -->
+        <div class="mt-6 card-s">
+          <p class="text-sm font-semibold">Praktik 1 — Identifikasi Hardware</p>
+          <p class="mt-1 text-xs text-[var(--text-soft)]">Identifikasi minimal 10 perangkat keras komputer.</p>
+          <div class="mt-3 overflow-x-auto">
+            <table class="tbl" style="min-width:560px">
+              <thead><tr><th>No</th><th>Nama perangkat</th><th>Kategori</th><th>Fungsi</th></tr></thead>
+              <tbody id="p1-body"></tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-xs text-[var(--text-soft)]">Terisi: <span id="p1-count" class="font-semibold">0</span> / 10 perangkat</p>
+        </div>
+
+        <!-- Praktik 2 -->
+        <div class="mt-4 card-s">
+          <p class="text-sm font-semibold">Praktik 2 — Mengenali Software</p>
+          <p class="mt-1 text-xs text-[var(--text-soft)]">Catat minimal 5 contoh software yang kamu ketahui, lalu kelompokkan.</p>
+          <div class="mt-3 grid gap-3 md:grid-cols-2">
+            <div><label class="text-xs font-semibold">Sistem operasi</label><textarea class="field mt-1" rows="4" data-persist="p2-os" placeholder="Tulis satu per baris"></textarea></div>
+            <div><label class="text-xs font-semibold">Aplikasi</label><textarea class="field mt-1" rows="4" data-persist="p2-app" placeholder="Tulis satu per baris"></textarea></div>
+          </div>
+        </div>
+
+        <!-- Praktik 3 -->
+        <div class="mt-4 card-s">
+          <p class="text-sm font-semibold">Praktik 3 — Konversi Heksadesimal</p>
+          <p class="mt-1 text-xs text-[var(--text-soft)]">Konversikan bilangan desimal berikut menjadi heksadesimal, lalu tekan Periksa.</p>
+          <div id="p3-list" class="mt-3 flex flex-col gap-3"></div>
+        </div>
+
+        <!-- Praktik 4 -->
+        <div class="mt-4 card-s">
+          <p class="text-sm font-semibold">Praktik 4 — Menganalisis Cara Kerja Komputer</p>
+          <p class="mt-1 text-sm text-[var(--text-soft)]">Studi kasus: “Ketika siswa membuka aplikasi kalkulator dan menghitung 25 + 15, bagaimana komputer memproses perintah tersebut?”</p>
+          <div class="mt-3 grid gap-3">
+            <div><label class="text-xs font-semibold">Input</label><textarea class="field mt-1" rows="2" data-persist="p4-in"></textarea></div>
+            <div><label class="text-xs font-semibold">Processing</label><textarea class="field mt-1" rows="2" data-persist="p4-proc"></textarea></div>
+            <div><label class="text-xs font-semibold">Output</label><textarea class="field mt-1" rows="2" data-persist="p4-out"></textarea></div>
+            <div><label class="text-xs font-semibold">Peran CPU</label><textarea class="field mt-1" rows="2" data-persist="p4-cpu"></textarea></div>
+            <div><label class="text-xs font-semibold">Peran sistem operasi</label><textarea class="field mt-1" rows="2" data-persist="p4-os"></textarea></div>
+          </div>
+          <button id="p4-show" class="glass mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold"><i data-lucide="eye" class="h-3.5 w-3.5"></i>Lihat contoh jawaban</button>
+          <div id="p4-key" class="fb hidden text-[var(--text-soft)]">
+            <p><strong class="text-[var(--text)]">Input:</strong> angka 25, tanda +, dan angka 15 dimasukkan lewat keyboard atau layar sentuh.</p>
+            <p class="mt-1"><strong class="text-[var(--text)]">Processing:</strong> CPU memproses instruksi penjumlahan; ALU menghitung 25 + 15 = 40.</p>
+            <p class="mt-1"><strong class="text-[var(--text)]">Output:</strong> hasil 40 ditampilkan pada layar/monitor.</p>
+            <p class="mt-1"><strong class="text-[var(--text)]">Peran CPU:</strong> mengambil, menerjemahkan, dan menjalankan instruksi (Fetch–Decode–Execute).</p>
+            <p class="mt-1"><strong class="text-[var(--text)]">Peran sistem operasi:</strong> menjalankan aplikasi kalkulator, mengelola memori, serta mengatur perangkat input dan output.</p>
+          </div>
+        </div>
+
+        <!-- Mini Project -->
+        <div class="mt-8 card-s">
+          <p class="flex items-center gap-1.5 text-sm font-semibold"><i data-lucide="palette" class="h-4 w-4 text-[var(--blue-600)]"></i>Mini Project: Membuat Infografis Sistem Komputer</p>
+          <p class="mt-1 text-xs text-[var(--text-soft)]"><strong class="text-[var(--text)]">Tujuan:</strong> siswa mampu menjelaskan hubungan antara komponen sistem komputer melalui karya visual.</p>
+          <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm text-[var(--text-soft)]">
+            <li>Buat infografis bertema Sistem Komputer.</li>
+            <li>Jelaskan Hardware, Software, dan Brainware.</li>
+            <li>Sertakan minimal 5 perangkat keras.</li>
+            <li>Jelaskan fungsi CPU.</li>
+            <li>Gambarkan alur Input–Process–Output–Storage.</li>
+            <li>Tambahkan penjelasan singkat sistem heksadesimal.</li>
+            <li>Gunakan ilustrasi yang relevan.</li>
+            <li>Presentasikan hasil karya di depan kelas.</li>
+          </ol>
+          <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">Checklist Pengerjaan</p>
+          <div id="proj-list" class="mt-2 flex flex-col gap-2"></div>
+          <div class="mt-3 flex items-center justify-between text-xs font-medium text-[var(--text-soft)]"><span>Kemajuan proyek</span><span id="proj-label">0%</span></div>
+          <div class="mt-1 progress-track"><div id="proj-fill" class="progress-fill"></div></div>
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="10">
+          Lanjut: Kuis <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 10 — KUIS -->
+    <!-- ============================================================ -->
+    <section id="section-10" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="pencil-line" class="h-5 w-5 text-[var(--blue-600)]"></i>Kuis Interaktif Bab 4</h2>
+        <p class="mt-2 text-sm text-[var(--text-soft)]">Jawab 25 soal berikut: 10 pilihan ganda, 5 benar/salah, 5 mencocokkan konsep, dan 5 pemecahan masalah (2 di antaranya diisi sendiri).</p>
+
+        <div id="quiz-list" class="mt-6 flex flex-col gap-6"></div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button id="quiz-submit" class="btn-gradient inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold">
+            <i data-lucide="check-check" class="h-4 w-4"></i>Cek Jawaban
+          </button>
+          <button id="quiz-reset" class="glass hidden inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold">
+            <i data-lucide="rotate-ccw" class="h-4 w-4"></i>Ulangi Kuis
+          </button>
+        </div>
+
+        <div id="quiz-result" class="mt-6 hidden rounded-2xl p-5 text-center"></div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="11">
+          Lanjut: Ringkasan <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 11 — RINGKASAN -->
+    <!-- ============================================================ -->
+    <section id="section-11" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="layout-grid" class="h-5 w-5 text-[var(--blue-600)]"></i>Ringkasan Bab 4</h2>
+        <div id="ringkasan-grid" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3"></div>
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="12">
+          Lanjut: Glosarium <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 12 — GLOSARIUM -->
+    <!-- ============================================================ -->
+    <section id="section-12" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="book-a" class="h-5 w-5 text-[var(--blue-600)]"></i>Glosarium</h2>
+        <input id="glos-search" type="text" class="field mt-4" placeholder="Cari istilah…" />
+        <div id="glos-list" class="mt-4 flex flex-col gap-2"></div>
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="13">
+          Lanjut: Refleksi dan Checkpoint <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 13 — REFLEKSI & CHECKPOINT -->
+    <!-- ============================================================ -->
+    <section id="section-13" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="message-square-heart" class="h-5 w-5 text-[var(--blue-600)]"></i>Refleksi Pembelajaran</h2>
+        <p class="mt-2 text-xs text-[var(--text-soft)]">Jawaban refleksi tidak dinilai otomatis dan tersimpan di perangkat ini.</p>
+        <div id="refleksi-list" class="mt-4 flex flex-col gap-4"></div>
+
+        <h2 class="mt-10 flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="list-checks" class="h-5 w-5 text-[var(--blue-600)]"></i>Checkpoint Pembelajaran</h2>
+        <div id="cp-list" class="mt-4 flex flex-col gap-2"></div>
+        <div class="mt-3 flex items-center justify-between text-xs font-medium text-[var(--text-soft)]"><span>Penyelesaian checkpoint</span><span id="cp-label">0%</span></div>
+        <div class="mt-1 progress-track"><div id="cp-fill" class="progress-fill"></div></div>
+      </div>
+    </section>
+
+    <!-- ==== Navigasi bawah ==== -->
+    
+  </main>
+
+  <div id="toast" class="toast glass-strong rounded-full px-5 py-3 text-sm font-medium"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+  <script>
+  /* =========================================================================
+     Bab 4 — Sistem Komputer — Materi Lengkap Interaktif
+     ========================================================================= */
+  const STORE_KEY = "informatika8_bab4_materi";
+  const PKEY = "informatika8_bab4_persist";
+  const TOTAL_MATERI = 9;
+
+  function loadJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* abaikan */ }
+  }
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+  function icons() { if (window.lucide) lucide.createIcons(); }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- Roadmap ---------- */
+  const ROADMAP = [
+    "Pengenalan Sistem Komputer", "Komponen Sistem Komputer", "Hardware",
+    "Software dan Sistem Operasi", "Sistem Bilangan Heksadesimal", "Pengalamatan Memori",
+    "Central Processing Unit (CPU)", "Cara Kerja Sistem Komputer", "Praktik dan Evaluasi"
+  ];
+  function renderRoadmap() {
+    $("roadmap").innerHTML = ROADMAP.map((r, i) => `
+      <button class="card-s flex items-center gap-3 text-left text-sm font-semibold transition hover:scale-[1.02]" data-go="${i + 1}">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-xs font-bold text-white">${i + 1}</span>
+        <span>${r}</span>
+      </button>`).join("");
+    $("roadmap").querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.go)));
+  }
+
+  /* ---------- 1. Komputer interaktif ---------- */
+  const PC_PARTS = {
+    monitor: { nama: "Monitor", cat: "Output", desc: "Menampilkan hasil pengolahan data dalam bentuk gambar dan teks agar bisa dilihat pengguna." },
+    keyboard: { nama: "Keyboard", cat: "Input", desc: "Memasukkan huruf, angka, dan simbol ke komputer." },
+    mouse: { nama: "Mouse", cat: "Input", desc: "Menggerakkan penunjuk (kursor) dan memilih objek di layar." },
+    cpu: { nama: "CPU / Casing", cat: "Processing", desc: "Casing menyimpan komponen utama seperti CPU, RAM, dan motherboard. CPU memproses instruksi." },
+    speaker: { nama: "Speaker", cat: "Output", desc: "Mengeluarkan suara dari komputer, misalnya musik atau suara video." },
+    printer: { nama: "Printer", cat: "Output", desc: "Mencetak dokumen atau gambar dari komputer ke kertas." },
+  };
+  function showPcPart(key) {
+    const p = PC_PARTS[key];
+    document.querySelectorAll(".pc-part").forEach((g) => g.classList.toggle("active", g.dataset.part === key));
+    document.querySelectorAll("#pc-chips .chip").forEach((c) => c.classList.toggle("active", c.dataset.part === key));
+    $("pc-detail").innerHTML = `<p class="font-semibold text-[var(--text)]">${p.nama} <span class="chip ml-1" style="padding:.1rem .5rem;font-size:.7rem">${p.cat}</span></p><p class="mt-1">${p.desc}</p>`;
+  }
+  function renderPc() {
+    $("pc-chips").innerHTML = Object.keys(PC_PARTS).map((k) => `<button class="chip" data-part="${k}">${PC_PARTS[k].nama}</button>`).join("");
+    document.querySelectorAll("#pc-chips .chip").forEach((c) => c.addEventListener("click", () => showPcPart(c.dataset.part)));
+    document.querySelectorAll(".pc-part").forEach((g) => {
+      g.addEventListener("click", () => showPcPart(g.dataset.part));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPcPart(g.dataset.part); } });
+    });
+  }
+
+  /* ---------- 2. Komponen ---------- */
+  const KOMP = [
+    { icon: "hard-drive", judul: "A. Hardware", desc: "Perangkat keras yang dapat dilihat dan disentuh. Contoh: keyboard, monitor, mouse, CPU." },
+    { icon: "app-window", judul: "B. Software", desc: "Program atau instruksi yang digunakan untuk menjalankan komputer. Contoh: Windows, Microsoft Word." },
+    { icon: "user", judul: "C. Brainware", desc: "Manusia yang menggunakan dan mengoperasikan komputer, misalnya siswa, guru, dan operator." },
+  ];
+  function renderKomp() {
+    const grid = $("komp-grid");
+    grid.innerHTML = KOMP.map((e) => `
+      <div class="flip-card">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-white"><i data-lucide="${e.icon}" class="h-5 w-5"></i></div>
+            <p class="mt-3 text-sm font-semibold leading-snug">${e.judul}</p>
+            <p class="mt-auto pt-2 text-[11px] text-[var(--text-soft)]">Klik untuk detail →</p>
+          </div>
+          <div class="flip-back"><p class="text-xs leading-relaxed">${e.desc}</p></div>
+        </div>
+      </div>`).join("");
+    grid.querySelectorAll(".flip-card").forEach((c) => c.addEventListener("click", () => c.classList.toggle("flipped")));
+    icons();
+  }
+
+  /* ---------- 2b. Kelompokkan komponen ---------- */
+  const SORT_ITEMS = [
+    { n: "Keyboard", c: "Hardware", e: "Keyboard adalah perangkat keras (input)." },
+    { n: "Windows", c: "Software", e: "Windows adalah sistem operasi, yaitu software." },
+    { n: "Linux", c: "Software", e: "Linux adalah sistem operasi, yaitu software." },
+    { n: "Microsoft Word", c: "Software", e: "Microsoft Word adalah aplikasi pengolah kata, yaitu software." },
+    { n: "Monitor", c: "Hardware", e: "Monitor adalah perangkat keras (output)." },
+    { n: "Printer", c: "Hardware", e: "Printer adalah perangkat keras (output)." },
+    { n: "Pengguna komputer", c: "Brainware", e: "Manusia yang mengoperasikan komputer disebut brainware." },
+    { n: "Mouse", c: "Hardware", e: "Mouse adalah perangkat keras (input)." },
+    { n: "Aplikasi browser", c: "Software", e: "Browser adalah program, yaitu software." },
+  ];
+  const SORT_CATS = ["Hardware", "Software", "Brainware"];
+  let sortSel = null, sortPlaced = {};
+  function renderSort() {
+    const items = $("sort-items");
+    items.innerHTML = SORT_ITEMS.map((it, i) => `<button class="chip ${sortPlaced[i] ? "used" : ""} ${sortSel === i ? "sel" : ""}" draggable="true" data-i="${i}">${it.n}</button>`).join("");
+    items.querySelectorAll(".chip").forEach((b) => {
+      b.addEventListener("click", () => { sortSel = +b.dataset.i; $("sort-feedback").textContent = `Terpilih: ${SORT_ITEMS[sortSel].n}. Sekarang pilih kategorinya.`; renderSort(); });
+      b.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", b.dataset.i); sortSel = +b.dataset.i; });
+    });
+    $("sort-cats").innerHTML = SORT_CATS.map((c) => `
+      <div class="card-s" data-cat="${c}" style="min-height:110px">
+        <button class="btn-gradient w-full rounded-full px-3 py-2 text-xs font-semibold" data-pick="${c}">${c}</button>
+        <div class="mt-2 flex flex-wrap gap-1.5">${SORT_ITEMS.map((it, i) => sortPlaced[i] === c ? `<span class="chip ok" style="font-size:.7rem">${it.n}</span>` : "").join("")}</div>
+      </div>`).join("");
+    $("sort-cats").querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => assignSort(b.dataset.pick)));
+    $("sort-cats").querySelectorAll("[data-cat]").forEach((z) => {
+      z.addEventListener("dragover", (e) => e.preventDefault());
+      z.addEventListener("drop", (e) => { e.preventDefault(); const i = +e.dataTransfer.getData("text/plain"); if (!isNaN(i)) { sortSel = i; assignSort(z.dataset.cat); } });
+    });
+  }
+  function assignSort(cat) {
+    if (sortSel === null || sortPlaced[sortSel]) { showToast("Pilih item dulu, ya!"); return; }
+    const it = SORT_ITEMS[sortSel];
+    const fb = $("sort-feedback");
+    if (it.c === cat) {
+      sortPlaced[sortSel] = cat;
+      fb.className = "fb good";
+      fb.textContent = "✅ Benar! " + it.e;
+      sortSel = null;
+      const done = Object.keys(sortPlaced).length;
+      if (done === SORT_ITEMS.length) fb.textContent += " Semua item sudah dikelompokkan dengan benar. 🎉";
+    } else {
+      fb.className = "fb bad";
+      fb.textContent = `❌ Belum tepat. ${it.n} bukan ${cat}. Coba lagi!`;
+    }
+    renderSort();
+  }
+
+  /* ---------- 3. Hardware ---------- */
+  const HW = {
+    Input: { desc: "Perangkat input memasukkan data atau perintah ke komputer.", items: [
+      ["⌨️", "Keyboard", "Memasukkan huruf, angka, dan simbol."],
+      ["🖱️", "Mouse", "Menggerakkan kursor dan memilih objek."],
+      ["📠", "Scanner", "Memindai dokumen atau gambar menjadi file digital."],
+      ["🎤", "Microphone", "Menangkap suara dan mengubahnya menjadi data digital."],
+      ["📷", "Webcam", "Menangkap gambar atau video untuk dimasukkan ke komputer."],
+    ] },
+    Processing: { desc: "Perangkat processing mengolah data dan instruksi.", items: [
+      ["<i data-lucide='cpu' class='h-8 w-8'></i>", "CPU", "Memproses instruksi dan data."],
+      ["<i data-lucide='memory-stick' class='h-8 w-8'></i>", "RAM", "Menyimpan data dan instruksi sementara yang sedang dipakai CPU."],
+      ["<i data-lucide='circuit-board' class='h-8 w-8'></i>", "Motherboard", "Papan utama yang menghubungkan seluruh komponen komputer."],
+    ] },
+    Output: { desc: "Perangkat output menampilkan hasil pengolahan data.", items: [
+      ["🖥️", "Monitor", "Menampilkan teks dan gambar."],
+      ["🖨️", "Printer", "Mencetak hasil ke kertas."],
+      ["🔊", "Speaker", "Mengeluarkan suara."],
+      ["📽️", "Projector", "Memproyeksikan tampilan komputer ke layar besar."],
+    ] },
+    Storage: { desc: "Perangkat storage menyimpan data secara tetap agar tidak hilang saat komputer dimatikan.", items: [
+      ["<i data-lucide='hard-drive' class='h-8 w-8'></i>", "Hard Disk", "Penyimpanan berkapasitas besar dengan piringan magnetik."],
+      ["💽", "SSD", "Penyimpanan tanpa bagian bergerak, umumnya lebih cepat dari hard disk."],
+      ["<i data-lucide='usb' class='h-8 w-8'></i>", "Flashdisk", "Penyimpanan portabel yang dicolok lewat port USB."],
+      ["💳", "Memory Card", "Kartu penyimpanan kecil untuk kamera atau ponsel."],
+    ] },
+  };
+  function showHw(cat) {
+    document.querySelectorAll("#hw-tabs .chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === cat));
+    $("hw-desc").textContent = HW[cat].desc;
+    $("hw-grid").innerHTML = HW[cat].items.map((d) => `
+      <div class="card-s text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center text-4xl text-[var(--blue-600)]">${d[0]}</div>
+        <p class="mt-2 text-sm font-semibold">${d[1]}</p>
+        <p class="mt-1 text-[11px] leading-snug text-[var(--text-soft)]">${d[2]}</p>
+      </div>`).join("");
+    icons();
+  }
+  function renderHw() {
+    $("hw-tabs").innerHTML = Object.keys(HW).map((k) => `<button class="chip" data-cat="${k}">${k}</button>`).join("");
+    $("hw-tabs").querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => showHw(c.dataset.cat)));
+    showHw("Input");
+  }
+
+  /* ---------- Mesin kuis langkah-demi-langkah ---------- */
+  function makeStepQuiz(rootId, items) {
+    const root = $(rootId);
+    let idx = 0, score = 0;
+    function render() {
+      if (idx >= items.length) {
+        root.innerHTML = `<div class="text-center"><p class="text-3xl font-extrabold text-gradient">${score}/${items.length}</p>
+          <p class="mt-1 text-sm text-[var(--text-soft)]">Skor: ${Math.round((score / items.length) * 100)}%</p>
+          <button class="btn-gradient mt-4 rounded-full px-5 py-2 text-xs font-semibold" data-restart>Ulangi</button></div>`;
+        root.querySelector("[data-restart]").addEventListener("click", () => { idx = 0; score = 0; render(); });
+        return;
+      }
+      const it = items[idx];
+      root.innerHTML = `
+        <p class="text-xs font-semibold text-[var(--text-soft)]">Pertanyaan ${idx + 1} dari ${items.length} • Skor: ${score}</p>
+        <div class="mt-2 text-center">${it.visual || ""}</div>
+        <p class="mt-2 text-sm font-semibold">${it.q}</p>
+        <div class="mt-3 flex flex-col gap-2">
+          ${it.opts.map((o, i) => `<button class="quiz-opt" data-o="${i}"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[10px] font-bold">${String.fromCharCode(65 + i)}</span><span>${o}</span></button>`).join("")}
+        </div>
+        <div class="fb hidden" data-fb></div>
+        <button class="btn-gradient mt-3 hidden rounded-full px-5 py-2 text-xs font-semibold" data-next>${idx === items.length - 1 ? "Lihat skor" : "Berikutnya"}</button>`;
+      let locked = false;
+      root.querySelectorAll(".quiz-opt").forEach((b) => b.addEventListener("click", () => {
+        if (locked) return; locked = true;
+        const chosen = +b.dataset.o;
+        root.querySelectorAll(".quiz-opt").forEach((x) => {
+          x.classList.add("locked");
+          if (+x.dataset.o === it.correct) x.classList.add("correct");
+          else if (x === b) x.classList.add("wrong");
+        });
+        const ok = chosen === it.correct;
+        if (ok) score++;
+        const fb = root.querySelector("[data-fb]");
+        fb.classList.remove("hidden"); fb.classList.add(ok ? "good" : "bad");
+        fb.textContent = (ok ? "✅ Benar! " : "❌ Belum tepat. ") + it.e;
+        root.querySelector("[data-next]").classList.remove("hidden");
+      }));
+      root.querySelector("[data-next]").addEventListener("click", () => { idx++; render(); });
+      icons();
+    }
+    render();
+  }
+
+  /* ---------- 3b. Tebak Perangkat ---------- */
+  const TEBAK = [
+    ["⌨️", "Keyboard", "Input"], ["🖱️", "Mouse", "Input"], ["🖥️", "Monitor", "Output"],
+    ["🖨️", "Printer", "Output"], ["🎤", "Microphone", "Input"], ["🔊", "Speaker", "Output"],
+    ["<i data-lucide='cpu' class='mx-auto h-10 w-10'></i>", "CPU", "Processing"],
+    ["<i data-lucide='hard-drive' class='mx-auto h-10 w-10'></i>", "Hard Disk", "Storage"],
+    ["<i data-lucide='memory-stick' class='mx-auto h-10 w-10'></i>", "RAM", "Processing"],
+    ["<i data-lucide='usb' class='mx-auto h-10 w-10'></i>", "Flashdisk", "Storage"],
+  ];
+  const TEBAK_FUNGSI = { Input: "memasukkan data ke komputer", Output: "menampilkan hasil dari komputer", Processing: "mengolah data dan instruksi", Storage: "menyimpan data secara tetap" };
+  function buildTebak() {
+    const names = TEBAK.map((t) => t[1]);
+    const cats = ["Input", "Processing", "Output", "Storage"];
+    const items = [];
+    shuffle(TEBAK).forEach((t) => {
+      const wrong = shuffle(names.filter((n) => n !== t[1])).slice(0, 3);
+      const opts = shuffle([t[1], ...wrong]);
+      items.push({ visual: `<span class="text-5xl text-[var(--blue-600)]">${t[0]}</span>`, q: "Apa nama perangkat ini?", opts, correct: opts.indexOf(t[1]), e: `Perangkat ini adalah ${t[1]}.` });
+      items.push({ visual: `<span class="text-5xl text-[var(--blue-600)]">${t[0]}</span>`, q: `${t[1]} termasuk kategori apa?`, opts: cats, correct: cats.indexOf(t[2]), e: `${t[1]} termasuk perangkat ${t[2]} karena fungsinya ${TEBAK_FUNGSI[t[2]]}.` });
+    });
+    return items;
+  }
+
+  /* ---------- 4. Software & OS ---------- */
+  const OS_FN = [
+    ["settings", "Mengelola perangkat keras", "Mengatur kerja CPU, keyboard, monitor, printer, dan perangkat lain."],
+    ["folder", "Mengelola file dan folder", "Menyimpan, mencari, menyalin, dan menghapus file."],
+    ["play", "Menjalankan aplikasi", "Membuka dan menjalankan program seperti Word atau browser."],
+    ["memory-stick", "Mengelola memori", "Membagi memori agar tiap program mendapat bagian yang sesuai."],
+    ["layout-dashboard", "Menyediakan antarmuka pengguna", "Menampilkan desktop, ikon, dan menu agar mudah digunakan."],
+    ["workflow", "Mengatur proses kerja komputer", "Mengatur proses yang berjalan agar komputer bekerja teratur."],
+  ];
+  function renderOsFn() {
+    $("os-fn").innerHTML = OS_FN.map((f, i) => `
+      <div class="card-s">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-white"><i data-lucide="${f[0]}" class="h-5 w-5"></i></div>
+        <p class="mt-2 text-sm font-semibold">${i + 1}. ${f[1]}</p>
+        <p class="mt-1 text-[11px] leading-snug text-[var(--text-soft)]">${f[2]}</p>
+      </div>`).join("");
+    icons();
+  }
+  const OS_ITEMS = [
+    ["Windows", 0, "Windows adalah sistem operasi yang mengatur perangkat keras dan menjalankan aplikasi."],
+    ["Microsoft Word", 1, "Microsoft Word adalah aplikasi pengolah kata untuk membuat dokumen."],
+    ["Linux", 0, "Linux adalah sistem operasi."],
+    ["Google Chrome", 1, "Google Chrome adalah aplikasi browser untuk membuka situs web."],
+    ["macOS", 0, "macOS adalah sistem operasi untuk komputer Mac."],
+    ["Microsoft Excel", 1, "Microsoft Excel adalah aplikasi pengolah angka."],
+    ["VLC Media Player", 1, "VLC Media Player adalah aplikasi pemutar video dan audio."],
+  ];
+  function buildOsGame() {
+    return shuffle(OS_ITEMS).map((o) => ({
+      visual: `<span class="inline-block rounded-xl border border-[var(--border)] px-4 py-2 text-lg font-bold">${o[0]}</span>`,
+      q: "Termasuk apakah program ini?", opts: ["Sistem Operasi", "Aplikasi"], correct: o[1], e: o[2],
+    }));
+  }
+
+  /* ---------- 5. Heksadesimal ---------- */
+  const HEXD = "0123456789ABCDEF";
+  function decToHex(n) {
+    if (n === 0) return { hex: "0", steps: ["0 ÷ 16 = 0 sisa 0"] };
+    const steps = [], digits = [];
+    let x = n;
+    while (x > 0) {
+      const q = Math.floor(x / 16), r = x % 16;
+      steps.push(`${x} ÷ 16 = ${q} sisa ${r}${r > 9 ? " (" + HEXD[r] + ")" : ""}`);
+      digits.push(HEXD[r]);
+      x = q;
+    }
+    return { hex: digits.reverse().join(""), steps };
+  }
+  function hexToDec(str) {
+    const s = str.toUpperCase();
+    const len = s.length;
+    let total = 0;
+    const steps = [];
+    for (let i = 0; i < len; i++) {
+      const d = HEXD.indexOf(s[i]);
+      const p = len - 1 - i;
+      const val = d * Math.pow(16, p);
+      total += val;
+      steps.push(`${s[i]}${d > 9 ? " (=" + d + ")" : ""} × 16^${p} = ${d} × ${Math.pow(16, p)} = ${val}`);
+    }
+    return { dec: total, steps };
+  }
+  function renderHexTable() {
+    let h = "";
+    for (let i = 0; i < 16; i++) h += `<div class="rounded-xl border border-[var(--border)] p-2 text-center text-xs"><span class="text-[var(--text-soft)]">${i}</span><p class="mono mt-1 text-sm font-bold text-[var(--blue-600)]">${HEXD[i]}</p></div>`;
+    $("hex-table").innerHTML = h;
+  }
+  function setupCalc() {
+    const decBtn = () => {
+      const raw = $("calc-dec").value.trim();
+      const out = $("calc-dec-out");
+      if (!/^\d+$/.test(raw)) { out.className = "fb bad"; out.textContent = "Masukkan bilangan bulat desimal, misalnya 26."; return; }
+      const n = parseInt(raw, 10);
+      if (n > 4294967295) { out.className = "fb bad"; out.textContent = "Bilangan terlalu besar. Coba maksimal 4294967295."; return; }
+      const r = decToHex(n);
+      out.className = "fb good";
+      out.innerHTML = `<p class="font-semibold text-[var(--text)]">Langkah:</p>` + r.steps.map((s) => `<p class="mono">${s}</p>`).join("") +
+        `<p class="mt-1">Baca sisa dari bawah ke atas: <strong class="mono text-[var(--text)]">${n} desimal = ${r.hex} heksadesimal (0x${r.hex})</strong></p>`;
+    };
+    const hexBtn = () => {
+      let raw = $("calc-hex").value.trim().toUpperCase().replace(/^0X/, "");
+      const out = $("calc-hex-out");
+      if (!/^[0-9A-F]+$/.test(raw) || raw.length > 8) { out.className = "fb bad"; out.textContent = "Gunakan digit 0–9 dan huruf A–F (maksimal 8 digit)."; return; }
+      const r = hexToDec(raw);
+      out.className = "fb good";
+      out.innerHTML = `<p class="font-semibold text-[var(--text)]">Langkah:</p>` + r.steps.map((s) => `<p class="mono">${s}</p>`).join("") +
+        `<p class="mt-1">Jumlahkan: <strong class="mono text-[var(--text)]">${raw} heksadesimal = ${r.dec} desimal</strong></p>`;
+    };
+    $("calc-dec-btn").addEventListener("click", decBtn);
+    $("calc-hex-btn").addEventListener("click", hexBtn);
+    $("calc-dec").addEventListener("keydown", (e) => { if (e.key === "Enter") decBtn(); });
+    $("calc-hex").addEventListener("keydown", (e) => { if (e.key === "Enter") hexBtn(); });
+  }
+
+  /* ---------- Latihan isian (dipakai Bab 5 & Praktik 3) ---------- */
+  function makeInputPractice(rootId, items, persistPrefix) {
+    const root = $(rootId);
+    root.innerHTML = items.map((it, i) => `
+      <div class="rounded-xl border border-[var(--border)] p-3">
+        <p class="text-sm font-medium">${i + 1}. ${it.q}</p>
+        <div class="mt-2 flex gap-2">
+          <input type="text" class="field mono" data-i="${i}" ${persistPrefix ? `data-persist="${persistPrefix}${i}"` : ""} placeholder="Jawabanmu" />
+          <button class="btn-gradient shrink-0 rounded-full px-4 py-2 text-xs font-semibold" data-check="${i}">Periksa</button>
+        </div>
+        <div class="fb hidden" data-fb="${i}"></div>
+      </div>`).join("");
+    root.querySelectorAll("[data-check]").forEach((b) => b.addEventListener("click", () => {
+      const i = +b.dataset.check, it = items[i];
+      const val = root.querySelector(`input[data-i="${i}"]`).value.trim().toUpperCase().replace(/^0X/, "");
+      const fb = root.querySelector(`[data-fb="${i}"]`);
+      fb.classList.remove("hidden", "good", "bad");
+      if (val === "") { fb.classList.add("bad"); fb.textContent = "Isi jawabanmu dulu, ya."; return; }
+      const ok = val === it.ans;
+      fb.classList.add(ok ? "good" : "bad");
+      fb.innerHTML = (ok ? "✅ Benar! " : "❌ Belum tepat. ") + `<span class="mono">${it.steps}</span>`;
+    }));
+  }
+  function stepsDec(n) { const r = decToHex(n); return r.steps.join("; ") + " → " + r.hex; }
+  function stepsHex(h) { const r = hexToDec(h); return r.steps.join("; ") + " → " + r.dec; }
+  const LATIHAN_HEX = [
+    { q: "Ubah 20 (desimal) menjadi heksadesimal.", ans: "14", steps: stepsDec(20) },
+    { q: "Ubah 42 (desimal) menjadi heksadesimal.", ans: "2A", steps: stepsDec(42) },
+    { q: "Ubah 100 (desimal) menjadi heksadesimal.", ans: "64", steps: stepsDec(100) },
+    { q: "Ubah 1F (heksadesimal) menjadi desimal.", ans: "31", steps: stepsHex("1F") },
+    { q: "Ubah FF (heksadesimal) menjadi desimal.", ans: "255", steps: stepsHex("FF") },
+  ];
+  const PRAKTIK3 = [10, 15, 16, 25, 31].map((n) => ({ q: `Ubah ${n} (desimal) menjadi heksadesimal.`, ans: decToHex(n).hex, steps: stepsDec(n) }));
+
+  /* ---------- 6. Memori ---------- */
+  const MEM_DATA = ["25", "A", "78", "K", "100", "S", "3", "a", "56", "Z", "90", "b", "15", "x", "42", "7"];
+  function renderMem() {
+    const grid = $("mem-grid");
+    grid.innerHTML = MEM_DATA.map((d, i) => `<button class="mem-cell" data-i="${i}">0x${(i + 1).toString(16).toUpperCase().padStart(4, "0")}</button>`).join("");
+    grid.querySelectorAll(".mem-cell").forEach((c) => c.addEventListener("click", () => {
+      const i = +c.dataset.i, addr = i + 1;
+      grid.querySelectorAll(".mem-cell").forEach((x) => x.classList.remove("active"));
+      c.classList.add("active");
+      const a = "0x" + addr.toString(16).toUpperCase().padStart(4, "0");
+      $("mem-detail").innerHTML = `
+        <p><strong class="text-[var(--text)]">Alamat memori:</strong> <span class="mono">${a}</span> (sama dengan ${addr} dalam desimal)</p>
+        <p class="mt-1"><strong class="text-[var(--text)]">Data contoh yang tersimpan:</strong> <span class="mono">${MEM_DATA[i]}</span></p>
+        <p class="mt-1"><strong class="text-[var(--text)]">Fungsi alamat:</strong> ${a} adalah “nomor laci” yang membantu CPU menemukan data ini. Isi lokasi bisa diganti, tetapi alamatnya tetap ${a}.</p>`;
+    }));
+  }
+
+  /* ---------- 7. CPU ---------- */
+  const CPU_P = {
+    ALU: "ALU (Arithmetic Logic Unit) melakukan operasi aritmetika (penjumlahan, pengurangan) dan logika (perbandingan, operasi logika). Contoh: menghitung 25 + 15.",
+    CU: "CU (Control Unit) mengatur dan mengendalikan jalannya instruksi: mengambil instruksi, menerjemahkannya, lalu mengarahkan komponen lain untuk bekerja.",
+    Register: "Register adalah penyimpanan berkapasitas kecil dan berkecepatan tinggi di dalam CPU untuk menampung data atau instruksi sementara saat pemrosesan.",
+  };
+  function renderCpu() {
+    $("cpu-parts").innerHTML = Object.keys(CPU_P).map((k) => `<button class="chip" data-k="${k}">${k}</button>`).join("");
+    $("cpu-parts").querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+      $("cpu-parts").querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+      c.classList.add("active");
+      $("cpu-detail").innerHTML = `<p class="font-semibold text-[var(--text)]">${c.dataset.k}</p><p class="mt-1">${CPU_P[c.dataset.k]}</p>`;
+    }));
+  }
+
+  /* ---------- 8. Alur kerja ---------- */
+  const FLOWS = [
+    { judul: "Mengetik tugas di Word", steps: ["Mengetik teks dengan keyboard", "CPU memproses teks yang diketik", "Teks tampil di monitor", "Dokumen disimpan ke SSD"] },
+    { judul: "Menghitung 8 × 7 di kalkulator", steps: ["Menekan angka 8, ×, dan 7", "CPU menghitung hasilnya", "Hasil 56 tampil di layar", "Hasil disimpan ke dalam file"] },
+    { judul: "Merekam suara", steps: ["Microphone menangkap suara", "CPU mengolah data suara", "Suara terdengar dari speaker", "Rekaman disimpan ke memory card"] },
+  ];
+  const FLOW_LABELS = ["Input", "Processing", "Output", "Storage"];
+  let flowIdx = 0, flowChosen = [], flowOrder = [];
+  function renderFlow() {
+    const f = FLOWS[flowIdx];
+    const root = $("flow-root");
+    root.innerHTML = `
+      <p class="text-xs font-semibold text-[var(--text-soft)]">Situasi ${flowIdx + 1} dari ${FLOWS.length}</p>
+      <p class="mt-1 text-sm font-semibold">${f.judul}</p>
+      <div class="mt-3 flex flex-wrap gap-2" id="flow-chips">
+        ${flowOrder.map((si) => `<button class="chip ${flowChosen.includes(si) ? "used" : ""}" data-si="${si}">${f.steps[si]}</button>`).join("")}
+      </div>
+      <p class="mt-3 text-xs font-semibold text-[var(--text-soft)]">Urutanmu:</p>
+      <ol class="mt-1 list-decimal space-y-1 pl-5 text-sm">${flowChosen.map((si) => `<li>${f.steps[si]}</li>`).join("") || '<li class="list-none text-[var(--text-soft)]">(belum ada)</li>'}</ol>
+      <div class="fb hidden" id="flow-fb"></div>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button id="flow-undo" class="glass rounded-full px-4 py-2 text-xs font-semibold">Hapus terakhir</button>
+        <button id="flow-check" class="btn-gradient rounded-full px-4 py-2 text-xs font-semibold">Cek urutan</button>
+        <button id="flow-next" class="glass hidden rounded-full px-4 py-2 text-xs font-semibold">${flowIdx === FLOWS.length - 1 ? "Ulangi dari awal" : "Situasi berikutnya"}</button>
+      </div>`;
+    root.querySelectorAll("#flow-chips .chip").forEach((c) => c.addEventListener("click", () => { flowChosen.push(+c.dataset.si); renderFlow(); }));
+    $("flow-undo").addEventListener("click", () => { flowChosen.pop(); renderFlow(); });
+    $("flow-check").addEventListener("click", () => {
+      const fb = $("flow-fb");
+      fb.classList.remove("hidden", "good", "bad");
+      if (flowChosen.length < 4) { fb.classList.add("bad"); fb.textContent = "Susun keempat langkah dulu."; return; }
+      const ok = flowChosen.every((si, i) => si === i);
+      fb.classList.add(ok ? "good" : "bad");
+      fb.innerHTML = ok
+        ? "✅ Benar! Urutannya: " + FLOW_LABELS.map((l, i) => `${l} (${f.steps[i]})`).join(" → ")
+        : "❌ Belum tepat. Ingat urutannya: Input → Processing → Output → Storage.";
+      if (ok) $("flow-next").classList.remove("hidden");
+    });
+    $("flow-next").addEventListener("click", () => {
+      flowIdx = (flowIdx + 1) % FLOWS.length; flowChosen = []; flowOrder = shuffle([0, 1, 2, 3]); renderFlow();
+    });
+  }
+
+  const FDE = [
+    { st: 0, ir: "—", acc: "—", d: "Instruksi TAMBAH 25, 15 tersimpan di RAM. Tekan Mulai untuk menjalankan satu siklus." },
+    { st: 1, ir: "TAMBAH 25, 15", acc: "—", d: "FETCH: CU mengambil instruksi dari RAM dan menaruhnya di register." },
+    { st: 2, ir: "TAMBAH 25, 15", acc: "—", d: "DECODE: CU menerjemahkan instruksi. Artinya: jumlahkan angka 25 dan 15." },
+    { st: 3, ir: "TAMBAH 25, 15", acc: "40", d: "EXECUTE: ALU menghitung 25 + 15 = 40. Hasil disimpan di register." },
+    { st: 4, ir: "TAMBAH 25, 15", acc: "40", d: "Selesai. Hasil 40 dapat dikirim ke monitor (output). Setelah itu CPU mengulang siklus untuk instruksi berikutnya." },
+  ];
+  let fdeStep = 0;
+  function renderFde() {
+    const s = FDE[fdeStep];
+    document.querySelectorAll("#fde-stages .stage-pill").forEach((p) => {
+      const n = +p.dataset.st;
+      p.classList.toggle("on", s.st === n);
+      p.classList.toggle("past", s.st > n);
+    });
+    $("fde-ir").textContent = s.ir;
+    $("fde-acc").textContent = s.acc;
+    $("fde-desc").textContent = s.d;
+    $("fde-start").disabled = fdeStep !== 0;
+    $("fde-next").disabled = fdeStep === 0 || fdeStep === FDE.length - 1;
+    $("fde-start").style.opacity = fdeStep !== 0 ? ".5" : "1";
+    $("fde-next").style.opacity = $("fde-next").disabled ? ".5" : "1";
+  }
+
+  /* ---------- 9. Praktik & Proyek ---------- */
+  const PROJ = [
+    "Membuat infografis bertema Sistem Komputer", "Menjelaskan Hardware, Software, dan Brainware",
+    "Menyertakan minimal 5 perangkat keras", "Menjelaskan fungsi CPU",
+    "Menggambarkan alur Input–Process–Output–Storage", "Menambahkan penjelasan singkat sistem heksadesimal",
+    "Menggunakan ilustrasi yang relevan", "Mempresentasikan hasil karya di depan kelas",
+  ];
+  function renderPraktik() {
+    let rows = "";
+    for (let i = 0; i < 10; i++) {
+      rows += `<tr><td>${i + 1}</td>
+        <td><input class="field" data-persist="p1-n${i}" data-onchange="updateP1" /></td>
+        <td><select class="field" data-persist="p1-c${i}"><option value="">Pilih</option><option>Input</option><option>Processing</option><option>Output</option><option>Storage</option></select></td>
+        <td><input class="field" data-persist="p1-f${i}" /></td></tr>`;
+    }
+    $("p1-body").innerHTML = rows;
+    $("proj-list").innerHTML = PROJ.map((p, i) => `<label class="flex items-start gap-2 text-sm"><input type="checkbox" class="mt-1" data-persist="proj-${i}" data-onchange="updateProj" /><span>${p}</span></label>`).join("");
+    $("p4-show").addEventListener("click", () => $("p4-key").classList.toggle("hidden"));
+  }
+  function updateP1() {
+    let c = 0;
+    document.querySelectorAll('[data-persist^="p1-n"]').forEach((el) => { if (el.value.trim()) c++; });
+    $("p1-count").textContent = c;
+  }
+  function updateProj() {
+    const all = document.querySelectorAll('[data-persist^="proj-"]');
+    const n = Array.from(all).filter((x) => x.checked).length;
+    const pct = Math.round((n / all.length) * 100);
+    $("proj-label").textContent = pct + "%";
+    $("proj-fill").style.width = pct + "%";
+  }
+
+  /* ---------- 10. Kuis ---------- */
+  const TF = ["Benar", "Salah"];
+  const QUIZ = [
+    // Pilihan ganda
+    { g: "A. Pilihan Ganda", t: "mc", q: "Tiga komponen utama sistem komputer adalah...", opts: ["Hardware, software, brainware", "Monitor, keyboard, mouse", "CPU, RAM, ROM", "Input, output, storage"], correct: 0, e: "Sistem komputer terdiri dari hardware, software, dan brainware." },
+    { g: "A. Pilihan Ganda", t: "mc", q: "Perangkat berikut yang termasuk perangkat input adalah...", opts: ["Monitor", "Printer", "Speaker", "Keyboard"], correct: 3, e: "Keyboard memasukkan data ke komputer, sedangkan monitor, printer, dan speaker adalah output." },
+    { g: "A. Pilihan Ganda", t: "mc", q: "Perangkat berikut yang termasuk perangkat storage adalah...", opts: ["SSD", "Mouse", "Projector", "Webcam"], correct: 0, e: "SSD menyimpan data secara tetap, sehingga termasuk storage." },
+    { g: "A. Pilihan Ganda", t: "mc", q: "Contoh sistem operasi adalah...", opts: ["Microsoft Word", "Google Chrome", "Linux", "VLC Media Player"], correct: 2, e: "Linux adalah sistem operasi. Tiga lainnya adalah aplikasi." },
+    { g: "A. Pilihan Ganda", t: "mc", q: "Sistem bilangan heksadesimal memakai berapa simbol?", opts: ["2", "8", "10", "16"], correct: 3, e: "Heksadesimal berbasis 16: simbol 0–9 dan A–F." },
+    { g: "A. Pilihan Ganda", t: "mc", q: "Huruf C dalam heksadesimal bernilai desimal...", opts: ["10", "11", "12", "13"], correct: 2, e: "A=10, B=11, C=12, D=13, E=14, F=15." },
+    { g: "A. Pilihan Ganda", t: "mc", q: "Fungsi alamat memori adalah...", opts: ["Menyimpan isi data secara permanen", "Menunjukkan lokasi penyimpanan data di memori", "Menampilkan hasil ke monitor", "Menghitung operasi aritmetika"], correct: 1, e: "Alamat menandai lokasi sehingga data dapat ditemukan kembali." },
+    { g: "A. Pilihan Ganda", t: "mc", q: "Awalan 0x pada sebuah bilangan umumnya menunjukkan bahwa bilangan tersebut...", opts: ["Biner", "Desimal", "Oktal", "Heksadesimal"], correct: 3, e: "Awalan 0x umum dipakai untuk bilangan heksadesimal." },
+    { g: "A. Pilihan Ganda", t: "mc", q: "Bagian CPU yang melakukan operasi aritmetika dan logika adalah...", opts: ["Control Unit", "ALU", "Register", "Monitor"], correct: 1, e: "ALU (Arithmetic Logic Unit) melakukan operasi aritmetika dan logika." },
+    { g: "A. Pilihan Ganda", t: "mc", q: "Urutan siklus dasar instruksi CPU yang benar adalah...", opts: ["Execute – Decode – Fetch", "Decode – Fetch – Execute", "Fetch – Decode – Execute", "Fetch – Execute – Decode"], correct: 2, e: "CPU mengambil (fetch), menerjemahkan (decode), lalu menjalankan (execute) instruksi." },
+    // Benar / salah
+    { g: "B. Benar atau Salah", t: "tf", q: "Brainware adalah pengguna yang mengoperasikan komputer.", opts: TF, correct: 0, e: "Benar. Brainware adalah manusia pengguna komputer." },
+    { g: "B. Benar atau Salah", t: "tf", q: "Alamat memori sama dengan isi data yang disimpan di lokasi tersebut.", opts: TF, correct: 1, e: "Salah. Alamat hanya menunjukkan lokasi, sedangkan isi data adalah hal yang berbeda." },
+    { g: "B. Benar atau Salah", t: "tf", q: "Sistem operasi termasuk software sistem.", opts: TF, correct: 0, e: "Benar. Sistem operasi adalah software sistem yang mengatur kerja komputer." },
+    { g: "B. Benar atau Salah", t: "tf", q: "Register berada di dalam CPU dan berkecepatan tinggi.", opts: TF, correct: 0, e: "Benar. Register adalah penyimpanan kecil dan sangat cepat di dalam CPU." },
+    { g: "B. Benar atau Salah", t: "tf", q: "Printer termasuk perangkat input.", opts: TF, correct: 1, e: "Salah. Printer adalah perangkat output karena mencetak hasil." },
+    // Mencocokkan
+    { g: "C. Mencocokkan Konsep", t: "mc", q: "ALU cocok dengan pernyataan...", opts: ["Melakukan operasi aritmetika dan logika", "Mengatur jalannya instruksi", "Menyimpan data sementara di dalam CPU", "Menerjemahkan instruksi"], correct: 0, e: "ALU bertugas melakukan operasi aritmetika dan logika." },
+    { g: "C. Mencocokkan Konsep", t: "mc", q: "Control Unit (CU) cocok dengan pernyataan...", opts: ["Melakukan penjumlahan", "Mengatur dan mengendalikan jalannya instruksi", "Menyimpan file secara tetap", "Menampilkan hasil di layar"], correct: 1, e: "CU mengatur dan mengendalikan jalannya instruksi." },
+    { g: "C. Mencocokkan Konsep", t: "mc", q: "Register cocok dengan pernyataan...", opts: ["Menyimpan data secara permanen", "Menjalankan aplikasi", "Penyimpanan kecil dan cepat di dalam CPU", "Mencetak dokumen"], correct: 2, e: "Register menampung data atau instruksi sementara di dalam CPU." },
+    { g: "C. Mencocokkan Konsep", t: "mc", q: "Fetch cocok dengan pernyataan...", opts: ["Menjalankan instruksi", "Mengambil instruksi", "Menerjemahkan instruksi", "Menyimpan hasil ke flashdisk"], correct: 1, e: "Fetch berarti mengambil instruksi." },
+    { g: "C. Mencocokkan Konsep", t: "mc", q: "Decode cocok dengan pernyataan...", opts: ["Menerjemahkan instruksi", "Mengambil instruksi", "Menjalankan instruksi", "Memasukkan data lewat keyboard"], correct: 0, e: "Decode berarti menerjemahkan instruksi agar CPU tahu apa yang harus dilakukan." },
+    // Pemecahan masalah
+    { g: "D. Pemecahan Masalah Sederhana", t: "in", q: "Ubah bilangan desimal 26 menjadi heksadesimal. (Isi jawaban)", ans: ["1A"], e: "26 ÷ 16 = 1 sisa 10 (A); 1 ÷ 16 = 0 sisa 1. Dibaca dari bawah ke atas: 1A." },
+    { g: "D. Pemecahan Masalah Sederhana", t: "in", q: "Ubah bilangan heksadesimal 2F menjadi desimal. (Isi jawaban)", ans: ["47"], e: "2 × 16 + 15 = 32 + 15 = 47." },
+    { g: "D. Pemecahan Masalah Sederhana", t: "mc", q: "Saat kalkulator menghitung 25 + 15, bagian CPU yang melakukan penjumlahan adalah...", opts: ["Control Unit", "Register", "ALU", "Monitor"], correct: 2, e: "Penjumlahan adalah operasi aritmetika, yang dilakukan oleh ALU." },
+    { g: "D. Pemecahan Masalah Sederhana", t: "mc", q: "Siswa mengetik dengan keyboard, teks tampil di monitor, lalu disimpan ke flashdisk. Urutan tahapnya adalah...", opts: ["Output → Input → Processing → Storage", "Input → Processing → Output → Storage", "Storage → Input → Processing → Output", "Processing → Input → Storage → Output"], correct: 1, e: "Keyboard = input, CPU memproses, monitor = output, flashdisk = storage." },
+    { g: "D. Pemecahan Masalah Sederhana", t: "mc", q: "Ketika siswa membuka aplikasi pengolah kata, bagian yang membantu menjalankan aplikasi dan mengelola memori adalah...", opts: ["Printer", "Sistem operasi", "Speaker", "Flashdisk"], correct: 1, e: "Sistem operasi menjalankan aplikasi dan mengelola sumber daya seperti memori." },
+  ];
+  let quizAnswers = {};
+  function renderQuiz() {
+    const wrap = $("quiz-list");
+    let lastG = "";
+    wrap.innerHTML = QUIZ.map((item, qi) => {
+      const head = item.g !== lastG ? `<p class="text-xs font-bold uppercase tracking-wide text-[var(--blue-600)]">${item.g}</p>` : "";
+      lastG = item.g;
+      const body = item.t === "in"
+        ? `<input type="text" class="field mono" data-qin="${qi}" placeholder="Tulis jawabanmu" />`
+        : `<div class="flex flex-col gap-2">${item.opts.map((opt, oi) => `
+            <button class="quiz-opt" data-q="${qi}" data-o="${oi}">
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[10px] font-bold">${String.fromCharCode(65 + oi)}</span><span>${opt}</span>
+            </button>`).join("")}</div>`;
+      return `<div>${head}<p class="mb-3 mt-1 text-sm font-semibold">${qi + 1}. ${item.q}</p>${body}<div class="fb hidden" data-qfb="${qi}"></div></div>`;
+    }).join("");
+    wrap.querySelectorAll(".quiz-opt").forEach((btn) => btn.addEventListener("click", () => {
+      if (btn.classList.contains("locked")) return;
+      const qi = btn.dataset.q;
+      quizAnswers[qi] = +btn.dataset.o;
+      wrap.querySelectorAll(`.quiz-opt[data-q="${qi}"]`).forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }));
+    wrap.querySelectorAll("[data-qin]").forEach((inp) => inp.addEventListener("input", () => {
+      const v = inp.value.trim();
+      if (v) quizAnswers[inp.dataset.qin] = v; else delete quizAnswers[inp.dataset.qin];
+    }));
+  }
+  function submitQuiz() {
+    if (Object.keys(quizAnswers).length < QUIZ.length) { showToast("Jawab semua pertanyaan dulu, yuk!"); return; }
+    let score = 0;
+    QUIZ.forEach((item, qi) => {
+      let ok;
+      if (item.t === "in") {
+        const v = String(quizAnswers[qi]).toUpperCase().replace(/^0X/, "");
+        ok = item.ans.includes(v);
+        document.querySelector(`[data-qin="${qi}"]`).disabled = true;
+      } else {
+        ok = quizAnswers[qi] === item.correct;
+        document.querySelectorAll(`.quiz-opt[data-q="${qi}"]`).forEach((b) => {
+          b.classList.add("locked");
+          const oi = +b.dataset.o;
+          if (oi === item.correct) b.classList.add("correct");
+          else if (oi === quizAnswers[qi]) b.classList.add("wrong");
+        });
+      }
+      if (ok) score++;
+      const fb = document.querySelector(`[data-qfb="${qi}"]`);
+      fb.classList.remove("hidden"); fb.classList.add(ok ? "good" : "bad");
+      fb.textContent = (ok ? "✅ Benar. " : "❌ Salah. ") + item.e;
+    });
+    const total = QUIZ.length;
+    const percent = Math.round((score / total) * 100);
+    let cat = "Perlu Belajar Lagi";
+    if (percent >= 90) cat = "Sangat Baik"; else if (percent >= 80) cat = "Baik"; else if (percent >= 70) cat = "Cukup";
+    const res = $("quiz-result");
+    res.classList.remove("hidden");
+    res.style.background = "var(--surface)";
+    res.style.border = "1px solid var(--border)";
+    res.innerHTML = `
+      <p class="text-3xl font-extrabold text-gradient">${score}/${total}</p>
+      <p class="mt-1 text-sm text-[var(--text-soft)]">Benar: ${score} • Salah: ${total - score} • Nilai: ${percent}%</p>
+      <p class="mt-2 text-sm font-semibold">Kategori: ${cat}</p>`;
+    $("quiz-submit").classList.add("hidden");
+    $("quiz-reset").classList.remove("hidden");
+    res.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function resetQuiz() {
+    quizAnswers = {};
+    $("quiz-result").classList.add("hidden");
+    $("quiz-submit").classList.remove("hidden");
+    $("quiz-reset").classList.add("hidden");
+    renderQuiz();
+    window.scrollTo({ top: $("tab-bar").offsetTop - 90, behavior: "smooth" });
+  }
+
+  /* ---------- 11. Ringkasan ---------- */
+  const RINGKASAN = [
+    ["monitor", "Sistem Komputer", "Kumpulan komponen yang bekerja sama untuk menerima, mengolah, dan menghasilkan informasi."],
+    ["hard-drive", "Hardware", "Perangkat keras yang dapat dilihat dan disentuh: input, processing, output, storage."],
+    ["app-window", "Software", "Program atau instruksi yang menjalankan komputer: software sistem dan aplikasi."],
+    ["user", "Brainware", "Manusia yang menggunakan dan mengoperasikan komputer."],
+    ["settings", "Sistem Operasi", "Software sistem yang mengatur hardware, file, aplikasi, dan memori."],
+    ["hash", "Heksadesimal", "Sistem bilangan basis 16 dengan simbol 0–9 dan A–F."],
+    ["map-pin", "Pengalamatan Memori", "Setiap lokasi memori punya alamat agar data bisa ditemukan. Alamat bukan isi data."],
+    ["cpu", "CPU", "Komponen yang memproses instruksi dan data."],
+    ["calculator", "ALU", "Melakukan operasi aritmetika dan logika."],
+    ["sliders-horizontal", "Control Unit", "Mengatur dan mengendalikan jalannya instruksi."],
+    ["database", "Register", "Penyimpanan kecil dan cepat di dalam CPU untuk data sementara."],
+    ["workflow", "Input–Process–Output–Storage", "Alur dasar kerja komputer: masukkan, olah, tampilkan, simpan."],
+    ["repeat", "Fetch–Decode–Execute", "Siklus CPU: ambil instruksi, terjemahkan, lalu jalankan."],
+  ];
+  function renderRingkasan() {
+    $("ringkasan-grid").innerHTML = RINGKASAN.map((r, i) => `
+      <div class="card-s">
+        <div class="flex items-center gap-2">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-white"><i data-lucide="${r[0]}" class="h-5 w-5"></i></div>
+          <p class="text-sm font-semibold">${i + 1}. ${r[1]}</p>
+        </div>
+        <p class="mt-2 text-xs leading-relaxed text-[var(--text-soft)]">${r[2]}</p>
+      </div>`).join("");
+    icons();
+  }
+
+  /* ---------- 12. Glosarium ---------- */
+  const GLOSARIUM = [
+    ["Sistem Komputer", "Kumpulan komponen (hardware, software, brainware) yang bekerja sama mengolah data menjadi informasi."],
+    ["Hardware", "Perangkat keras komputer yang dapat dilihat dan disentuh."],
+    ["Software", "Program atau instruksi yang menjalankan komputer."],
+    ["Brainware", "Manusia yang menggunakan dan mengoperasikan komputer."],
+    ["Input", "Data atau perintah yang dimasukkan ke komputer, atau perangkat yang memasukkannya."],
+    ["Output", "Hasil pengolahan yang ditampilkan atau dikeluarkan komputer."],
+    ["Processing", "Tahap pengolahan data atau instruksi, dilakukan terutama oleh CPU."],
+    ["Storage", "Penyimpanan data secara tetap, seperti hard disk, SSD, dan flashdisk."],
+    ["Sistem Operasi", "Software sistem yang mengelola perangkat keras, file, memori, dan menjalankan aplikasi."],
+    ["CPU", "Central Processing Unit, komponen yang memproses instruksi dan data."],
+    ["ALU", "Arithmetic Logic Unit, bagian CPU untuk operasi aritmetika dan logika."],
+    ["Control Unit", "Bagian CPU yang mengatur dan mengendalikan jalannya instruksi."],
+    ["Register", "Penyimpanan kecil dan berkecepatan tinggi di dalam CPU untuk data atau instruksi sementara."],
+    ["RAM", "Random Access Memory, memori utama yang menyimpan data dan instruksi sementara yang sedang digunakan; isinya umumnya hilang saat listrik mati."],
+    ["ROM", "Read Only Memory, memori yang isinya bersifat tetap dan umumnya hanya dibaca, misalnya menyimpan program awal perangkat."],
+    ["Memory", "Tempat komputer menyimpan data dan instruksi yang diproses."],
+    ["Memory Address", "Alamat memori: nomor yang menandai lokasi penyimpanan di memori."],
+    ["Hexadecimal", "Sistem bilangan basis 16 dengan simbol 0–9 dan A–F."],
+    ["Decimal", "Sistem bilangan basis 10 dengan simbol 0–9."],
+    ["Binary", "Sistem bilangan basis 2 dengan simbol 0 dan 1."],
+    ["Fetch", "Tahap siklus CPU: mengambil instruksi."],
+    ["Decode", "Tahap siklus CPU: menerjemahkan instruksi."],
+    ["Execute", "Tahap siklus CPU: menjalankan instruksi."],
+  ];
+  function renderGlos(filter) {
+    const q = (filter || "").toLowerCase();
+    const list = GLOSARIUM.filter((g) => g[0].toLowerCase().includes(q) || g[1].toLowerCase().includes(q));
+    $("glos-list").innerHTML = list.length
+      ? list.map((g) => `<details class="acc"><summary>${g[0]}<span class="text-[var(--blue-600)]">+</span></summary><p>${g[1]}</p></details>`).join("")
+      : `<p class="text-sm text-[var(--text-soft)]">Istilah tidak ditemukan.</p>`;
+  }
+
+  /* ---------- 13. Refleksi & Checkpoint ---------- */
+  const REFLEKSI = [
+    "Apa yang dimaksud dengan sistem komputer?", "Apa perbedaan hardware dan software?",
+    "Mengapa komputer membutuhkan sistem operasi?", "Apa fungsi sistem bilangan heksadesimal?",
+    "Mengapa memori komputer memiliki alamat?", "Apa fungsi CPU dalam komputer?",
+    "Apa perbedaan ALU dan Control Unit?", "Bagian materi apa yang paling menarik untuk dipelajari?",
+    "Materi mana yang masih membuatmu bingung?",
+  ];
+  const CHECKPOINT = [
+    "Saya memahami pengertian sistem komputer.", "Saya dapat membedakan hardware, software, dan brainware.",
+    "Saya mengenali perangkat input, processing, output, dan storage.", "Saya memahami fungsi sistem operasi.",
+    "Saya memahami bilangan heksadesimal.", "Saya dapat melakukan konversi desimal ke heksadesimal.",
+    "Saya memahami pengalamatan memori.", "Saya memahami fungsi CPU.",
+    "Saya dapat menjelaskan fungsi ALU, CU, dan Register.", "Saya memahami cara kerja dasar sistem komputer.",
+  ];
+  function renderRefleksi() {
+    $("refleksi-list").innerHTML = REFLEKSI.map((r, i) => `<div><label class="text-sm font-semibold">${i + 1}. ${r}</label><textarea class="field mt-1" rows="3" data-persist="ref-${i}" placeholder="Tulis jawabanmu di sini"></textarea></div>`).join("");
+    $("cp-list").innerHTML = CHECKPOINT.map((c, i) => `<label class="flex items-start gap-2 text-sm"><input type="checkbox" class="mt-1" data-persist="cp-${i}" data-onchange="updateCp" /><span>${c}</span></label>`).join("");
+  }
+  function updateCp() {
+    const all = document.querySelectorAll('[data-persist^="cp-"]');
+    const n = Array.from(all).filter((x) => x.checked).length;
+    const pct = Math.round((n / all.length) * 100);
+    $("cp-label").textContent = pct + "%";
+    $("cp-fill").style.width = pct + "%";
+  }
+
+  /* ---------- Persist (simpan jawaban otomatis) ---------- */
+  function initPersist() {
+    const store = loadJSON(PKEY, {});
+    document.querySelectorAll("[data-persist]").forEach((el) => {
+      const k = el.dataset.persist;
+      if (el.type === "checkbox") el.checked = !!store[k];
+      else if (store[k] !== undefined) el.value = store[k];
+      const ev = el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input";
+      el.addEventListener(ev, () => {
+        const s = loadJSON(PKEY, {});
+        s[k] = el.type === "checkbox" ? el.checked : el.value;
+        saveJSON(PKEY, s);
+        const fn = el.dataset.onchange;
+        if (fn && typeof window[fn] === "function") window[fn]();
+      });
+    });
+    updateP1(); updateProj(); updateCp();
+  }
+
+  /* ---------- Tabs & progres materi ---------- */
+  function setActiveTab(id) {
+    document.querySelectorAll(".section-panel").forEach((s) => s.classList.toggle("active", s.id === "section-" + id));
+    document.querySelectorAll(".tab-pill").forEach((t) => t.classList.toggle("active", t.dataset.tab === String(id)));
+    window.scrollTo({ top: $("tab-bar").offsetTop - 90, behavior: "smooth" });
+  }
+  function updateMateriProgress() {
+    const done = loadJSON(STORE_KEY, {});
+    let count = 0;
+    for (let i = 1; i <= TOTAL_MATERI; i++) if (done[i]) count++;
+    $("materi-progress-label").textContent = `${count} / ${TOTAL_MATERI}`;
+    $("materi-progress-fill").style.width = `${(count / TOTAL_MATERI) * 100}%`;
+    for (let i = 1; i <= TOTAL_MATERI; i++) {
+      const dot = document.querySelector(`[data-dot="${i}"]`);
+      if (dot) dot.classList.toggle("hidden", !done[i]);
+      const btn = document.querySelector(`.mark-done[data-section="${i}"]`);
+      if (btn) {
+        btn.querySelector("span").textContent = done[i] ? "Sudah Dipelajari" : "Tandai Selesai";
+        btn.querySelector("i, svg").setAttribute("data-lucide", done[i] ? "check-check" : "check");
+      }
+    }
+    icons();
+  }
+
+  function init() {
+    setActiveTab(1);
+    icons();
+    if (window.AOS) AOS.init({ duration: 600, once: true, offset: 40 });
+
+    const steps = [
+      ["renderRoadmap", renderRoadmap],
+      ["renderPc", renderPc],
+      ["renderKomp", renderKomp],
+      ["renderSort", renderSort],
+      ["renderHw", renderHw],
+      ["tebak", () => makeStepQuiz("tebak-root", buildTebak())],
+      ["renderOsFn", renderOsFn],
+      ["osGame", () => makeStepQuiz("os-game", buildOsGame())],
+      ["renderHexTable", renderHexTable],
+      ["setupCalc", setupCalc],
+      ["latihanHex", () => makeInputPractice("latihan-hex", LATIHAN_HEX, "lat-")],
+      ["renderMem", renderMem],
+      ["renderCpu", renderCpu],
+      ["renderFlow", () => { flowOrder = shuffle([0, 1, 2, 3]); renderFlow(); }],
+      ["renderFde", renderFde],
+      ["renderPraktik", renderPraktik],
+      ["praktik3", () => makeInputPractice("p3-list", PRAKTIK3, "p3-")],
+      ["renderQuiz", renderQuiz],
+      ["renderRingkasan", renderRingkasan],
+      ["renderGlos", () => renderGlos("")],
+      ["renderRefleksi", renderRefleksi],
+      ["initPersist", initPersist],
+      ["updateMateriProgress", updateMateriProgress],
+    ];
+    steps.forEach(([name, fn]) => {
+      try { fn(); } catch (err) { console.error(`[Bab 4] Gagal menjalankan ${name}():`, err); }
+    });
+
+    document.querySelectorAll(".tab-pill[data-tab]").forEach((t) => t.addEventListener("click", () => setActiveTab(t.dataset.tab)));
+    document.querySelectorAll(".next-section").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.next)));
+
+    $("sort-reset").addEventListener("click", () => {
+      sortSel = null; sortPlaced = {};
+      $("sort-feedback").className = "fb text-[var(--text-soft)]";
+      $("sort-feedback").textContent = "Pilih sebuah item terlebih dahulu.";
+      renderSort();
+    });
+
+    $("fde-start").addEventListener("click", () => { if (fdeStep === 0) { fdeStep = 1; renderFde(); } });
+    $("fde-next").addEventListener("click", () => { if (fdeStep > 0 && fdeStep < FDE.length - 1) { fdeStep++; renderFde(); } });
+    $("fde-reset").addEventListener("click", () => { fdeStep = 0; renderFde(); });
+
+    $("glos-search").addEventListener("input", (e) => renderGlos(e.target.value));
+
+    document.querySelectorAll(".mark-done").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const s = btn.dataset.section;
+        const done = loadJSON(STORE_KEY, {});
+        done[s] = !done[s];
+        saveJSON(STORE_KEY, done);
+        updateMateriProgress();
+        showToast(done[s] ? "Materi ditandai selesai ✅" : "Tanda selesai dihapus");
+      });
+    });
+
+    $("quiz-submit").addEventListener("click", submitQuiz);
+    $("quiz-reset").addEventListener("click", resetQuiz);
+
+    icons();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+  </script>
+<script src="../../assets/js/master.js"></script>
+</body>
+</html>

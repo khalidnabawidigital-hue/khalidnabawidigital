@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="../../assets/js/tema.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<title>Bab 3: Teknologi Informasi dan Komunikasi — Materi Lengkap</title>
+<meta name="description" content="Materi interaktif lengkap Bab 3 — Teknologi Informasi dan Komunikasi (Aplikasi Perkantoran, Fitur Aplikasi, Pengolah Kata, Laporan Digital, Ringkasan Konten Digital, Laboratorium Virtual), Informatika Kelas VIII" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { darkMode: "class", theme: { extend: { fontFamily: { poppins: ["Poppins", "sans-serif"] } } } };
+</script>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
+
+<link rel="stylesheet" href="style.css" />
+
+<style>
+  /* ---------- Flip cards ---------- */
+  .flip-card { perspective: 1200px; height: 100%; cursor: pointer; }
+  .flip-inner {
+    position: relative; width: 100%; height: 100%; min-height: 168px;
+    transition: transform .6s cubic-bezier(.2,.9,.25,1); transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    border-radius: 1rem; padding: 1.1rem; display: flex; flex-direction: column;
+  }
+  .flip-front { background: var(--surface); border: 1px solid var(--border); }
+  .flip-back {
+    transform: rotateY(180deg); color: #fff; justify-content: center;
+    background: linear-gradient(135deg, var(--blue-700), var(--blue-600) 55%, var(--sky-400));
+  }
+
+  /* ---------- Sliders ---------- */
+  input[type="range"] { accent-color: var(--blue-600); }
+
+  /* ---------- Quiz options ---------- */
+  .quiz-opt {
+    display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left;
+    border: 1px solid var(--border); background: var(--surface); border-radius: .9rem;
+    padding: .7rem .9rem; font-size: .85rem; transition: all .2s ease; cursor: pointer;
+  }
+  .quiz-opt:hover { transform: translateX(3px); }
+  .quiz-opt.selected { border-color: var(--blue-600); background: rgba(47,107,240,.12); }
+  .quiz-opt.correct { border-color: var(--success); background: var(--success-bg); color: #15803d; }
+  html.dark .quiz-opt.correct { color: var(--success); }
+  .quiz-opt.wrong { border-color: #ef4444; background: rgba(239,68,68,.14); color: #b91c1c; }
+  html.dark .quiz-opt.wrong { color: #f87171; }
+  .quiz-opt[disabled], .quiz-opt.locked { cursor: default; }
+
+  .term-btn.active { color: var(--blue-600); background: rgba(47,107,240,.14); border-color: transparent; }
+  html.dark .term-btn.active { color: var(--sky-300); background: rgba(87,199,255,.14); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    opacity: 0; pointer-events: none; transition: all .3s ease; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- Format demo (pengolah kata) ---------- */
+  .format-btn.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--blue-700), var(--blue-600) 55%, var(--sky-400)); }
+  #format-preview.fmt-bold { font-weight: 700; }
+  #format-preview.fmt-italic { font-style: italic; }
+  #format-preview.fmt-underline { text-decoration: underline; }
+  #format-preview.fmt-center { text-align: center; }
+
+  /* ---------- Stack / Queue visual ---------- */
+  .ds-slot {
+    display: flex; align-items: center; justify-content: center;
+    min-width: 44px; height: 40px; border-radius: .6rem; font-size: .8rem; font-weight: 600;
+    border: 1.5px solid var(--border); background: var(--surface); padding: 0 .5rem;
+  }
+  .ds-slot.top {
+    border-color: var(--blue-600); color: var(--blue-600); background: rgba(47,107,240,.1);
+  }
+</style>
+<link rel="stylesheet" href="../../assets/css/master.css">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body class="kb kb-tik8 font-poppins antialiased">
+
+  
+
+  <main class="mx-auto max-w-5xl px-5 pb-24 pt-10 md:px-8">
+
+    <!-- ==== Hero ==== -->
+    <section class="glass-strong rounded-3xl p-6 md:p-10" data-aos="fade-up">
+      <div class="flex items-start gap-5">
+        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-white">
+          <i data-lucide="laptop" class="h-7 w-7"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-soft)]">Bab 3 • Materi Lengkap Interaktif</p>
+          <h1 class="mt-1 text-2xl font-bold md:text-3xl">Teknologi Informasi dan Komunikasi</h1>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+            Peserta didik mampu menggunakan <strong class="text-[var(--text)]">aplikasi digital</strong> secara efektif untuk membuat
+            <strong class="text-[var(--text)]">dokumen</strong>, <strong class="text-[var(--text)]">laporan</strong>, serta memanfaatkan
+            <strong class="text-[var(--text)]">laboratorium virtual</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-2">
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="list-checks" class="h-3.5 w-3.5"></i>Aplikasi Perkantoran</span>
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="list-checks" class="h-3.5 w-3.5"></i>Fitur Aplikasi</span>
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="list-checks" class="h-3.5 w-3.5"></i>Pengolah Kata</span>
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="list-checks" class="h-3.5 w-3.5"></i>Laporan Digital</span>
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="list-checks" class="h-3.5 w-3.5"></i>Ringkasan Konten Digital</span>
+        <span class="badge glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"><i data-lucide="list-checks" class="h-3.5 w-3.5"></i>Laboratorium Virtual</span>
+      </div>
+
+      <div class="mt-8">
+        <div class="flex items-center justify-between text-xs font-medium text-[var(--text-soft)]">
+          <span class="flex items-center gap-1.5"><i data-lucide="flag" class="h-3.5 w-3.5"></i>Progres Materi Dipelajari</span>
+          <span id="materi-progress-label">0 / 6</span>
+        </div>
+        <div class="mt-2 progress-track">
+          <div id="materi-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==== Tabs ==== -->
+    <div class="scrollbar-thin sticky top-[70px] z-40 mt-8 flex gap-2 overflow-x-auto pb-2" id="tab-bar" data-aos="fade-up">
+      <button class="tab-pill" data-tab="1"><i data-lucide="briefcase" class="h-3.5 w-3.5"></i>1. Aplikasi Perkantoran<span class="done-dot hidden" data-dot="1"></span></button>
+      <button class="tab-pill" data-tab="2"><i data-lucide="sliders-horizontal" class="h-3.5 w-3.5"></i>2. Fitur Aplikasi<span class="done-dot hidden" data-dot="2"></span></button>
+      <button class="tab-pill" data-tab="3"><i data-lucide="file-text" class="h-3.5 w-3.5"></i>3. Pengolah Kata<span class="done-dot hidden" data-dot="3"></span></button>
+      <button class="tab-pill" data-tab="4"><i data-lucide="clipboard-list" class="h-3.5 w-3.5"></i>4. Laporan Digital<span class="done-dot hidden" data-dot="4"></span></button>
+      <button class="tab-pill" data-tab="5"><i data-lucide="scissors" class="h-3.5 w-3.5"></i>5. Ringkasan Konten Digital<span class="done-dot hidden" data-dot="5"></span></button>
+      <button class="tab-pill" data-tab="6"><i data-lucide="flask-conical" class="h-3.5 w-3.5"></i>6. Laboratorium Virtual<span class="done-dot hidden" data-dot="6"></span></button>
+      <button class="tab-pill" data-tab="7"><i data-lucide="pencil-line" class="h-3.5 w-3.5"></i>Uji Pemahaman</button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 1 — APLIKASI PERKANTORAN -->
+    <!-- ============================================================ -->
+    <section id="section-1" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="briefcase" class="h-5 w-5 text-[var(--blue-600)]"></i>Aplikasi Perkantoran</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="1">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Aplikasi perkantoran (office application)</strong> adalah kumpulan program yang dirancang
+          untuk membantu pekerjaan sehari-hari di kantor, sekolah, maupun rumah — mulai dari menulis dokumen, mengolah
+          data angka, hingga membuat bahan presentasi. Aplikasi perkantoran menjadi salah satu bentuk pemanfaatan
+          Teknologi Informasi dan Komunikasi (TIK) yang paling sering digunakan.
+        </p>
+
+        <p class="mt-3 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          Pada Bab 3 ini, penggunaan aplikasi digital akan dipraktikkan lewat beberapa topik: mengenal
+          <strong class="text-[var(--text)]">fitur aplikasi</strong>, memanfaatkan <strong class="text-[var(--text)]">pengolah kata</strong>
+          untuk menyusun dokumen, membuat <strong class="text-[var(--text)]">laporan digital</strong>, menyusun
+          <strong class="text-[var(--text)]">ringkasan konten digital</strong>, hingga memanfaatkan
+          <strong class="text-[var(--text)]">laboratorium virtual</strong> untuk bereksperimen. Sebelum itu, mari mengenal
+          empat jenis aplikasi perkantoran yang paling umum digunakan.
+        </p>
+
+        <div id="office-grid" class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4"></div>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          Aplikasi perkantoran membantu kita bekerja lebih cepat, rapi, dan efisien. Memilih aplikasi yang tepat sesuai
+          kebutuhan — menulis, menghitung, atau presentasi — adalah langkah awal memanfaatkan TIK secara efektif.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="2">
+          Lanjut: Fitur Aplikasi <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2 — FITUR APLIKASI -->
+    <!-- ============================================================ -->
+    <section id="section-2" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="sliders-horizontal" class="h-5 w-5 text-[var(--blue-600)]"></i>Fitur Aplikasi</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="2">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Fitur</strong> adalah kemampuan atau alat bantu yang disediakan oleh sebuah
+          aplikasi agar penggunanya bisa bekerja lebih mudah dan efisien. Hampir semua aplikasi perkantoran modern —
+          baik untuk menulis, mengolah angka, maupun presentasi — memiliki sekumpulan fitur dasar yang mirip satu
+          sama lain, meskipun tampilannya bisa berbeda.
+        </p>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">
+            <i data-lucide="book-open" class="h-3.5 w-3.5"></i>Kenali Fitur Aplikasi
+          </p>
+          <div id="fitur-terms" class="flex flex-wrap gap-2"></div>
+          <div id="fitur-detail" class="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm leading-relaxed text-[var(--text-soft)]">
+            Klik salah satu fitur di atas untuk melihat penjelasannya.
+          </div>
+        </div>
+
+        <div class="mt-8 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="flex items-center gap-1.5 font-semibold text-[var(--text)]"><i data-lucide="info" class="h-4 w-4 text-[var(--blue-600)]"></i>Intinya</p>
+          Mengenal fitur-fitur dasar sebuah aplikasi membantu kita bekerja lebih cepat, karena kita tidak perlu
+          mengerjakan sesuatu secara manual jika aplikasi sudah menyediakan fitur untuk itu.
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="3">
+          Lanjut: Pengolah Kata <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3 — PENGOLAH KATA -->
+    <!-- ============================================================ -->
+    <section id="section-3" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="file-text" class="h-5 w-5 text-[var(--blue-600)]"></i>Pengolah Kata</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="3">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Aplikasi pengolah kata (word processor)</strong> adalah aplikasi yang digunakan
+          untuk membuat, menyunting, dan memformat dokumen berbasis teks, seperti surat, makalah, dan laporan. Contoh
+          aplikasi pengolah kata yang umum digunakan adalah Microsoft Word dan Google Docs.
+        </p>
+
+        <div class="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--text-soft)]">
+          <p class="font-semibold text-[var(--text)]">Istilah dasar pengolah kata:</p>
+          <ul class="mt-2 list-disc space-y-1 pl-5">
+            <li><strong class="text-[var(--text)]">Kursor</strong> — tanda berkedip yang menunjukkan posisi penulisan saat ini.</li>
+            <li><strong class="text-[var(--text)]">Margin</strong> — jarak antara tepi kertas dengan area penulisan teks.</li>
+            <li><strong class="text-[var(--text)]">Perataan Teks (Align)</strong> — pengaturan posisi teks: rata kiri, tengah, kanan, atau rata kiri-kanan.</li>
+          </ul>
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">
+            <i data-lucide="type" class="h-3.5 w-3.5"></i>Coba Sendiri: Format Teks
+          </p>
+          <p class="mb-4 text-xs text-[var(--text-soft)]">Klik tombol-tombol berikut untuk melihat perubahan format pada teks contoh di bawah.</p>
+          <div class="flex flex-wrap gap-2" id="format-picker">
+            <button class="format-btn glass rounded-full px-4 py-2 text-xs font-semibold" data-fmt="bold"><i data-lucide="bold" class="mr-1 inline h-3.5 w-3.5"></i>Bold</button>
+            <button class="format-btn glass rounded-full px-4 py-2 text-xs font-semibold" data-fmt="italic"><i data-lucide="italic" class="mr-1 inline h-3.5 w-3.5"></i>Italic</button>
+            <button class="format-btn glass rounded-full px-4 py-2 text-xs font-semibold" data-fmt="underline"><i data-lucide="underline" class="mr-1 inline h-3.5 w-3.5"></i>Underline</button>
+            <button class="format-btn glass rounded-full px-4 py-2 text-xs font-semibold" data-fmt="center"><i data-lucide="align-center" class="mr-1 inline h-3.5 w-3.5"></i>Rata Tengah</button>
+          </div>
+          <div class="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <p id="format-preview" class="text-sm leading-relaxed transition-all">Teknologi Informasi dan Komunikasi mempermudah kita membuat dokumen digital.</p>
+          </div>
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="4">
+          Lanjut: Laporan Digital <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4 — LAPORAN DIGITAL -->
+    <!-- ============================================================ -->
+    <section id="section-4" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="clipboard-list" class="h-5 w-5 text-[var(--blue-600)]"></i>Laporan Digital</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="4">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Laporan digital</strong> adalah dokumen laporan yang dibuat, disimpan, dan
+          dibagikan menggunakan aplikasi digital seperti pengolah kata. Menyusun laporan digital yang baik memerlukan
+          struktur yang jelas agar pembaca mudah memahami isinya.
+        </p>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">
+            <i data-lucide="shapes" class="h-3.5 w-3.5"></i>Bagian-bagian Laporan Digital
+          </p>
+          <div id="laporan-grid" class="grid grid-cols-2 gap-3 md:grid-cols-4"></div>
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">
+            <i data-lucide="search-code" class="h-3.5 w-3.5"></i>Coba Sendiri: Urutan Laporan
+          </p>
+          <p class="text-sm font-medium">Bagian laporan yang tepat berada setelah <em>Pendahuluan</em> adalah...</p>
+          <div id="laporan-trace" class="mt-3 flex flex-col gap-2"></div>
+          <div id="laporan-trace-result" class="mt-3 hidden rounded-xl p-3 text-sm font-medium"></div>
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="5">
+          Lanjut: Ringkasan Konten Digital <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5 — RINGKASAN KONTEN DIGITAL -->
+    <!-- ============================================================ -->
+    <section id="section-5" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="scissors" class="h-5 w-5 text-[var(--blue-600)]"></i>Ringkasan Konten Digital</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="5">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Meringkas konten digital</strong> adalah keterampilan mengambil inti atau
+          gagasan pokok dari sebuah artikel, video, atau dokumen digital, lalu menuliskannya kembali dengan lebih
+          singkat tanpa mengubah maknanya. Keterampilan ini penting agar kita bisa memahami banyak informasi secara
+          efisien.
+        </p>
+
+        <div id="ringkasan-grid" class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4"></div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">
+            <i data-lucide="search-code" class="h-3.5 w-3.5"></i>Coba Sendiri: Temukan Kalimat Utama
+          </p>
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--text-soft)]">
+            <p class="leading-relaxed">
+              "Sampah plastik membutuhkan waktu ratusan tahun untuk terurai secara alami. Salah satu cara mengatasinya
+              adalah dengan mengurangi penggunaan plastik sekali pakai. Kita bisa membawa tas belanja sendiri dan
+              menggunakan botol minum yang bisa dipakai ulang."
+            </p>
+          </div>
+          <p class="mt-4 text-sm font-medium">Manakah kalimat utama dari paragraf tersebut?</p>
+          <div id="ringkasan-trace" class="mt-3 flex flex-col gap-2"></div>
+          <div id="ringkasan-trace-result" class="mt-3 hidden rounded-xl p-3 text-sm font-medium"></div>
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="6">
+          Lanjut: Laboratorium Virtual <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6 — LABORATORIUM VIRTUAL -->
+    <!-- ============================================================ -->
+    <section id="section-6" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="flask-conical" class="h-5 w-5 text-[var(--blue-600)]"></i>Laboratorium Virtual</h2>
+          <button class="mark-done btn-gradient flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold" data-section="6">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i><span>Tandai Selesai</span>
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-[var(--text-soft)] md:text-base">
+          <strong class="text-[var(--text)]">Laboratorium virtual (virtual lab)</strong> adalah aplikasi atau situs web
+          yang memungkinkan kita melakukan simulasi percobaan sains secara digital, tanpa perlu alat dan bahan fisik
+          di laboratorium sungguhan. Laboratorium virtual sangat membantu ketika alat/bahan terbatas atau percobaan
+          berisiko tinggi jika dilakukan secara langsung.
+        </p>
+
+        <div id="lab-grid" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+
+        <div class="mt-8">
+          <p class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">
+            <i data-lucide="list-ordered" class="h-3.5 w-3.5"></i>Simulasi Langkah Eksperimen Virtual — FIFO
+          </p>
+          <p class="mb-3 text-xs text-[var(--text-soft)]">Langkah percobaan pada laboratorium virtual biasanya harus diikuti sesuai urutan: langkah yang pertama ditambahkan adalah yang pertama diselesaikan.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="lab-enqueue" class="btn-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"><i data-lucide="log-in" class="h-3.5 w-3.5"></i>Tambah Langkah</button>
+            <button id="lab-dequeue" class="glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"><i data-lucide="log-out" class="h-3.5 w-3.5"></i>Selesaikan Langkah</button>
+          </div>
+          <div id="lab-visual" class="mt-4 flex min-h-[60px] flex-wrap items-center gap-1.5 rounded-2xl border border-dashed border-[var(--border)] p-3"></div>
+        </div>
+
+        <button class="next-section btn-gradient mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold" data-next="7">
+          Lanjut: Uji Pemahaman <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7 — QUIZ -->
+    <!-- ============================================================ -->
+    <section id="section-7" class="section-panel mt-6" data-aos="fade-up">
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <h2 class="flex items-center gap-2 text-lg font-bold md:text-xl"><i data-lucide="pencil-line" class="h-5 w-5 text-[var(--blue-600)]"></i>Uji Pemahaman Bab 3</h2>
+        <p class="mt-2 text-sm text-[var(--text-soft)]">Jawab 6 pertanyaan berikut untuk menguji pemahamanmu tentang Bab 3.</p>
+
+        <div id="quiz-list" class="mt-6 flex flex-col gap-6"></div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button id="quiz-submit" class="btn-gradient inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold">
+            <i data-lucide="check-check" class="h-4 w-4"></i>Cek Jawaban
+          </button>
+          <button id="quiz-reset" class="glass hidden inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold">
+            <i data-lucide="rotate-ccw" class="h-4 w-4"></i>Ulangi Kuis
+          </button>
+        </div>
+
+        <div id="quiz-result" class="mt-6 hidden rounded-2xl p-5 text-center"></div>
+      </div>
+    </section>
+
+    <!-- ==== Navigasi bawah ==== -->
+    
+  </main>
+
+  <div id="toast" class="toast glass-strong rounded-full px-5 py-3 text-sm font-medium"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+  <script>
+  /* =========================================================================
+     Bab 3 — Teknologi Informasi dan Komunikasi — Materi Lengkap Interaktif
+     ========================================================================= */
+  const STORE_KEY = "informatika8_bab3_materi";
+
+  function loadJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
+  }
+  function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  /* ---------- 1. Aplikasi Perkantoran (flip cards) ---------- */
+  const OFFICE_APPS = [
+    { icon: "file-text", judul: "Pengolah Kata", desc: "Aplikasi untuk membuat dan menyunting dokumen berupa teks, seperti surat, laporan, dan makalah. Contoh: Microsoft Word, Google Docs." },
+    { icon: "table", judul: "Pengolah Angka", desc: "Aplikasi untuk mengolah data berupa angka dalam bentuk tabel, melakukan perhitungan dengan rumus, dan membuat grafik. Contoh: Microsoft Excel, Google Sheets." },
+    { icon: "presentation", judul: "Aplikasi Presentasi", desc: "Aplikasi untuk menyusun slide berisi teks, gambar, dan media lain guna menyampaikan informasi secara visual. Contoh: Microsoft PowerPoint, Google Slides." },
+    { icon: "cloud", judul: "Aplikasi Kolaborasi & Cloud", desc: "Aplikasi yang memungkinkan beberapa orang mengerjakan dokumen yang sama secara bersamaan dan menyimpan file di internet (cloud). Contoh: Google Workspace, Microsoft 365." },
+  ];
+
+  function renderOfficeApps() {
+    const grid = document.getElementById("office-grid");
+    grid.innerHTML = OFFICE_APPS.map((e, i) => `
+      <div class="flip-card" data-flip="${i}">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-white">
+              <i data-lucide="${e.icon}" class="h-4.5 w-4.5"></i>
+            </div>
+            <p class="mt-3 text-sm font-semibold leading-snug">${e.judul}</p>
+            <p class="mt-auto pt-2 text-[11px] text-[var(--text-soft)]">Klik untuk detail →</p>
+          </div>
+          <div class="flip-back">
+            <p class="text-xs leading-relaxed">${e.desc}</p>
+          </div>
+        </div>
+      </div>
+    `).join("");
+    grid.querySelectorAll(".flip-card").forEach((card) => {
+      card.addEventListener("click", () => card.classList.toggle("flipped"));
+    });
+    if (window.lucide) lucide.createIcons();
+  }
+
+  /* ---------- 2. Fitur Aplikasi (term buttons) ---------- */
+  const FITUR_TERMS = [
+    { term: "Format Teks", desc: "Fitur untuk mengatur tampilan huruf: tebal, miring, garis bawah, jenis, ukuran, dan warna huruf agar dokumen mudah dibaca dan rapi." },
+    { term: "Tabel & Grafik", desc: "Fitur untuk menyusun data dalam bentuk tabel atau menampilkannya sebagai grafik agar lebih mudah dipahami." },
+    { term: "Rumus & Fungsi", desc: "Fitur pada aplikasi pengolah angka untuk melakukan perhitungan otomatis, misalnya penjumlahan, rata-rata, atau pencarian nilai maksimum." },
+    { term: "Kolaborasi Real-time", desc: "Fitur yang memungkinkan beberapa pengguna menyunting dokumen yang sama secara bersamaan dan melihat perubahan secara langsung." },
+    { term: "Simpan Otomatis & Cloud", desc: "Fitur yang menyimpan dokumen secara otomatis ke penyimpanan awan (cloud) sehingga data tidak hilang dan bisa diakses dari perangkat lain." },
+    { term: "Ekspor & Bagikan", desc: "Fitur untuk mengubah dokumen ke format lain (misalnya PDF) atau membagikannya kepada orang lain melalui tautan." },
+  ];
+
+  function renderFiturTerms() {
+    const wrap = document.getElementById("fitur-terms");
+    wrap.innerHTML = FITUR_TERMS.map((t, i) => `<button class="term-btn tab-pill" data-term="${i}">${t.term}</button>`).join("");
+    wrap.querySelectorAll(".term-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        wrap.querySelectorAll(".term-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = FITUR_TERMS[+btn.dataset.term];
+        document.getElementById("fitur-detail").innerHTML = `<p class="font-semibold text-[var(--text)] mb-1">${t.term}</p>${t.desc}`;
+      });
+    });
+  }
+
+  /* ---------- 3. Pengolah Kata (format demo) ---------- */
+  const formatState = { bold: false, italic: false, underline: false, center: false };
+
+  function renderFormatPicker() {
+    document.querySelectorAll(".format-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.fmt;
+        formatState[key] = !formatState[key];
+        btn.classList.toggle("active", formatState[key]);
+        applyFormatPreview();
+      });
+    });
+  }
+
+  function applyFormatPreview() {
+    const el = document.getElementById("format-preview");
+    el.classList.toggle("fmt-bold", formatState.bold);
+    el.classList.toggle("fmt-italic", formatState.italic);
+    el.classList.toggle("fmt-underline", formatState.underline);
+    el.classList.toggle("fmt-center", formatState.center);
+  }
+
+  /* ---------- 4. Laporan Digital (bagian laporan + tebak urutan) ---------- */
+  const LAPORAN_BAGIAN = [
+    { icon: "heading", nama: "Judul", desc: "Bagian paling atas yang menjelaskan secara singkat topik laporan." },
+    { icon: "book-open-text", nama: "Pendahuluan", desc: "Bagian yang menjelaskan latar belakang dan tujuan penulisan laporan." },
+    { icon: "file-search", nama: "Isi / Pembahasan", desc: "Bagian utama yang berisi uraian data, hasil, dan pembahasan laporan." },
+    { icon: "flag", nama: "Penutup / Kesimpulan", desc: "Bagian akhir yang merangkum hasil laporan secara singkat dan jelas." },
+  ];
+
+  function renderLaporanGrid() {
+    const grid = document.getElementById("laporan-grid");
+    grid.innerHTML = LAPORAN_BAGIAN.map((s) => `
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center">
+        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-white">
+          <i data-lucide="${s.icon}" class="h-5 w-5"></i>
+        </div>
+        <p class="mt-2 text-xs font-semibold">${s.nama}</p>
+        <p class="mt-1 text-[11px] leading-snug text-[var(--text-soft)]">${s.desc}</p>
+      </div>
+    `).join("");
+    if (window.lucide) lucide.createIcons();
+  }
+
+  const LAPORAN_TRACE_OPTS = ["Daftar Pustaka", "Isi / Pembahasan", "Judul", "Penutup / Kesimpulan"];
+  const LAPORAN_TRACE_CORRECT = 1; // "Isi / Pembahasan"
+
+  function renderLaporanTrace() {
+    const wrap = document.getElementById("laporan-trace");
+    wrap.innerHTML = LAPORAN_TRACE_OPTS.map((opt, i) => `
+      <button class="quiz-opt" data-o="${i}">
+        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[10px] font-bold">${String.fromCharCode(65 + i)}</span>
+        <span>${opt}</span>
+      </button>
+    `).join("");
+    wrap.querySelectorAll(".quiz-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("locked")) return;
+        wrap.querySelectorAll(".quiz-opt").forEach((b) => {
+          b.classList.add("locked");
+          const oi = +b.dataset.o;
+          if (oi === LAPORAN_TRACE_CORRECT) b.classList.add("correct");
+          else if (b === btn) b.classList.add("wrong");
+        });
+        const result = document.getElementById("laporan-trace-result");
+        result.classList.remove("hidden");
+        const benar = +btn.dataset.o === LAPORAN_TRACE_CORRECT;
+        result.style.background = "var(--surface)";
+        result.style.border = "1px solid var(--border)";
+        result.textContent = benar
+          ? "Benar! Setelah Pendahuluan, laporan dilanjutkan dengan Isi/Pembahasan sebelum Penutup. ✅"
+          : "Belum tepat. Urutan laporan yang umum: Judul → Pendahuluan → Isi/Pembahasan → Penutup/Kesimpulan.";
+      });
+    });
+  }
+
+  /* ---------- 5. Ringkasan Konten Digital (flip cards + tebak kalimat utama) ---------- */
+  const RINGKASAN_STEPS = [
+    { icon: "book-open", judul: "Membaca Keseluruhan", desc: "Membaca seluruh konten terlebih dahulu secara menyeluruh untuk memahami topik dan maksud utamanya." },
+    { icon: "highlighter", judul: "Menandai Ide Pokok", desc: "Menandai atau mencatat kalimat maupun gagasan penting yang menjadi inti dari konten tersebut." },
+    { icon: "pencil-line", judul: "Menulis Ulang", desc: "Menuliskan kembali ide pokok yang sudah ditandai menggunakan bahasa sendiri, tanpa mengubah maknanya." },
+    { icon: "check-check", judul: "Menyunting Ringkasan", desc: "Memeriksa kembali ringkasan yang dibuat agar singkat, jelas, dan tetap sesuai dengan isi aslinya." },
+  ];
+
+  function renderRingkasanGrid() {
+    const grid = document.getElementById("ringkasan-grid");
+    grid.innerHTML = RINGKASAN_STEPS.map((e, i) => `
+      <div class="flip-card" data-flip-r="${i}">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-white">
+              <i data-lucide="${e.icon}" class="h-4.5 w-4.5"></i>
+            </div>
+            <p class="mt-3 text-sm font-semibold leading-snug">${e.judul}</p>
+            <p class="mt-auto pt-2 text-[11px] text-[var(--text-soft)]">Klik untuk detail →</p>
+          </div>
+          <div class="flip-back">
+            <p class="text-xs leading-relaxed">${e.desc}</p>
+          </div>
+        </div>
+      </div>
+    `).join("");
+    grid.querySelectorAll(".flip-card").forEach((card) => {
+      card.addEventListener("click", () => card.classList.toggle("flipped"));
+    });
+    if (window.lucide) lucide.createIcons();
+  }
+
+  const RINGKASAN_TRACE_OPTS = [
+    "Sampah plastik membutuhkan waktu ratusan tahun untuk terurai secara alami.",
+    "Salah satu cara mengatasinya adalah dengan mengurangi penggunaan plastik sekali pakai.",
+    "Kita bisa membawa tas belanja sendiri.",
+    "Kita bisa menggunakan botol minum yang bisa dipakai ulang.",
+  ];
+  const RINGKASAN_TRACE_CORRECT = 0;
+
+  function renderRingkasanTrace() {
+    const wrap = document.getElementById("ringkasan-trace");
+    wrap.innerHTML = RINGKASAN_TRACE_OPTS.map((opt, i) => `
+      <button class="quiz-opt" data-o="${i}">
+        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[10px] font-bold">${String.fromCharCode(65 + i)}</span>
+        <span>${opt}</span>
+      </button>
+    `).join("");
+    wrap.querySelectorAll(".quiz-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("locked")) return;
+        wrap.querySelectorAll(".quiz-opt").forEach((b) => {
+          b.classList.add("locked");
+          const oi = +b.dataset.o;
+          if (oi === RINGKASAN_TRACE_CORRECT) b.classList.add("correct");
+          else if (b === btn) b.classList.add("wrong");
+        });
+        const result = document.getElementById("ringkasan-trace-result");
+        result.classList.remove("hidden");
+        const benar = +btn.dataset.o === RINGKASAN_TRACE_CORRECT;
+        result.style.background = "var(--surface)";
+        result.style.border = "1px solid var(--border)";
+        result.textContent = benar
+          ? "Benar! Kalimat pertama menjadi ide pokok, kalimat-kalimat lain adalah penjelas pendukung. ✅"
+          : "Belum tepat. Kalimat utama biasanya berisi gagasan paling umum, sedangkan kalimat lain menjelaskan detailnya.";
+      });
+    });
+  }
+
+  /* ---------- 6. Laboratorium Virtual (flip cards + queue simulator) ---------- */
+  const LAB_TYPES = [
+    { icon: "atom", judul: "Simulasi Fisika", desc: "Percobaan konsep fisika seperti gerak, gaya, listrik, dan cahaya yang dilakukan secara digital, misalnya melalui PhET Simulations." },
+    { icon: "flask-round", judul: "Simulasi Kimia", desc: "Percobaan reaksi kimia secara virtual tanpa perlu bahan kimia sungguhan, sehingga lebih aman untuk dicoba." },
+    { icon: "leaf", judul: "Simulasi Biologi", desc: "Percobaan pengamatan makhluk hidup atau proses biologis, misalnya bedah virtual atau simulasi ekosistem." },
+    { icon: "cpu", judul: "Simulasi Coding & Robotika", desc: "Simulasi pemrograman atau robotika secara virtual untuk berlatih logika komputasional tanpa perangkat fisik." },
+  ];
+
+  function renderLabGrid() {
+    const grid = document.getElementById("lab-grid");
+    grid.innerHTML = LAB_TYPES.map((s, i) => `
+      <div class="flip-card" data-flip-l="${i}">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--blue-600)] to-[var(--sky-400)] text-white">
+              <i data-lucide="${s.icon}" class="h-4.5 w-4.5"></i>
+            </div>
+            <p class="mt-3 text-sm font-semibold leading-snug">${s.judul}</p>
+            <p class="mt-auto pt-2 text-[11px] text-[var(--text-soft)]">Klik untuk detail →</p>
+          </div>
+          <div class="flip-back">
+            <p class="text-xs leading-relaxed">${s.desc}</p>
+          </div>
+        </div>
+      </div>
+    `).join("");
+    grid.querySelectorAll(".flip-card").forEach((card) => {
+      card.addEventListener("click", () => card.classList.toggle("flipped"));
+    });
+    if (window.lucide) lucide.createIcons();
+  }
+
+  let labQueueData = [1, 2, 3];
+  let labQueueCounter = 4;
+
+  function renderLabQueue() {
+    const wrap = document.getElementById("lab-visual");
+    if (labQueueData.length === 0) {
+      wrap.innerHTML = `<p class="text-xs text-[var(--text-soft)]">Belum ada langkah. Klik Tambah Langkah untuk memulai.</p>`;
+      return;
+    }
+    wrap.innerHTML = labQueueData.map((v, i) => `<div class="ds-slot ${i === 0 ? "top" : ""}">Langkah ${v}${i === 0 ? " ← sedang berjalan" : ""}</div>`).join("");
+  }
+
+  /* ---------- 7. Kuis ---------- */
+  const QUIZ = [
+    { q: "Aplikasi yang digunakan untuk mengolah data angka dan membuat perhitungan otomatis adalah...", opts: ["Pengolah kata", "Pengolah angka (spreadsheet)", "Aplikasi presentasi", "Browser"], correct: 1 },
+    { q: "Fitur yang memungkinkan beberapa orang menyunting dokumen yang sama secara bersamaan disebut...", opts: ["Ekspor PDF", "Simpan otomatis", "Kolaborasi real-time", "Format teks"], correct: 2 },
+    { q: "Tanda berkedip yang menunjukkan posisi penulisan saat ini pada aplikasi pengolah kata disebut...", opts: ["Margin", "Kursor", "Toolbar", "Ribbon"], correct: 1 },
+    { q: "Urutan bagian laporan digital yang umum dan tepat adalah...", opts: ["Isi → Judul → Pendahuluan → Penutup", "Judul → Pendahuluan → Isi/Pembahasan → Penutup", "Penutup → Isi → Judul → Pendahuluan", "Pendahuluan → Judul → Penutup → Isi"], correct: 1 },
+    { q: "Langkah pertama yang sebaiknya dilakukan saat membuat ringkasan konten digital adalah...", opts: ["Menulis ulang dengan bahasa sendiri", "Menyunting ringkasan", "Membaca keseluruhan konten", "Menandai ide pokok"], correct: 2 },
+    { q: "Laboratorium virtual bermanfaat terutama karena...", opts: ["Menggantikan seluruh kegiatan belajar di kelas", "Memungkinkan simulasi percobaan tanpa alat/bahan fisik", "Hanya bisa digunakan oleh guru", "Tidak memerlukan perangkat digital sama sekali"], correct: 1 },
+  ];
+
+  let quizAnswers = {};
+
+  function renderQuiz() {
+    const wrap = document.getElementById("quiz-list");
+    wrap.innerHTML = QUIZ.map((item, qi) => `
+      <div>
+        <p class="mb-3 text-sm font-semibold">${qi + 1}. ${item.q}</p>
+        <div class="flex flex-col gap-2" data-quiz-group="${qi}">
+          ${item.opts.map((opt, oi) => `
+            <button class="quiz-opt" data-q="${qi}" data-o="${oi}">
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[10px] font-bold">${String.fromCharCode(65 + oi)}</span>
+              <span>${opt}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    wrap.querySelectorAll(".quiz-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("locked")) return;
+        const qi = btn.dataset.q;
+        quizAnswers[qi] = +btn.dataset.o;
+        wrap.querySelectorAll(`[data-q="${qi}"]`).forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      });
+    });
+  }
+
+  function submitQuiz() {
+    if (Object.keys(quizAnswers).length < QUIZ.length) {
+      showToast("Jawab semua pertanyaan dulu, yuk!");
+      return;
+    }
+    let score = 0;
+    QUIZ.forEach((item, qi) => {
+      const buttons = document.querySelectorAll(`[data-q="${qi}"]`);
+      buttons.forEach((b) => {
+        b.classList.add("locked");
+        const oi = +b.dataset.o;
+        if (oi === item.correct) b.classList.add("correct");
+        else if (oi === quizAnswers[qi]) b.classList.add("wrong");
+      });
+      if (quizAnswers[qi] === item.correct) score++;
+    });
+
+    const percent = Math.round((score / QUIZ.length) * 100);
+    let msg = "Terus berlatih, ya! 💪";
+    if (percent >= 80) msg = "Luar biasa! Kamu sudah sangat memahami Bab 3. 🎉";
+    else if (percent >= 60) msg = "Bagus! Sedikit lagi menuju pemahaman penuh. 👍";
+
+    const result = document.getElementById("quiz-result");
+    result.classList.remove("hidden");
+    result.style.background = "var(--surface)";
+    result.style.border = "1px solid var(--border)";
+    result.innerHTML = `
+      <p class="text-3xl font-extrabold text-gradient">${score}/${QUIZ.length}</p>
+      <p class="mt-1 text-sm text-[var(--text-soft)]">Skor kamu: ${percent}%</p>
+      <p class="mt-2 text-sm font-medium">${msg}</p>
+    `;
+
+    document.getElementById("quiz-submit").classList.add("hidden");
+    document.getElementById("quiz-reset").classList.remove("hidden");
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function resetQuiz() {
+    quizAnswers = {};
+    document.getElementById("quiz-result").classList.add("hidden");
+    document.getElementById("quiz-submit").classList.remove("hidden");
+    document.getElementById("quiz-reset").classList.add("hidden");
+    renderQuiz();
+    if (window.lucide) lucide.createIcons();
+  }
+
+  /* ---------- Tabs & progres materi ---------- */
+  function setActiveTab(id) {
+    document.querySelectorAll(".section-panel").forEach((s) => s.classList.toggle("active", s.id === "section-" + id));
+    document.querySelectorAll(".tab-pill").forEach((t) => t.classList.toggle("active", t.dataset.tab === String(id)));
+    window.scrollTo({ top: document.getElementById("tab-bar").offsetTop - 90, behavior: "smooth" });
+  }
+
+  function updateMateriProgress() {
+    const done = loadJSON(STORE_KEY, {});
+    const total = 6;
+    const count = [1, 2, 3, 4, 5, 6].filter((i) => done[i]).length;
+    document.getElementById("materi-progress-label").textContent = `${count} / ${total}`;
+    document.getElementById("materi-progress-fill").style.width = `${(count / total) * 100}%`;
+    [1, 2, 3, 4, 5, 6].forEach((i) => {
+      const dot = document.querySelector(`[data-dot="${i}"]`);
+      if (dot) dot.classList.toggle("hidden", !done[i]);
+      const btn = document.querySelector(`.mark-done[data-section="${i}"]`);
+      if (btn) {
+        btn.querySelector("span").textContent = done[i] ? "Sudah Dipelajari" : "Tandai Selesai";
+        btn.querySelector("i, svg").setAttribute("data-lucide", done[i] ? "check-check" : "check");
+      }
+    });
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function init() {
+    setActiveTab(1);
+    if (window.lucide) lucide.createIcons();
+    if (window.AOS) AOS.init({ duration: 600, once: true, offset: 40 });
+
+    const steps = [
+      ["renderOfficeApps", () => renderOfficeApps()],
+      ["renderFiturTerms", () => renderFiturTerms()],
+      ["renderFormatPicker", () => renderFormatPicker()],
+      ["renderLaporanGrid", () => renderLaporanGrid()],
+      ["renderLaporanTrace", () => renderLaporanTrace()],
+      ["renderRingkasanGrid", () => renderRingkasanGrid()],
+      ["renderRingkasanTrace", () => renderRingkasanTrace()],
+      ["renderLabGrid", () => renderLabGrid()],
+      ["renderLabQueue", () => renderLabQueue()],
+      ["renderQuiz", () => renderQuiz()],
+      ["updateMateriProgress", () => updateMateriProgress()],
+    ];
+    steps.forEach(([name, fn]) => {
+      try {
+        fn();
+      } catch (err) {
+        console.error(`[Bab 3] Gagal menjalankan ${name}():`, err);
+      }
+    });
+
+    document.querySelectorAll(".tab-pill[data-tab]").forEach((t) => t.addEventListener("click", () => setActiveTab(t.dataset.tab)));
+    document.querySelectorAll(".next-section").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.next)));
+
+    document.getElementById("lab-enqueue").addEventListener("click", () => {
+      if (labQueueData.length >= 6) { showToast("Sudah maksimal! Selesaikan langkah dulu."); return; }
+      labQueueData.push(labQueueCounter++);
+      renderLabQueue();
+    });
+    document.getElementById("lab-dequeue").addEventListener("click", () => {
+      if (labQueueData.length === 0) { showToast("Belum ada langkah yang bisa diselesaikan."); return; }
+      const v = labQueueData.shift();
+      showToast(`Langkah ${v} selesai dikerjakan`);
+      renderLabQueue();
+    });
+
+    document.querySelectorAll(".mark-done").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const s = btn.dataset.section;
+        const done = loadJSON(STORE_KEY, {});
+        done[s] = !done[s];
+        saveJSON(STORE_KEY, done);
+        updateMateriProgress();
+        showToast(done[s] ? "Materi ditandai selesai ✅" : "Tanda selesai dihapus");
+      });
+    });
+
+    document.getElementById("quiz-submit").addEventListener("click", submitQuiz);
+    document.getElementById("quiz-reset").addEventListener("click", resetQuiz);
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+  </script>
+<script src="../../assets/js/master.js"></script>
+</body>
+</html>

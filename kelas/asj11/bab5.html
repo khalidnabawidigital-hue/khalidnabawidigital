@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../../assets/js/tema.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>Bab 5 – Linux Fundamental | ASJ Kelas XI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        dark: 'rgb(var(--a-kartu) / <alpha-value>)',
+                        darker: 'rgb(var(--a-latar) / <alpha-value>)',
+                        primary: 'rgb(var(--a-primer) / <alpha-value>)',
+                        secondary: 'rgb(var(--a-sekunder) / <alpha-value>)',
+                        gray: { 300: 'rgb(var(--a-teks) / <alpha-value>)', 400: 'rgb(var(--a-teks2) / <alpha-value>)', 500: 'rgb(var(--a-teks2) / <alpha-value>)', 600: 'rgb(var(--a-teks2) / <alpha-value>)', 700: 'rgb(var(--a-garis) / <alpha-value>)', 800: 'rgb(var(--a-garis) / <alpha-value>)', 900: 'rgb(var(--a-kartu) / <alpha-value>)' },
+                    },
+                    textColor: { white: 'var(--kb-teks)', yellow: { 400: 'var(--a-kuning)', 500: 'var(--a-kuning)' }, red: { 200: 'var(--kb-merah)', 400: 'var(--kb-merah)' }, emerald: { 200: 'var(--kb-hijau)' } },
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #020617; color: #e2e8f0; }
+        .bg-grid {
+            background-image: linear-gradient(to right, #1e293b 1px, transparent 1px),
+                              linear-gradient(to bottom, #1e293b 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 5px; }
+
+        .quiz-option { transition: all .2s ease; }
+        .quiz-option:hover { border-color: #10b981; }
+        .quiz-option.selected { border-color: #10b981; background-color: rgba(16, 185, 129, 0.1); }
+        .quiz-option.correct-answer { border-color: #10b981 !important; background-color: rgba(16, 185, 129, 0.15) !important; }
+        .quiz-option.wrong-answer { border-color: #ef4444 !important; background-color: rgba(239, 68, 68, 0.1) !important; }
+        .quiz-option.locked { pointer-events: none; }
+        details.jawaban-box summary { cursor: pointer; }
+        details.jawaban-box[open] summary { color: #10b981; }
+        details.kasus-box summary { cursor: pointer; }
+        details.kasus-box[open] summary { color: #10b981; }
+
+        .tbl-compare { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .tbl-compare th, .tbl-compare td { border: 1px solid #1e293b; padding: 10px 12px; text-align: left; vertical-align: top; }
+        .tbl-compare th { background-color: rgba(30, 41, 59, 0.6); color: #fff; font-weight: 600; }
+        .tbl-compare tr:nth-child(even) td { background-color: rgba(30, 41, 59, 0.25); }
+
+        /* Blok terminal (tambahan untuk contoh perintah) */
+        pre.term {
+            background-color: #020617; border: 1px solid #1e293b; border-left: 4px solid #10b981;
+            border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem; line-height: 1.6; color: #a7f3d0; white-space: pre;
+        }
+        code.cmd { font-family: 'JetBrains Mono', monospace; background: rgba(30,41,59,.8); color: #6ee7b7; padding: 1px 6px; border-radius: 4px; font-size: 0.85em; }
+        .fb-box { display: none; }
+        .fb-box.show { display: block; }
+    </style>
+<link rel="stylesheet" href="../../assets/css/master.css">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body class="kb kb-asj11 antialiased">
+
+<header class="bg-grid relative overflow-hidden py-16 border-b border-gray-800"><div class="absolute inset-0 bg-gradient-to-b from-transparent to-darker"></div><div class="container mx-auto px-6 relative z-10 max-w-4xl text-center"><span class="bg-primary/20 text-primary py-1 px-4 rounded-full text-sm font-bold tracking-wider mb-4 inline-block">SEMESTER GANJIL &bull; BAB 5</span><h1 class="text-3xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">Linux Fundamental</h1><p class="text-gray-400 text-lg">Output: siswa mampu mengelola sistem file Linux secara mandiri melalui Command Line Interface.</p><p class="text-gray-500 text-sm mt-3">Guru Pengampu: Khalid Nabawi, S.Kom. &bull; XI TJKT &bull; SMK Bintang Raudloh</p></div></header>
+<main class="container mx-auto px-6 max-w-4xl py-16 space-y-16">
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-flag-checkered"></i></div><h2 class="text-2xl font-bold text-white">1. Pendahuluan dan Apersepsi</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><div class="bg-gray-800/50 p-4 rounded-lg border-l-4 border-primary text-sm"><p class="italic text-white">"Jika Ubuntu Server yang sudah kita instal tidak memiliki tampilan desktop seperti Windows, bagaimana cara kita mengoperasikan komputer tersebut?"</p></div><p>Jawabannya: lewat <strong class="text-white">Terminal</strong> atau <strong class="text-white">Command Line Interface (CLI)</strong>. Analogi: <strong class="text-white">GUI</strong> seperti mengoperasikan komputer dengan tombol dan menu; <strong class="text-white">CLI</strong> seperti memberi instruksi tertulis langsung kepada komputer.</p><p>Seorang System Administrator memakai terminal karena server di industri umumnya tanpa layar grafis, dikelola dari jarak jauh, dan CLI ringan, cepat, serta mudah diotomatisasi. Hampir semua tugas administrasi berikutnya (user, jaringan, layanan) dimulai dari kemampuan di bab ini.</p><p class="font-semibold text-white">Perjalanan belajarmu</p><div class="flex flex-wrap items-center gap-2 text-sm"><span class="bg-gray-800/60 px-3 py-2 rounded-lg">Terminal</span><i class="fas fa-arrow-right text-gray-600"></i><span class="bg-gray-800/60 px-3 py-2 rounded-lg">Struktur direktori</span><i class="fas fa-arrow-right text-gray-600"></i><span class="bg-gray-800/60 px-3 py-2 rounded-lg">Navigasi</span><i class="fas fa-arrow-right text-gray-600"></i><span class="bg-gray-800/60 px-3 py-2 rounded-lg">Kelola file</span><i class="fas fa-arrow-right text-gray-600"></i><span class="bg-gray-800/60 px-3 py-2 rounded-lg">Nano</span><i class="fas fa-arrow-right text-gray-600"></i><span class="bg-gray-800/60 px-3 py-2 rounded-lg">Baca file</span><i class="fas fa-arrow-right text-gray-600"></i><span class="bg-gray-800/60 px-3 py-2 rounded-lg">find</span><i class="fas fa-arrow-right text-gray-600"></i><span class="bg-gray-800/60 px-3 py-2 rounded-lg">sudo</span><i class="fas fa-arrow-right text-gray-600"></i><span class="bg-gray-800/60 px-3 py-2 rounded-lg">Terampil CLI</span></div><p class="font-semibold text-white">Tujuan pembelajaran</p><ol class="list-decimal list-inside space-y-1 text-sm"><li>Memahami fungsi Terminal Linux.</li><li>Memahami struktur direktori Linux.</li><li>Melakukan navigasi direktori.</li><li>Membuat dan mengelola file serta folder.</li><li>Mengedit file menggunakan Nano.</li><li>Membaca isi file melalui terminal.</li><li>Mencari file dan direktori.</li><li>Memahami fungsi sudo.</li><li>Mengelola sistem file menggunakan CLI.</li><li>Menggunakan terminal dengan percaya diri.</li></ol></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-terminal"></i></div><h2 class="text-2xl font-bold text-white">2. Mengenal Terminal Linux</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><p><strong class="text-white">Terminal</strong> adalah jendela tempat kamu mengetik perintah. <strong class="text-white">Shell</strong> adalah program yang menerima perintahmu, menafsirkannya, lalu meminta sistem menjalankannya. <strong class="text-white">Bash</strong> adalah shell yang umum dipakai di Ubuntu. <strong class="text-white">Command</strong> adalah instruksi yang kamu ketik; <strong class="text-white">prompt</strong> adalah penanda bahwa shell siap menerima perintah. Perbedaan CLI dan GUI: CLI berbasis teks dan perintah, GUI berbasis jendela, ikon, dan klik.</p><pre class="term">khalid@asj-server01:~$</pre><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th>Bagian</th><th>Arti</th></tr></thead><tbody><tr><td>khalid</td><td>username (akun yang sedang dipakai)</td></tr><tr><td>asj-server01</td><td>hostname (nama server)</td></tr><tr><td>~</td><td>direktori home pengguna</td></tr><tr><td>$</td><td>prompt pengguna biasa</td></tr></tbody></table></div><p>Struktur dasar perintah: <code class="cmd">perintah [opsi] [argumen]</code>. Contoh: <code class="cmd">ls -l /etc</code> (perintah = ls, opsi = -l, argumen = /etc).</p><div class="bg-gray-800/50 p-4 rounded-lg border-l-4 border-secondary text-sm"><strong class="text-secondary">Case-sensitive:</strong> Linux umumnya membedakan huruf besar dan kecil. <code class="cmd">File.txt</code> berbeda dengan <code class="cmd">file.txt</code>.</div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-sitemap"></i></div><h2 class="text-2xl font-bold text-white">3. Struktur Direktori dan Navigasi</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><pre class="term">/
+├── home
+│   └── khalid
+├── etc
+├── var
+├── root
+├── tmp
+├── usr
+└── boot</pre><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th>Direktori</th><th>Fungsi</th></tr></thead><tbody><tr><td>/</td><td>root directory, titik awal seluruh struktur</td></tr><tr><td>/home</td><td>direktori pengguna</td></tr><tr><td>/root</td><td>home milik administrator root</td></tr><tr><td>/etc</td><td>konfigurasi sistem</td></tr><tr><td>/var</td><td>data yang sering berubah</td></tr><tr><td>/tmp</td><td>file sementara</td></tr><tr><td>/usr</td><td>aplikasi dan utilitas sistem</td></tr><tr><td>/boot</td><td>file untuk proses boot</td></tr></tbody></table></div><div class="bg-red-900/20 p-4 rounded-lg border-l-4 border-red-500 text-sm"><strong class="text-red-400">Jangan tertukar:</strong> <code class="cmd">/</code> adalah direktori paling atas seluruh sistem, sedangkan <code class="cmd">/root</code> hanyalah folder home milik administrator.</div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2 text-sm"><p class="text-white font-semibold">Perintah 1 — pwd</p><p><strong class="text-white">Fungsi:</strong> menampilkan lokasi (direktori) saat ini.</p><pre class="term">pwd</pre><p class="text-gray-400">Contoh output:</p><pre class="term">/home/khalid</pre><p><strong class="text-white">Studi kasus:</strong> siswa bingung sedang berada di mana, jalankan pwd lebih dulu.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2 text-sm"><p class="text-white font-semibold">Perintah 2 — ls</p><p><strong class="text-white">Fungsi:</strong> menampilkan isi direktori. Opsi: -l (daftar rinci), -a (termasuk file tersembunyi berawalan titik), -h (ukuran mudah dibaca, dipakai bersama -l), -la (rinci + tersembunyi).</p><pre class="term">ls -la</pre><p class="text-gray-400">Contoh output:</p><pre class="term">drwxr-xr-x 4 khalid khalid 4096 Nov  2 08:00 .
+-rw-r--r-- 1 khalid khalid   62 Nov  2 08:05 catatan.txt
+-rw-r--r-- 1 khalid khalid  220 Nov  2 07:50 .bash_logout</pre><p><strong class="text-white">Studi kasus:</strong> mencari file tersembunyi: ls -a. Kolom izin (drwxr-xr-x) dibahas di Bab 6; sekarang cukup baca nama dan ukuran.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2 text-sm"><p class="text-white font-semibold">Perintah 3 — cd</p><p><strong class="text-white">Fungsi:</strong> berpindah direktori. Contoh: cd /home/khalid, cd Documents, cd .. (naik satu tingkat), cd ~ (ke home), cd / (ke root), cd - (kembali ke direktori sebelumnya).</p><pre class="term">cd /home/khalid
+cd ..
+cd ~</pre><p class="text-gray-400">Contoh output:</p><pre class="term">khalid@asj-server01:~$ cd /etc
+khalid@asj-server01:/etc$</pre><p><strong class="text-white">Studi kasus:</strong> salah ketik nama folder memunculkan "No such file or directory"; cek nama dengan ls.</p></div><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th></th><th>Path absolut</th><th>Path relatif</th></tr></thead><tbody><tr><td>Dimulai dari</td><td>/ (root)</td><td>lokasi sekarang</td></tr><tr><td>Contoh</td><td><code class="cmd">cd /home/khalid/tugas</code></td><td><code class="cmd">cd tugas</code> atau <code class="cmd">cd ../dokumen</code></td></tr><tr><td>Dipakai saat</td><td>lokasi tujuan jelas, dari mana saja</td><td>dekat dengan posisi sekarang</td></tr></tbody></table></div><div class="bg-gray-800/50 p-4 rounded-lg border-l-4 border-primary text-sm"><strong class="text-primary">Latihan navigasi:</strong> dari /home/khalid, tulis perintah untuk ke /etc, lalu kembali ke home, lalu naik satu tingkat. (Jawaban: <code class="cmd">cd /etc</code>, <code class="cmd">cd ~</code>, <code class="cmd">cd ..</code>.) Coba di Mini Lab di bawah.</div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-folder-tree"></i></div><h2 class="text-2xl font-bold text-white">4. Manajemen File dan Direktori</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><p>Analogi: <strong class="text-white">direktori</strong> seperti lemari atau lokasi penyimpanan, <strong class="text-white">file</strong> seperti dokumen di dalam lemari.</p><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th>Perintah</th><th>Fungsi</th><th>Contoh</th><th>Catatan</th></tr></thead><tbody><tr><td>mkdir</td><td>membuat direktori</td><td><code class="cmd">mkdir latihan</code><br><code class="cmd">mkdir -p latihan/bab5/praktik</code></td><td>-p membuat sekaligus folder induk yang belum ada</td></tr><tr><td>touch</td><td>membuat file kosong / memperbarui timestamp</td><td><code class="cmd">touch catatan.txt</code><br><code class="cmd">touch tugas1.txt tugas2.txt</code></td><td>boleh banyak nama sekaligus</td></tr><tr><td>cp</td><td>menyalin file/direktori</td><td><code class="cmd">cp catatan.txt backup.txt</code><br><code class="cmd">cp -r latihan backup</code></td><td>-r untuk direktori (rekursif); file asli tetap ada</td></tr><tr><td>mv</td><td>memindahkan atau mengganti nama</td><td><code class="cmd">mv catatan.txt tugas.txt</code><br><code class="cmd">mv tugas.txt latihan/</code></td><td>nama baru di folder sama = rename; ke folder lain = pindah</td></tr><tr><td>rm</td><td>menghapus file/direktori</td><td><code class="cmd">rm catatan.txt</code><br><code class="cmd">rm -r latihan</code></td><td>file: rm; direktori: perlu -r; tidak ada tempat sampah</td></tr></tbody></table></div><div class="bg-red-900/20 p-4 rounded-lg border-l-4 border-red-500 text-sm"><strong class="text-red-400">PERINGATAN rm:</strong> penghapusan lewat terminal tidak selalu dapat dipulihkan. Jangan sembarangan memakai <code class="cmd">rm -rf</code>. Jangan menghapus di direktori sistem. Selalu cek lokasi dengan <code class="cmd">pwd</code> dan isi dengan <code class="cmd">ls</code> sebelum menghapus.</div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-pen-to-square"></i></div><h2 class="text-2xl font-bold text-white">5. Editor Teks Nano</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><p><strong class="text-white">Text editor</strong> adalah program untuk menulis teks polos. <strong class="text-white">Nano</strong> adalah editor terminal yang sederhana: shortcut-nya tampil di bagian bawah layar. Administrator memakainya karena server tidak punya GUI dan file konfigurasi berupa teks polos. Beda dengan Word: Nano tidak punya format huruf, gambar, atau tabel, hanya teks, dan dikendalikan lewat keyboard.</p><pre class="term">nano catatan.txt</pre><p>Tampilan Nano: baris judul di atas (nama file), area ketik di tengah, dan daftar shortcut di bawah (tanda ^ berarti tombol Ctrl).</p><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th>Shortcut</th><th>Fungsi</th></tr></thead><tbody><tr><td>Ctrl + O</td><td>Menyimpan file</td></tr><tr><td>Enter</td><td>Mengonfirmasi nama file</td></tr><tr><td>Ctrl + X</td><td>Keluar</td></tr><tr><td>Ctrl + K</td><td>Memotong baris</td></tr><tr><td>Ctrl + U</td><td>Menempelkan teks</td></tr><tr><td>Ctrl + W</td><td>Mencari teks</td></tr><tr><td>Ctrl + G</td><td>Bantuan</td></tr></tbody></table></div><p class="font-semibold text-white">Simulasi: membuat catatan.txt</p><pre class="term">$ nano catatan.txt
+(ketik isi:)
+Nama: Siswa ASJ
+Kelas: XI TJKT
+Sekolah: SMK Bintang Raudloh
+Materi: Linux Fundamental
+Ctrl + O  -> Enter (konfirmasi nama)
+Ctrl + X  -> kembali ke prompt</pre></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-eye"></i></div><h2 class="text-2xl font-bold text-white">6. Melihat Isi File</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th>Perintah</th><th>Fungsi</th><th>Contoh</th><th>Dipakai saat</th></tr></thead><tbody><tr><td>cat</td><td>menampilkan seluruh isi file</td><td><code class="cmd">cat catatan.txt</code></td><td>file pendek</td></tr><tr><td>less</td><td>membaca file panjang bertahap</td><td><code class="cmd">less /etc/os-release</code></td><td>file panjang. Tombol: panah atas/bawah, Space (maju satu layar), b (mundur), q (keluar)</td></tr><tr><td>head</td><td>menampilkan bagian awal (10 baris)</td><td><code class="cmd">head -n 5 catatan.txt</code></td><td>melihat awal file</td></tr><tr><td>tail</td><td>menampilkan bagian akhir (10 baris)</td><td><code class="cmd">tail -n 5 catatan.txt</code></td><td>melihat akhir file</td></tr></tbody></table></div><p>Pengenalan: <code class="cmd">tail -f namafile</code> terus menampilkan baris baru yang ditambahkan ke file, berguna untuk memantau log secara langsung (Ctrl + C untuk berhenti). Pembahasan log lengkap ada di bab tersendiri.</p></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-magnifying-glass"></i></div><h2 class="text-2xl font-bold text-white">7. Mencari File dengan find</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><p><strong class="text-white">find</strong> menelusuri direktori (dan isinya) mulai dari lokasi yang kamu tentukan, lalu menampilkan yang cocok dengan kriteria. Bentuk: <code class="cmd">find [lokasi] [kriteria]</code>.</p><pre class="term">find /home/khalid -name "catatan.txt"
+find /home/khalid -type f
+find /home/khalid -type d</pre><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th>Opsi</th><th>Arti</th></tr></thead><tbody><tr><td>-name</td><td>cari berdasarkan nama (huruf besar/kecil dibedakan)</td></tr><tr><td>-type f</td><td>hanya file</td></tr><tr><td>-type d</td><td>hanya direktori</td></tr></tbody></table></div><div class="bg-gray-800/50 p-4 rounded-lg border-l-4 border-primary text-sm"><strong class="text-primary">Kasus:</strong> lupa di mana menyimpan laporan.txt. Jalankan <code class="cmd">find /home/khalid -name "laporan.txt"</code>. Mulailah dari direktori yang sesuai (bukan <code class="cmd">/</code>) agar pencarian cepat dan efisien.</div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-user-shield"></i></div><h2 class="text-2xl font-bold text-white">8. Hak Administrator: sudo</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><p><strong class="text-white">Root</strong> adalah akun administrator tertinggi. <strong class="text-white">sudo</strong> menjalankan satu perintah dengan hak administrator sementara dan meminta password akunmu. Linux membatasi hak akses supaya user biasa tidak merusak sistem tanpa sengaja. Karena itu tidak semua perintah perlu sudo; kebutuhan sudo bergantung pada lokasi dan hak akses.</p><pre class="term">sudo apt update   # memperbarui informasi paket, butuh hak administrator
+pwd  ls  cd  mkdir  touch   # di folder milikmu umumnya tanpa sudo</pre><div class="bg-gray-800/50 p-4 rounded-lg border-l-4 border-red-500 text-sm"><strong class="text-red-400">Prinsip:</strong> gunakan hak administrator hanya ketika diperlukan dan pahami perintah sebelum menjalankannya. Pengaturan izin, chmod/chown, dan user dipelajari di Bab 6.</div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-table-list"></i></div><h2 class="text-2xl font-bold text-white">9. Rangkuman Perintah</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th>Perintah</th><th>Fungsi</th><th>Contoh</th></tr></thead><tbody><tr><td>pwd</td><td>Melihat direktori aktif</td><td><code class="cmd">pwd</code></td></tr><tr><td>ls</td><td>Melihat isi direktori</td><td><code class="cmd">ls -la</code></td></tr><tr><td>cd</td><td>Berpindah direktori</td><td><code class="cmd">cd ..</code></td></tr><tr><td>mkdir</td><td>Membuat folder</td><td><code class="cmd">mkdir -p a/b</code></td></tr><tr><td>touch</td><td>Membuat file kosong</td><td><code class="cmd">touch a.txt</code></td></tr><tr><td>cp</td><td>Menyalin file</td><td><code class="cmd">cp a.txt b.txt</code></td></tr><tr><td>mv</td><td>Memindahkan / mengganti nama</td><td><code class="cmd">mv a.txt Tugas/</code></td></tr><tr><td>rm</td><td>Menghapus file</td><td><code class="cmd">rm -r folder</code></td></tr><tr><td>nano</td><td>Mengedit file teks</td><td><code class="cmd">nano a.txt</code></td></tr><tr><td>cat</td><td>Menampilkan isi file</td><td><code class="cmd">cat a.txt</code></td></tr><tr><td>less</td><td>Membaca file bertahap</td><td><code class="cmd">less /etc/os-release</code></td></tr><tr><td>head</td><td>Bagian awal file</td><td><code class="cmd">head -n 5 a.txt</code></td></tr><tr><td>tail</td><td>Bagian akhir file</td><td><code class="cmd">tail -n 5 a.txt</code></td></tr><tr><td>find</td><td>Mencari file dan direktori</td><td><code class="cmd">find . -name "a.txt"</code></td></tr><tr><td>sudo</td><td>Perintah dengan hak administrator</td><td><code class="cmd">sudo apt update</code></td></tr></tbody></table></div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-laptop-code"></i></div><h2 class="text-2xl font-bold text-white">10. Mini Lab: Simulasi Terminal</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><p class="text-sm">Ini <strong class="text-white">simulasi sederhana di browser</strong>, bukan terminal Ubuntu sungguhan. Perintah tidak dijalankan di komputermu; semua terjadi di folder virtual. Perubahan tersimpan selama halaman terbuka. Didukung: pwd, ls (-l -a), cd, mkdir (-p), touch, cp (-r), mv, rm (-r), cat, find, clear, help.</p><div class="flex flex-wrap gap-2" id="term-ex"></div><div class="bg-darker border border-gray-700 rounded-lg p-3 font-mono text-sm"><div id="term-out" class="whitespace-pre-wrap break-words max-h-72 overflow-y-auto text-emerald-200"></div><div class="flex gap-2 mt-2 items-center"><span id="term-ps" class="text-primary shrink-0"></span><input id="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="flex-1 min-w-0 bg-transparent outline-none text-white" aria-label="Input perintah"></div></div><button type="button" id="term-reset" class="bg-gray-700 text-white px-4 py-2 rounded-full text-sm hover:bg-gray-600"><i class="fas fa-rotate-right mr-2"></i>Reset simulasi</button></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-flask"></i></div><h2 class="text-2xl font-bold text-white">11. Praktikum Utama</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><h3 class="text-xl font-bold text-primary">Praktik Mengelola Sistem File Menggunakan Terminal Linux</h3><p><strong class="text-white">Tujuan:</strong> membuat, melihat, memindahkan, menyalin, mengedit, mencari, dan menghapus file lewat terminal. <strong class="text-white">Alat:</strong> laptop, VirtualBox/VMware, Ubuntu Server dari Bab 4.</p><div class="bg-gray-800/40 p-4 rounded-lg space-y-1 text-sm"><p class="text-white font-semibold">Tahap 1 — Navigasi</p><p><strong class="text-primary">Jalankan:</strong> <code class="cmd">pwd, ls, ls -la, cd /home, cd ~, cd ..</code></p><p><strong class="text-primary">Hasil:</strong> Lokasi aktif tampil; ls -la memperlihatkan file tersembunyi.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-1 text-sm"><p class="text-white font-semibold">Tahap 2 — Membuat folder</p><p><strong class="text-primary">Jalankan:</strong> <code class="cmd">mkdir Praktik-ASJ, cd Praktik-ASJ, mkdir Dokumen Tugas Backup</code></p><p><strong class="text-primary">Hasil:</strong> ls menampilkan Backup, Dokumen, Tugas.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-1 text-sm"><p class="text-white font-semibold">Tahap 3 — Membuat file</p><p><strong class="text-primary">Jalankan:</strong> <code class="cmd">touch catatan.txt, touch tugas1.txt, touch tugas2.txt</code></p><p><strong class="text-primary">Hasil:</strong> Tiga file kosong muncul di ls.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-1 text-sm"><p class="text-white font-semibold">Tahap 4 — Mengedit file</p><p><strong class="text-primary">Jalankan:</strong> <code class="cmd">nano catatan.txt, isi identitas, Ctrl + O, Enter, Ctrl + X</code></p><p><strong class="text-primary">Hasil:</strong> Kembali ke prompt tanpa pesan error.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-1 text-sm"><p class="text-white font-semibold">Tahap 5 — Membaca file</p><p><strong class="text-primary">Jalankan:</strong> <code class="cmd">cat catatan.txt, less catatan.txt (q untuk keluar), head catatan.txt, tail catatan.txt</code></p><p><strong class="text-primary">Hasil:</strong> Isi catatan.txt tampil.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-1 text-sm"><p class="text-white font-semibold">Tahap 6 — Menyalin dan memindahkan</p><p><strong class="text-primary">Jalankan:</strong> <code class="cmd">cp catatan.txt Backup/, mv tugas1.txt Tugas/ (pastikan folder tujuan ada)</code></p><p><strong class="text-primary">Hasil:</strong> Backup/ berisi catatan.txt; tugas1.txt pindah ke Tugas/.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-1 text-sm"><p class="text-white font-semibold">Tahap 7 — Mencari file</p><p><strong class="text-primary">Jalankan:</strong> <code class="cmd">find . -name "catatan.txt"</code></p><p><strong class="text-primary">Hasil:</strong> Muncul ./catatan.txt dan ./Backup/catatan.txt.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-1 text-sm"><p class="text-white font-semibold">Tahap 8 — Menghapus file latihan</p><p><strong class="text-primary">Jalankan:</strong> <code class="cmd">pwd, ls, lalu rm tugas2.txt</code></p><p><strong class="text-primary">Hasil:</strong> tugas2.txt hilang dari ls.</p></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-1 text-sm"><p class="text-white font-semibold">Tahap 9 — Pemeriksaan akhir</p><p><strong class="text-primary">Jalankan:</strong> <code class="cmd">pwd, ls -R</code></p><p><strong class="text-primary">Hasil:</strong> Struktur: Backup/catatan.txt, Dokumen/, Tugas/tugas1.txt, catatan.txt.</p></div><p class="font-semibold text-white">Laporan praktikum</p><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th>Perintah</th><th>Fungsi</th><th>Hasil yang diperoleh</th><th>Screenshot / bukti</th></tr></thead><tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table></div><div class="bg-red-900/20 p-4 rounded-lg border-l-4 border-red-500 text-sm">Jangan menampilkan password di screenshot.</div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-magnifying-glass-chart"></i></div><h2 class="text-2xl font-bold text-white">12. Studi Kasus</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><p class="text-sm">Jawab sendiri dulu, lalu buka petunjuk dan solusi.</p><div class="bg-gray-800/40 p-4 rounded-lg space-y-2"><p class="text-white font-semibold">Kasus 1 — Lupa lokasi saat ini</p><p class="text-sm">Kamu lupa sedang di direktori mana. <strong class="text-white">Pertanyaan:</strong> perintah apa yang tepat?</p><details class="kasus-box"><summary class="text-sm text-gray-400">Petunjuk &amp; solusi</summary><p class="text-sm mt-2"><strong class="text-white">Solusi:</strong> <code class="cmd">pwd</code></p><p class="text-sm mt-1"><strong class="text-white">Penjelasan:</strong> pwd menampilkan lokasi aktif.</p></details></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2"><p class="text-white font-semibold">Kasus 2 — Melihat file tersembunyi</p><p class="text-sm">Ingin melihat file berawalan titik. <strong class="text-white">Pertanyaan:</strong> perintah apa yang tepat?</p><details class="kasus-box"><summary class="text-sm text-gray-400">Petunjuk &amp; solusi</summary><p class="text-sm mt-2"><strong class="text-white">Solusi:</strong> <code class="cmd">ls -a</code></p><p class="text-sm mt-1"><strong class="text-white">Penjelasan:</strong> Opsi -a menampilkan semua file, termasuk yang tersembunyi.</p></details></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2"><p class="text-white font-semibold">Kasus 3 — Folder backup</p><p class="text-sm">Perlu folder untuk menyimpan backup. <strong class="text-white">Pertanyaan:</strong> perintah apa yang tepat?</p><details class="kasus-box"><summary class="text-sm text-gray-400">Petunjuk &amp; solusi</summary><p class="text-sm mt-2"><strong class="text-white">Solusi:</strong> <code class="cmd">mkdir backup</code></p><p class="text-sm mt-1"><strong class="text-white">Penjelasan:</strong> mkdir membuat direktori baru.</p></details></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2"><p class="text-white font-semibold">Kasus 4 — Salah nama file</p><p class="text-sm">File bernama catatn.txt, seharusnya catatan.txt. <strong class="text-white">Pertanyaan:</strong> perintah apa yang tepat?</p><details class="kasus-box"><summary class="text-sm text-gray-400">Petunjuk &amp; solusi</summary><p class="text-sm mt-2"><strong class="text-white">Solusi:</strong> <code class="cmd">mv catatn.txt catatan.txt</code></p><p class="text-sm mt-1"><strong class="text-white">Penjelasan:</strong> mv pada folder yang sama = mengganti nama.</p></details></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2"><p class="text-white font-semibold">Kasus 5 — Menyalin file konfigurasi</p><p class="text-sm">Menyalin file konfigurasi sebelum diedit. <strong class="text-white">Pertanyaan:</strong> perintah apa yang tepat?</p><details class="kasus-box"><summary class="text-sm text-gray-400">Petunjuk &amp; solusi</summary><p class="text-sm mt-2"><strong class="text-white">Solusi:</strong> <code class="cmd">cp file.conf file.conf.bak</code></p><p class="text-sm mt-1"><strong class="text-white">Penjelasan:</strong> cp membuat salinan; file asli tetap aman.</p></details></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2"><p class="text-white font-semibold">Kasus 6 — File panjang</p><p class="text-sm">Isi /etc/os-release panjang. <strong class="text-white">Pertanyaan:</strong> perintah apa yang tepat?</p><details class="kasus-box"><summary class="text-sm text-gray-400">Petunjuk &amp; solusi</summary><p class="text-sm mt-2"><strong class="text-white">Solusi:</strong> <code class="cmd">less /etc/os-release</code></p><p class="text-sm mt-1"><strong class="text-white">Penjelasan:</strong> less membaca bertahap; q untuk keluar.</p></details></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2"><p class="text-white font-semibold">Kasus 7 — Lupa lokasi file</p><p class="text-sm">Lupa letak laporan.txt di home. <strong class="text-white">Pertanyaan:</strong> perintah apa yang tepat?</p><details class="kasus-box"><summary class="text-sm text-gray-400">Petunjuk &amp; solusi</summary><p class="text-sm mt-2"><strong class="text-white">Solusi:</strong> <code class="cmd">find /home/khalid -name "laporan.txt"</code></p><p class="text-sm mt-1"><strong class="text-white">Penjelasan:</strong> find menelusuri dari lokasi yang ditentukan.</p></details></div><div class="bg-gray-800/40 p-4 rounded-lg space-y-2"><p class="text-white font-semibold">Kasus 8 — Takut salah hapus</p><p class="text-sm">Akan menghapus tugas2.txt, ragu lokasi. <strong class="text-white">Pertanyaan:</strong> perintah apa yang tepat?</p><details class="kasus-box"><summary class="text-sm text-gray-400">Petunjuk &amp; solusi</summary><p class="text-sm mt-2"><strong class="text-white">Solusi:</strong> <code class="cmd">pwd, ls, lalu rm tugas2.txt</code></p><p class="text-sm mt-1"><strong class="text-white">Penjelasan:</strong> Cek lokasi dan isi dulu, baru hapus.</p></details></div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-hand-holding-hand"></i></div><h2 class="text-2xl font-bold text-white">13. Tips Linux Administrator</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><ol class="space-y-3 list-decimal list-inside text-sm"><li><strong class="text-white">Periksa lokasi dengan pwd</strong> — agar tidak bekerja di folder yang salah.</li><li><strong class="text-white">Gunakan ls sebelum menghapus</strong> — supaya yakin file yang dituju.</li><li><strong class="text-white">Perhatikan huruf besar dan kecil</strong> — Linux case-sensitive.</li><li><strong class="text-white">Gunakan Tab untuk autocomplete</strong> — lebih cepat dan mengurangi salah ketik.</li><li><strong class="text-white">Gunakan panah atas</strong> — memanggil perintah sebelumnya.</li><li><strong class="text-white">Beri tanda kutip pada nama berspasi</strong> — agar dibaca sebagai satu nama.</li><li><strong class="text-white">Biasakan membuat folder kerja</strong> — file latihan tidak tercecer.</li><li><strong class="text-white">Gunakan Nano untuk teks</strong> — sederhana dan shortcut tampil di layar.</li><li><strong class="text-white">Jangan sembarangan memakai sudo</strong> — perintah administrator dapat merusak sistem.</li><li><strong class="text-white">Periksa rm sebelum Enter</strong> — penghapusan sulit dipulihkan.</li></ol></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-triangle-exclamation"></i></div><h2 class="text-2xl font-bold text-white">14. Kesalahan Umum Pemula</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><div class="overflow-x-auto"><table class="tbl-compare"><thead><tr><th>Kesalahan</th><th>Penyebab</th><th>Solusi</th></tr></thead><tbody><tr><td>cd tanpa tahu lokasi</td><td>tidak cek pwd</td><td>pwd dulu, lalu cd</td></tr><tr><td>Salah ketik nama file</td><td>typo</td><td>pakai Tab, cek dengan ls</td></tr><tr><td>Huruf kapital tidak sesuai</td><td>case-sensitive</td><td>samakan huruf dengan hasil ls</td></tr><tr><td>Menghapus di lokasi salah</td><td>tidak cek pwd/ls</td><td>selalu pwd + ls dulu</td></tr><tr><td>Mengira cp memindahkan</td><td>cp menyalin</td><td>pakai mv untuk memindahkan</td></tr><tr><td>Tidak tahu cara keluar Nano</td><td>lupa shortcut</td><td>Ctrl + X (Ctrl + O untuk simpan)</td></tr><tr><td>Mengira password tidak berfungsi</td><td>password tidak tampil saat diketik</td><td>tetap ketik lalu Enter</td></tr><tr><td>sudo untuk semua perintah</td><td>kebiasaan salah</td><td>pakai hanya jika perlu</td></tr><tr><td>cp folder gagal</td><td>lupa -r</td><td>cp -r folder tujuan</td></tr><tr><td>Nama berspasi terpecah</td><td>tanpa tanda kutip</td><td>tulis "nama file.txt"</td></tr></tbody></table></div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-list-check"></i></div><h2 class="text-2xl font-bold text-white">15. Ringkasan</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><ul class="space-y-2 list-none text-sm"><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">CLI:</strong> memberi perintah lewat teks; berbeda dari GUI</span></li><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">Terminal dan Shell:</strong> terminal = jendela, shell (Bash) = penerjemah perintah</span></li><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">Struktur direktori:</strong> dimulai dari /, ada /home, /etc, /var, /tmp, /usr, /boot; /root milik administrator</span></li><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">Navigasi:</strong> pwd, ls, cd; path absolut vs relatif</span></li><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">Manajemen file:</strong> mkdir, touch, cp, mv, rm</span></li><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">Nano:</strong> Ctrl+O simpan, Ctrl+X keluar</span></li><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">Melihat isi file:</strong> cat, less, head, tail</span></li><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">Mencari file:</strong> find lokasi -name / -type</span></li><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">sudo:</strong> hak administrator sementara, hanya bila perlu</span></li><li class="flex items-start gap-3"><i class="fas fa-check text-primary mt-1"></i><span><strong class="text-white">Keselamatan:</strong> cek pwd dan ls sebelum rm; jangan rm -rf sembarangan</span></li></ul></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-comment-dots"></i></div><h2 class="text-2xl font-bold text-white">16. Refleksi</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><p class="text-sm">Jawab dengan bahasamu sendiri.</p><ol class="space-y-2 list-decimal list-inside text-sm"><li>Mengapa seorang System Administrator harus menguasai terminal?</li><li>Apa perbedaan pwd dan ls?</li><li>Mengapa perintah Linux memperhatikan huruf besar dan kecil?</li><li>Apa perbedaan cp dan mv?</li><li>Mengapa kita harus berhati-hati menggunakan rm?</li><li>Apa manfaat Nano?</li><li>Kapan menggunakan cat dan kapan menggunakan less?</li><li>Mengapa sudo tidak boleh digunakan sembarangan?</li><li>Apa kesulitan terbesar ketika menggunakan terminal?</li><li>Bagaimana perasaanmu setelah berhasil mengelola file tanpa GUI?</li></ol></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-bullseye"></i></div><h2 class="text-2xl font-bold text-white">17. Output Akhir Pembelajaran</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 space-y-4 text-gray-300 leading-relaxed"><div class="bg-gray-800/50 p-4 rounded-lg border-l-4 border-primary text-sm"><strong class="text-primary">Target:</strong> siswa mampu mengelola sistem file Linux secara mandiri melalui CLI tanpa bergantung pada tampilan grafis.</div><p class="text-sm">Kamu kini terbiasa membuka terminal, bernavigasi, membuat/menyalin/memindahkan/menghapus file, mengedit dengan Nano, membaca dan mencari file, serta memahami sudo. Ini fondasi Bab 6: User Management dan Permission.</p></div></section>
+        <section id="quiz-section">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="bg-secondary/20 text-secondary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-clipboard-question"></i></div>
+                <h2 class="text-2xl font-bold text-white">18. Kuis Bab 5</h2>
+            </div>
+
+            <div class="bg-dark border border-gray-800 rounded-xl p-6 mb-6">
+                <label class="block text-sm text-gray-400 mb-2">Nama Siswa</label>
+                <input id="nama-siswa" type="text" placeholder="Tulis nama lengkap kamu di sini..." class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary">
+            </div>
+
+            <form id="quiz-form" class="space-y-6">
+                <div id="quiz-container" class="space-y-6"></div>
+
+                <!-- Praktik / Essay -->
+                <div class="bg-dark border border-gray-800 rounded-xl p-6">
+                    <p class="font-semibold text-white mb-2">26. (Praktik Reflektif) Ceritakan satu kesalahan yang kamu alami (atau hampir kamu buat) saat memakai terminal Linux, dan jelaskan cara kamu memeriksanya sebelum menekan Enter.</p>
+                    <p class="text-xs text-gray-500 mb-3">*Jawaban ini akan dinilai langsung oleh Guru, bukan otomatis oleh sistem.</p>
+                    <textarea id="essay-jawaban" rows="4" placeholder="Tulis jawabanmu di sini..." class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-secondary"></textarea>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full bg-primary text-darker font-bold py-4 rounded-xl hover:bg-emerald-400 transition-colors text-lg">
+                    <i class="fas fa-paper-plane mr-2"></i> Kumpulkan Jawaban
+                </button>
+            </form>
+
+            <!-- RESULT CARD -->
+            <div id="result-card" class="hidden mt-8 bg-gradient-to-br from-dark to-gray-900 border-2 border-primary rounded-2xl p-8 text-center shadow-2xl">
+                <i class="fas fa-award text-5xl text-yellow-400 mb-4"></i>
+                <p class="text-gray-400 mb-1">Hasil Kuis Bab 5 atas nama</p>
+                <p id="result-nama" class="text-xl font-bold text-white mb-4">-</p>
+                <p class="text-6xl font-extrabold text-primary mb-2" id="result-score">0</p>
+                <p class="text-gray-400 mb-6">dari 100 (Pilihan Ganda: <span id="result-fraction">0/25</span> benar)</p>
+                <div class="bg-gray-800/60 rounded-lg p-4 text-sm text-gray-300 mb-6 text-left">
+                    <i class="fas fa-info-circle text-secondary mr-2"></i>
+                    Tunjukkan/screenshot layar ini kepada Bapak Khalid Nabawi, S.Kom. sebagai bukti nilai kuis kamu. Jawaban nomor 26 akan dinilai terpisah oleh Guru. Pembahasan tiap soal tampil di bawah masing-masing soal.
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="salinHasil()" id="copy-btn" class="bg-secondary text-white font-semibold px-6 py-3 rounded-full hover:bg-blue-600 transition-colors">
+                        <i class="fas fa-copy mr-2"></i> Salin Hasil untuk Dikirim ke Guru
+                    </button>
+                    <button onclick="ulangiKuis()" id="retry-btn" class="bg-gray-700 text-white font-semibold px-6 py-3 rounded-full hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-rotate-right mr-2"></i> Ulangi Kuis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- KUNCI JAWABAN -->
+        <section>
+            <div class="flex items-center gap-3 mb-6">
+                <div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-key"></i></div>
+                <h2 class="text-2xl font-bold text-white">19. Kunci Jawaban &amp; Pembahasan Singkat</h2>
+            </div>
+            <details class="jawaban-box bg-dark border border-gray-800 rounded-xl p-6 text-gray-300 leading-relaxed">
+                <summary class="font-semibold text-white">Klik untuk membuka pembahasan (kerjakan kuis dulu sebelum melihat ini!)</summary>
+                <ol id="kunci-list" class="space-y-2 list-decimal list-inside text-sm mt-4"></ol>
+            </details>
+        </section>
+
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-book"></i></div><h2 class="text-2xl font-bold text-white">20. Glosarium</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 text-gray-300"><div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm"><p><strong class="text-white">Linux</strong> — kernel sistem operasi open source.</p><p><strong class="text-white">Ubuntu Server</strong> — edisi Ubuntu untuk server.</p><p><strong class="text-white">Terminal</strong> — jendela untuk mengetik perintah.</p><p><strong class="text-white">CLI</strong> — antarmuka berbasis perintah teks.</p><p><strong class="text-white">GUI</strong> — antarmuka grafis (jendela, ikon).</p><p><strong class="text-white">Shell</strong> — program penerjemah perintah.</p><p><strong class="text-white">Bash</strong> — shell umum di Ubuntu.</p><p><strong class="text-white">Command</strong> — instruksi yang diketik.</p><p><strong class="text-white">Prompt</strong> — penanda terminal siap menerima perintah.</p><p><strong class="text-white">Root Directory</strong> — direktori paling atas, ditulis /.</p><p><strong class="text-white">Home Directory</strong> — folder milik pengguna.</p><p><strong class="text-white">Path</strong> — alamat lokasi file atau folder.</p><p><strong class="text-white">Absolute Path</strong> — path dari /.</p><p><strong class="text-white">Relative Path</strong> — path dari lokasi saat ini.</p><p><strong class="text-white">File</strong> — wadah data.</p><p><strong class="text-white">Directory</strong> — folder penyimpan file.</p><p><strong class="text-white">Hidden File</strong> — file berawalan titik.</p><p><strong class="text-white">Text Editor</strong> — program menulis teks polos.</p><p><strong class="text-white">Nano</strong> — text editor terminal sederhana.</p><p><strong class="text-white">Copy</strong> — menyalin (cp).</p><p><strong class="text-white">Move</strong> — memindahkan (mv).</p><p><strong class="text-white">Delete</strong> — menghapus (rm).</p><p><strong class="text-white">Search</strong> — mencari (find).</p><p><strong class="text-white">Administrator</strong> — pengelola sistem.</p><p><strong class="text-white">Root User</strong> — akun administrator tertinggi.</p><p><strong class="text-white">Sudo</strong> — menjalankan perintah dengan hak administrator.</p><p><strong class="text-white">Case Sensitive</strong> — membedakan huruf besar dan kecil.</p><p><strong class="text-white">Command Option</strong> — pengubah perilaku perintah, mis. -l.</p><p><strong class="text-white">Argument</strong> — target perintah, mis. nama file.</p><p><strong class="text-white">Tab Completion</strong> — pelengkap otomatis dengan Tab.</p><p><strong class="text-white">File System</strong> — aturan penyimpanan file.</p><p><strong class="text-white">Hostname</strong> — nama server.</p><p><strong class="text-white">Username</strong> — nama akun.</p><p><strong class="text-white">Timestamp</strong> — catatan waktu file.</p><p><strong class="text-white">Recursive</strong> — mencakup isi sub-folder (-r).</p></div></div></section>
+<section><div class="flex items-center gap-3 mb-6"><div class="bg-primary/20 text-primary w-10 h-10 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-link"></i></div><h2 class="text-2xl font-bold text-white">21. Referensi</h2></div><div class="bg-dark border border-gray-800 rounded-xl p-6 text-gray-300"><p class="text-sm mb-3">Rujukan resmi untuk pendalaman (materi disusun ulang dengan bahasa sendiri; periksa kembali sebelum dipakai di kelas).</p><ul class="space-y-2 text-sm list-disc list-inside"><li>Ubuntu Server Documentation: <a class="text-secondary underline break-all" href="https://documentation.ubuntu.com/server/" target="_blank" rel="noopener">https://documentation.ubuntu.com/server/</a></li><li>Ubuntu Community Help: <a class="text-secondary underline break-all" href="https://help.ubuntu.com/" target="_blank" rel="noopener">https://help.ubuntu.com/</a></li><li>GNU Coreutils Manual: <a class="text-secondary underline break-all" href="https://www.gnu.org/software/coreutils/manual/" target="_blank" rel="noopener">https://www.gnu.org/software/coreutils/manual/</a></li><li>GNU Findutils Manual: <a class="text-secondary underline break-all" href="https://www.gnu.org/software/findutils/manual/" target="_blank" rel="noopener">https://www.gnu.org/software/findutils/manual/</a></li><li>GNU Nano Documentation: <a class="text-secondary underline break-all" href="https://www.nano-editor.org/docs.php" target="_blank" rel="noopener">https://www.nano-editor.org/docs.php</a></li><li>Linux man-pages: <a class="text-secondary underline break-all" href="https://man7.org/linux/man-pages/" target="_blank" rel="noopener">https://man7.org/linux/man-pages/</a></li><li>Linux Foundation: <a class="text-secondary underline break-all" href="https://www.linuxfoundation.org/" target="_blank" rel="noopener">https://www.linuxfoundation.org/</a></li></ul></div></section>
+
+</main>
+
+<script>
+const QUIZ=[{"q": "Antarmuka berbasis teks untuk memberi perintah ke komputer disebut...", "o": ["CLI", "GUI", "BIOS", "Wallpaper"], "a": 0, "e": "CLI (Command Line Interface) menerima perintah berupa teks."}, {"q": "Pada prompt khalid@asj-server01:~$, \"khalid\" adalah...", "o": ["Username", "Hostname", "Direktori home", "Perintah"], "a": 0, "e": "Sebelum @ adalah username; sesudahnya hostname."}, {"q": "Simbol ~ pada prompt menunjukkan...", "o": ["Direktori home pengguna", "Direktori root /", "Direktori sementara", "Nama host"], "a": 0, "e": "~ adalah singkatan direktori home pengguna."}, {"q": "Perintah untuk mengetahui direktori tempat kita berada sekarang adalah...", "o": ["pwd", "ls", "cat", "find"], "a": 0, "e": "pwd menampilkan direktori aktif."}, {"q": "Perintah untuk menampilkan isi direktori adalah...", "o": ["ls", "cd", "mkdir", "tail"], "a": 0, "e": "ls menampilkan isi direktori."}, {"q": "Perintah untuk membuat direktori baru adalah...", "o": ["mkdir", "touch", "cp", "rm"], "a": 0, "e": "mkdir membuat direktori; touch membuat file."}, {"q": "Pada Nano, shortcut untuk menyimpan file adalah...", "o": ["Ctrl + O", "Ctrl + X", "Ctrl + U", "Ctrl + G"], "a": 0, "e": "Ctrl + O menyimpan (Write Out); Ctrl + X keluar."}, {"q": "Perintah untuk membuat file kosong adalah...", "o": ["touch", "mkdir", "less", "head"], "a": 0, "e": "touch membuat file kosong atau memperbarui timestamp."}, {"q": "Mengapa File.txt dan file.txt dianggap dua file berbeda?", "o": ["Linux umumnya case-sensitive", "Nama file harus huruf besar", "Terminal mengubah nama otomatis", "Hanya satu yang boleh disimpan"], "a": 0, "e": "Linux membedakan huruf besar dan kecil."}, {"q": "Opsi ls yang menampilkan file tersembunyi adalah...", "o": ["ls -a", "ls -l", "ls -h", "ls -r"], "a": 0, "e": "-a menampilkan semua file, termasuk yang berawalan titik."}, {"q": "Perintah cd .. berfungsi untuk...", "o": ["Naik satu tingkat ke direktori induk", "Masuk ke root", "Membuat folder bernama ..", "Menghapus folder aktif"], "a": 0, "e": ".. berarti direktori induk."}, {"q": "Perbedaan \"/\" dan \"/root\" yang benar adalah...", "o": ["/ adalah direktori paling atas; /root adalah home administrator", "Keduanya sama", "/ adalah home administrator; /root direktori paling atas", "/root berisi file sementara"], "a": 0, "e": "/ adalah root directory; /root hanya home administrator root."}, {"q": "Setelah menjalankan cp catatan.txt backup.txt, kondisi file adalah...", "o": ["catatan.txt tetap ada dan backup.txt dibuat", "catatan.txt hilang", "backup.txt dihapus", "Keduanya dihapus"], "a": 0, "e": "cp menyalin, file asli tetap ada."}, {"q": "mv catatan.txt tugas.txt (di folder yang sama, tugas.txt belum ada) berarti...", "o": ["Mengganti nama catatan.txt menjadi tugas.txt", "Menyalin ke folder tugas.txt", "Menghapus tugas.txt", "Membuat folder tugas.txt"], "a": 0, "e": "mv pada folder yang sama = rename."}, {"q": "Pilihan yang tepat: file pendek langsung tampil, file panjang dibaca bertahap...", "o": ["cat untuk file pendek, less untuk file panjang", "less untuk file pendek, cat untuk file panjang", "head untuk keduanya", "tail untuk keduanya"], "a": 0, "e": "cat menampilkan semuanya sekaligus; less bertahap."}, {"q": "Perintah tail -n 5 catatan.txt menampilkan...", "o": ["5 baris terakhir", "5 baris pertama", "Baris nomor 5 saja", "Menghapus 5 baris"], "a": 0, "e": "tail menampilkan bagian akhir file."}, {"q": "find /home/khalid -name \"catatan.txt\" bermakna...", "o": ["Mencari file bernama catatan.txt mulai dari /home/khalid", "Membuat file catatan.txt", "Menghapus catatan.txt", "Membuka catatan.txt di Nano"], "a": 0, "e": "find menelusuri lokasi dan mencocokkan nama."}, {"q": "Kamu ingin menyalin folder latihan beserta isinya menjadi backup. Perintah yang tepat adalah...", "o": ["cp -r latihan backup", "cp latihan backup", "touch latihan backup", "head latihan backup"], "a": 0, "e": "Menyalin direktori memerlukan -r (rekursif)."}, {"q": "Sebelum menjalankan rm tugas2.txt, langkah paling aman adalah...", "o": ["Memeriksa lokasi dengan pwd dan isi dengan ls", "Langsung rm -rf", "Memakai sudo agar pasti terhapus", "Mengganti nama file dulu"], "a": 0, "e": "Pastikan lokasi dan file benar karena penghapusan sulit dipulihkan."}, {"q": "mkdir latihan/bab5/praktik gagal karena latihan/bab5 belum ada. Solusinya...", "o": ["mkdir -p latihan/bab5/praktik", "touch latihan/bab5/praktik", "cd latihan/bab5/praktik", "rm latihan"], "a": 0, "e": "-p membuat folder induk yang belum ada."}, {"q": "Kamu lupa di mana menyimpan laporan.txt (ada di dalam /home/khalid). Perintah terbaik...", "o": ["find /home/khalid -name \"laporan.txt\"", "cd laporan.txt", "mkdir laporan.txt", "tail laporan.txt"], "a": 0, "e": "find mencari file; mulailah dari direktori yang sesuai."}, {"q": "Kamu ingin melihat 3 baris pertama catatan.txt. Perintah yang tepat adalah...", "o": ["head -n 3 catatan.txt", "tail -n 3 catatan.txt", "cat -n 3", "ls -3 catatan.txt"], "a": 0, "e": "head menampilkan awal file; -n menentukan jumlah baris."}, {"q": "Mengapa sudo apt update membutuhkan sudo, sedangkan mkdir di folder home sendiri tidak?", "o": ["Memperbarui informasi paket adalah tindakan sistem yang butuh hak administrator", "mkdir tidak boleh memakai sudo", "apt update menghapus folder home", "sudo dibutuhkan semua perintah"], "a": 0, "e": "Kebutuhan sudo bergantung pada lokasi dan hak akses perintah."}, {"q": "Kamu membuat folder documents, lalu cd Documents menghasilkan \"No such file or directory\". Penyebabnya...", "o": ["Huruf besar/kecil berbeda (case-sensitive)", "Terminal rusak", "Folder otomatis terhapus", "cd tidak bisa masuk folder"], "a": 0, "e": "Documents berbeda dari documents di Linux."}, {"q": "Setelah mv tugas1.txt Tugas/, tugas1.txt tidak lagi tampil di folder awal. Penjelasannya...", "o": ["mv memindahkan file ke Tugas/, bukan menyalin", "File terhapus karena error", "cp otomatis berjalan", "Tugas/ adalah nama baru file"], "a": 0, "e": "mv memindahkan; file kini ada di Tugas/."}];
+(function(){const P=[1,0,2,3,1,2,0,3,2,0,3,1,2,1,0,3,2,0,1,3,1,2,0,3,2];QUIZ.forEach((it,i)=>{const t=P[i],f=it.a;if(f!==t){const x=it.o[t];it.o[t]=it.o[f];it.o[f]=x;it.a=t;}});})();
+const LETTERS = ['a', 'b', 'c', 'd'];
+        (function renderQuiz() {
+            const cont = document.getElementById('quiz-container');
+            const kunci = document.getElementById('kunci-list');
+            QUIZ.forEach((item, i) => {
+                const n = i + 1;
+                const box = document.createElement('div');
+                box.className = 'bg-dark border border-gray-800 rounded-xl p-6';
+                let html = '<p class="font-semibold text-white mb-4">' + n + '. ' + item.q + '</p>' +
+                    '<div class="space-y-2" data-question="' + n + '" data-correct="' + LETTERS[item.a] + '">';
+                item.o.forEach((opt, k) => {
+                    html += '<label class="quiz-option flex items-center gap-3 p-3 rounded-lg border border-gray-700 cursor-pointer">' +
+                        '<input type="radio" name="q' + n + '" value="' + LETTERS[k] + '" class="accent-primary"> <span></span></label>';
+                });
+                html += '</div><div class="fb-box mt-4 text-sm rounded-lg p-3" id="fb-' + n + '"></div>';
+                box.innerHTML = html;
+                // isi teks opsi secara aman
+                box.querySelectorAll('label span').forEach((sp, k) => { sp.textContent = item.o[k]; });
+                cont.appendChild(box);
+
+                const li = document.createElement('li');
+                li.innerHTML = '<strong class="text-primary">' + LETTERS[item.a].toUpperCase() + '.</strong> <span></span>';
+                li.querySelector('span').textContent = item.e;
+                kunci.appendChild(li);
+            });
+        })();
+
+        /* ================= ENGINE KUIS ================= */
+        const form = document.getElementById('quiz-form');
+        const resultCard = document.getElementById('result-card');
+        let lastResultText = '';
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const namaInput = document.getElementById('nama-siswa').value.trim();
+            if (!namaInput) {
+                alert('Mohon isi nama kamu terlebih dahulu sebelum mengumpulkan jawaban.');
+                document.getElementById('nama-siswa').focus();
+                return;
+            }
+
+            const groups = document.querySelectorAll('[data-question]');
+            let unanswered = [];
+            groups.forEach(g => {
+                const qNum = g.getAttribute('data-question');
+                const checked = g.querySelector('input[type="radio"]:checked');
+                if (!checked) unanswered.push(qNum);
+            });
+            if (unanswered.length > 0) {
+                alert('Masih ada soal pilihan ganda yang belum dijawab (nomor: ' + unanswered.join(', ') + ').');
+                return;
+            }
+
+            let correctCount = 0;
+            const total = groups.length;
+
+            groups.forEach(g => {
+                const qNum = parseInt(g.getAttribute('data-question'), 10);
+                const correctVal = g.getAttribute('data-correct');
+                const checked = g.querySelector('input[type="radio"]:checked');
+                const labels = g.querySelectorAll('label.quiz-option');
+
+                labels.forEach(lbl => {
+                    lbl.classList.add('locked');
+                    const input = lbl.querySelector('input');
+                    if (input.value === correctVal) {
+                        lbl.classList.add('correct-answer');
+                    } else if (input.checked && input.value !== correctVal) {
+                        lbl.classList.add('wrong-answer');
+                    }
+                });
+
+                const isCorrect = checked && checked.value === correctVal;
+                if (isCorrect) correctCount++;
+
+                const fb = document.getElementById('fb-' + qNum);
+                if (fb) {
+                    const item = QUIZ[qNum - 1];
+                    fb.className = 'fb-box show mt-4 text-sm rounded-lg p-3 ' +
+                        (isCorrect ? 'bg-emerald-900/20 border border-emerald-700 text-emerald-200' : 'bg-red-900/20 border border-red-800 text-red-200');
+                    fb.innerHTML = '';
+                    const head = document.createElement('strong');
+                    head.textContent = isCorrect ? 'Benar! ' : 'Belum tepat. Jawaban yang benar: ' + correctVal.toUpperCase() + '. ';
+                    fb.appendChild(head);
+                    fb.appendChild(document.createTextNode(item.e));
+                }
+            });
+
+            const score = Math.round((correctCount / total) * 100);
+
+            document.getElementById('result-nama').textContent = namaInput;
+            document.getElementById('result-score').textContent = score;
+            document.getElementById('result-fraction').textContent = correctCount + '/' + total;
+            resultCard.classList.remove('hidden');
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('submit-btn').classList.add('opacity-50', 'cursor-not-allowed');
+
+            const essay = document.getElementById('essay-jawaban').value.trim();
+            lastResultText =
+                'HASIL KUIS - BAB 5 (Linux Fundamental)\n' +
+                'Nama: ' + namaInput + '\n' +
+                'Nilai Pilihan Ganda: ' + score + ' (' + correctCount + '/' + total + ' benar)\n' +
+                'Jawaban No.26 (Reflektif): ' + (essay || '-(kosong)-');
+
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        function ulangiKuis() {
+            document.querySelectorAll('[data-question]').forEach(g => {
+                g.querySelectorAll('label.quiz-option').forEach(lbl => {
+                    lbl.classList.remove('locked', 'correct-answer', 'wrong-answer', 'selected');
+                    lbl.querySelector('input').checked = false;
+                });
+            });
+            document.querySelectorAll('.fb-box').forEach(fb => { fb.className = 'fb-box mt-4 text-sm rounded-lg p-3'; fb.innerHTML = ''; });
+            resultCard.classList.add('hidden');
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            lastResultText = '';
+            document.getElementById('quiz-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Tandai opsi terpilih (visual)
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.matches('#quiz-form input[type="radio"]')) {
+                const group = e.target.closest('[data-question]');
+                if (!group) return;
+                group.querySelectorAll('label.quiz-option').forEach(l => l.classList.remove('selected'));
+                e.target.closest('label').classList.add('selected');
+            }
+        });
+
+        function salinHasil() {
+            navigator.clipboard.writeText(lastResultText).then(() => {
+                const btn = document.getElementById('copy-btn');
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check mr-2"></i> Tersalin!';
+                setTimeout(() => { btn.innerHTML = original; }, 2000);
+            }).catch(() => {
+                alert('Gagal menyalin otomatis. Silahkan screenshot layar hasil kuis ini.');
+            });
+        }
+    
+
+(function(){
+const T=document.getElementById('term-out'),I=document.getElementById('term-in'),PS=document.getElementById('term-ps');
+let fs,cwd,hist=[],hi=0;
+const D=c=>({t:'d',c:c||{}}),F=d=>({t:'f',d:d});
+function reset(){fs=D({home:D({khalid:D({dokumen:D(),tugas:D(),'catatan.txt':F('Nama: Siswa ASJ\nKelas: XI TJKT\nMateri: Linux Fundamental'),'.profile':F('# file tersembunyi')})}),etc:D({'os-release':F('NAME="Ubuntu"\nPRETTY_NAME="Ubuntu (contoh simulasi)"')})});cwd=['home','khalid'];T.textContent='Simulasi terminal (bukan Ubuntu sungguhan). Ketik help untuk bantuan.\n';ps();}
+function ps(){PS.textContent='khalid@asj-server01:'+(cwd.join('/')==='home/khalid'?'~':'/'+cwd.join('/'))+'$';}
+function res(p){let a=p.startsWith('/')?[]:cwd.slice();if(p==='~'||p.startsWith('~/')){a=['home','khalid'];p=p.slice(1);}for(const s of p.split('/')){if(!s||s==='.')continue;if(s==='..')a.pop();else a.push(s);}return a;}
+function get(a){let n=fs;for(const s of a){if(n.t!=='d'||!n.c[s])return null;n=n.c[s];}return n;}
+function par(a){return {d:get(a.slice(0,-1)),n:a[a.length-1]};}
+function clone(n){return JSON.parse(JSON.stringify(n));}
+function walk(n,path,cb){cb(n,path);if(n.t==='d')Object.keys(n.c).sort().forEach(k=>walk(n.c[k],path+(path.endsWith('/')?'':'/')+k,cb));}
+function run(line){
+const tk=(line.match(/"[^"]*"|\S+/g)||[]).map(s=>s.replace(/^"|"$/g,''));if(!tk.length)return '';
+const cmd=tk[0],fl=tk.slice(1).filter(x=>x[0]==='-'&&x.length>1),ar=tk.slice(1).filter(x=>!(x[0]==='-'&&x.length>1)),has=f=>fl.some(x=>x.includes(f));
+switch(cmd){
+case 'help':return 'Perintah: pwd, ls [-l -a], cd, mkdir [-p], touch, cp [-r], mv, rm [-r], cat, find, clear';
+case 'clear':T.textContent='';return null;
+case 'pwd':return '/'+cwd.join('/');
+case 'ls':{const p=ar[0]?res(ar[0]):cwd,n=get(p);if(!n)return "ls: cannot access '"+ar[0]+"': No such file or directory";if(n.t==='f')return ar[0];
+let k=Object.keys(n.c).sort();if(!has('a'))k=k.filter(x=>x[0]!=='.');if(has('a'))k=['.','..'].concat(k);
+if(has('l'))return k.map(x=>{const m=n.c[x];const d=!m||m.t==='d';return (d?'drwxr-xr-x':'-rw-r--r--')+' 1 khalid khalid '+String(d?4096:(m.d||'').length).padStart(5)+' '+x;}).join('\n');return k.join('  ');}
+case 'cd':{if(!ar[0]||ar[0]==='~'){cwd=['home','khalid'];return '';}const p=res(ar[0]),n=get(p);if(!n)return 'bash: cd: '+ar[0]+': No such file or directory';if(n.t!=='d')return 'bash: cd: '+ar[0]+': Not a directory';cwd=p;return '';}
+case 'mkdir':{if(!ar.length)return 'mkdir: missing operand';let o=[];ar.forEach(x=>{const a=res(x);if(get(a)){if(!has('p'))o.push("mkdir: cannot create directory '"+x+"': File exists");return;}if(has('p')){let n=fs;a.forEach(s=>{if(!n.c[s])n.c[s]=D();n=n.c[s];});return;}const q=par(a);if(!q.d)o.push("mkdir: cannot create directory '"+x+"': No such file or directory");else q.d.c[q.n]=D();});return o.join('\n');}
+case 'touch':{if(!ar.length)return 'touch: missing file operand';let o=[];ar.forEach(x=>{const a=res(x);if(get(a))return;const q=par(a);if(!q.d)o.push("touch: cannot touch '"+x+"': No such file or directory");else q.d.c[q.n]=F('');});return o.join('\n');}
+case 'cp':case 'mv':{if(ar.length<2)return cmd+': missing file operand';const sa=res(ar[0]),sn=get(sa);if(!sn)return cmd+": cannot stat '"+ar[0]+"': No such file or directory";if(cmd==='cp'&&sn.t==='d'&&!has('r'))return "cp: -r not specified; omitting directory '"+ar[0]+"'";
+let da=res(ar[1]),dn=get(da);if(dn&&dn.t==='d')da=da.concat(sa[sa.length-1]);const q=par(da);if(!q.d)return cmd+": cannot create '"+ar[1]+"': No such file or directory";
+if(cmd==='mv'&&da.join('/').startsWith(sa.join('/')+'/'))return 'mv: cannot move into itself';
+q.d.c[q.n]=clone(sn);if(cmd==='mv'){const sp=par(sa);delete sp.d.c[sp.n];}return '';}
+case 'rm':{if(!ar.length)return 'rm: missing operand';let o=[];ar.forEach(x=>{const a=res(x),n=get(a);if(!a.length||(a.length<=2&&a[0]==='home')||a.join('/')==='etc')return o.push('rm: simulasi menolak menghapus direktori penting: '+x);if(!n)return o.push("rm: cannot remove '"+x+"': No such file or directory");if(n.t==='d'&&!has('r'))return o.push("rm: cannot remove '"+x+"': Is a directory");const q=par(a);delete q.d.c[q.n];if(cwd.join('/').startsWith(a.join('/')))cwd=a.slice(0,-1);});return o.join('\n');}
+case 'cat':{if(!ar.length)return 'cat: missing file operand';return ar.map(x=>{const n=get(res(x));return !n?'cat: '+x+': No such file or directory':n.t==='d'?'cat: '+x+': Is a directory':n.d;}).join('\n');}
+case 'find':{let st=ar[0]&&!tk.includes(ar[0].replace(/^/,''))?'.':(tk[1]&&tk[1][0]!=='-'?tk[1]:'.');const ni=tk.indexOf('-name'),ti=tk.indexOf('-type');const nm=ni>0?tk[ni+1].replace(/^"|"$/g,''):null,ty=ti>0?tk[ti+1]:null;const sa=res(st),sn=get(sa);if(!sn)return "find: '"+st+"': No such file or directory";const re=nm?new RegExp('^'+nm.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$'):null;const o=[];const base=st.endsWith('/')&&st.length>1?st.slice(0,-1):st;walk(sn,base,(n,p)=>{const name=p.split('/').pop();if(ty==='f'&&n.t!=='f')return;if(ty==='d'&&n.t!=='d')return;if(re&&!re.test(name))return;o.push(p);});return o.join('\n');}
+default:return 'bash: '+cmd+': command not found';}}
+function exec(line){T.textContent+=PS.textContent+' '+line+'\n';const r=run(line);if(r)T.textContent+=r+'\n';ps();T.scrollTop=T.scrollHeight;}
+I.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=I.value;I.value='';if(v.trim()){hist.push(v);hi=hist.length;}exec(v);}else if(e.key==='ArrowUp'){if(hi>0)I.value=hist[--hi];e.preventDefault();}else if(e.key==='ArrowDown'){I.value=hi<hist.length-1?hist[++hi]:'';hi=Math.min(hi+1,hist.length);e.preventDefault();}});
+document.getElementById('term-reset').addEventListener('click',()=>{hist=[];reset();});
+const ex=['pwd','ls -la','mkdir -p latihan/bab5','touch latihan/a.txt','cp catatan.txt latihan/','cat catatan.txt','find . -name "*.txt"','cd ..','rm tugas'];
+const ew=document.getElementById('term-ex');ex.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='bg-gray-800 text-primary font-mono text-xs px-3 py-1 rounded-full hover:bg-gray-700';b.textContent=x;b.onclick=()=>{I.value=x;I.focus();};ew.appendChild(b);});
+reset();})();
+</script>
+<script src="../../assets/js/master.js"></script>
+</body>
+</html>

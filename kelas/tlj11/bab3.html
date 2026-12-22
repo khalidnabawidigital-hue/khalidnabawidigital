@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../../assets/js/tema.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>Teknik Layanan Jaringan - BAB 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        primaryDark: '#1e40af',
+                        accent: '#22c55e',
+                        darkBg: '#121212',
+                        darkCard: '#1E1E1E'
+                    },
+                    fontFamily: {
+                        poppins: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+        .dark .glass {
+            background: rgba(30, 30, 30, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .dark .glass-panel {
+            background: rgba(30, 30, 30, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .slide-in-right { animation: slideInRight 0.4s ease-out forwards; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #90CAF9; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #424242; }
+
+        /* Game Elements */
+        .flashcard-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Interactive Match */
+        .match-item { transition: all 0.2s; cursor: pointer; }
+        .match-item.selected { border-color: #2563eb; background-color: #E3F2FD; transform: scale(1.02); }
+        .dark .match-item.selected { border-color: #64B5F6; background-color: #0D47A1; }
+        .match-item.matched { opacity: 0.5; pointer-events: none; border-color: #22c55e; background-color: #E8F5E9; }
+        .dark .match-item.matched { background-color: #1B5E20; color: white; }
+
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+
+        /* Bab 3 additions */
+        .wire-chip { height: 2.75rem; border-radius: 0.6rem; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:0.72rem; text-align:center; box-shadow: 0 2px 6px rgba(0,0,0,.2); cursor:pointer; transition:.2s; user-select:none; padding: 0 4px;}
+        .wire-chip:hover { transform: translateY(-3px) scale(1.03); }
+        .wire-chip.used { opacity:.3; pointer-events:none; }
+        .wire-slot { height:2.75rem; border-radius:0.6rem; border:2px dashed #9CA3AF; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; color:#fff; text-align:center; padding:0 2px;}
+        .pin-box { width:2.6rem; height:2.6rem; border-radius:0.6rem; display:flex; align-items:center; justify-content:center; font-weight:800; cursor:pointer; transition:.2s; color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+        .pin-box:hover { transform: translateY(-4px); }
+        .pin-box.active { outline: 3px solid #2563eb; outline-offset:2px; }
+        .badge-card.locked { filter: grayscale(1); opacity: .4; }
+        .core-wrap { position:relative; width:180px; height:180px; margin:0 auto; }
+        .core-ring { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:700; text-align:center; color:#fff; }
+        .modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,.65); z-index:9998; display:flex; align-items:center; justify-content:center; padding:1rem; }
+        .device-node { cursor:pointer; transition:.2s; }
+        .device-node:hover { transform: translateY(-4px); }
+        .tab-btn.active-tab { background:#2563eb !important; color:#fff !important; font-weight:700; }
+        .conn-line { height:3px; background: repeating-linear-gradient(90deg,#2563eb,#2563eb 6px,transparent 6px,transparent 12px); flex:1; align-self:center; }
+    </style>
+<link rel="stylesheet" href="../../assets/css/master.css">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body class="kb kb-tlj11 bg-blue-50 text-gray-800 dark:bg-darkBg dark:text-gray-200 min-h-screen flex flex-col md:flex-row overflow-hidden" data-tanpa-kaki>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Sidebar / Bottom Nav -->
+    <nav id="sidebar" class="glass-panel w-full md:w-64 md:min-h-screen flex flex-col justify-between fixed md:relative bottom-0 md:bottom-auto z-50 transition-all duration-300">
+        <div class="p-4 hidden md:block">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-3">
+                <a href="bab2.html" class="hover:text-primary dark:hover:text-blue-400 transition flex items-center gap-1"><i class="fas fa-arrow-left"></i> Bab 2</a>
+                <a href="index.html" class="hover:text-primary dark:hover:text-blue-400 transition">Roadmap</a>
+                <a href="bab4.html" class="hover:text-primary dark:hover:text-blue-400 transition flex items-center gap-1">Bab 4 <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <h1 class="text-xl font-bold text-primary dark:text-blue-400 flex items-center gap-2">
+                <i class="fas fa-network-wired"></i> TLJ Kelas XI
+            </h1>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">BAB 3: Media Transmisi</p>
+            <p class="text-[11px] text-gray-400 dark:text-gray-500">SMK Bintang Raudloh</p>
+        </div>
+
+        <ul class="flex md:flex-col flex-row w-full justify-around md:justify-start overflow-x-auto md:overflow-visible gap-2 p-2 md:p-4 text-sm md:text-base flex-1">
+            <li onclick="app.navigate('home')" id="nav-home" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition text-center md:text-left min-w-[70px]">
+                <i class="fas fa-home text-lg"></i> <span class="hidden md:inline">Beranda</span>
+            </li>
+            <li onclick="app.navigate('konsep')" id="nav-konsep" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-diagram-project text-lg"></i> <span class="hidden md:inline">Konsep &amp; Jenis</span>
+            </li>
+            <li onclick="app.navigate('tembaga')" id="nav-tembaga" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-ethernet text-lg"></i> <span class="hidden md:inline">Kabel UTP &amp; STP</span>
+            </li>
+            <li onclick="app.navigate('fiber')" id="nav-fiber" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-lightbulb text-lg"></i> <span class="hidden md:inline">Fiber Optic</span>
+            </li>
+            <li onclick="app.navigate('wireless')" id="nav-wireless" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-wifi text-lg"></i> <span class="hidden md:inline">Wireless</span>
+            </li>
+            <li onclick="app.navigate('simulasi')" id="nav-simulasi" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-map-signs text-lg"></i> <span class="hidden md:inline">Simulasi</span>
+            </li>
+            <li onclick="app.navigate('praktik')" id="nav-praktik" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-flask text-lg"></i> <span class="hidden md:inline">Praktik</span>
+            </li>
+            <li onclick="app.navigate('games')" id="nav-games" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-gamepad text-lg text-purple-500"></i> <span class="hidden md:inline font-semibold">Games</span>
+            </li>
+            <li onclick="app.navigate('kuis')" id="nav-kuis" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-clipboard-list text-lg text-accent"></i> <span class="hidden md:inline font-semibold">Kuis</span>
+            </li>
+            <li onclick="app.navigate('refleksi')" id="nav-refleksi" class="nav-btn cursor-pointer p-3 rounded-xl flex flex-col md:flex-row items-center gap-2 hover:bg-blue-100 dark:hover:bg-gray-800 transition min-w-[70px]">
+                <i class="fas fa-pen-to-square text-lg"></i> <span class="hidden md:inline">Refleksi</span>
+            </li>
+        </ul>
+
+        <div class="p-4 hidden md:flex flex-col gap-3">
+            <button onclick="app.toggleTheme()" class="w-full py-2 px-4 rounded-xl glass hover:bg-blue-100 dark:hover:bg-gray-700 transition flex items-center justify-center gap-2 shadow-sm" aria-label="Ganti mode gelap/terang">
+                <i id="theme-icon" class="fas fa-moon"></i> <span id="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-screen overflow-y-auto pb-20 md:pb-0 relative" id="main-scroll">
+        <!-- Topbar Mobile -->
+        <div class="md:hidden flex justify-between items-center p-4 glass-panel sticky top-0 z-40">
+            <a href="bab2.html" class="p-2 -ml-2 rounded-full glass" aria-label="Kembali ke Bab 2"><i class="fas fa-arrow-left text-primary dark:text-blue-400"></i></a>
+            <h1 class="font-bold text-primary dark:text-blue-400"><i class="fas fa-network-wired"></i> Bab 3: Media Transmisi</h1>
+            <button onclick="app.toggleTheme()" class="p-2 rounded-full glass" aria-label="Ganti mode gelap/terang"><i id="theme-icon-mobile" class="fas fa-moon"></i></button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="h-1 bg-gray-200 dark:bg-gray-700 w-full fixed top-0 md:top-0 z-50">
+            <div id="progress-bar" class="h-full bg-accent transition-all duration-300 w-0"></div>
+        </div>
+
+        <!-- Dynamic Content Container -->
+        <div id="content-container" class="p-4 md:p-8 max-w-5xl mx-auto min-h-[90vh] flex flex-col justify-center">
+            <!-- Content Injected Here by JS -->
+        </div>
+    </main>
+
+    <!-- Generic Modal -->
+    <div id="app-modal" class="modal-overlay hidden" onclick="if(event.target===this) app.closeModal()">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-8 relative fade-in" onclick="event.stopPropagation()">
+            <button onclick="app.closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-red-100 dark:hover:bg-red-900 flex items-center justify-center transition" aria-label="Tutup"><i class="fas fa-times"></i></button>
+            <div id="app-modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // Audio Engine for Sound Effects (No external files)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const playSound = (type) => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'win') {
+                osc.type = 'square';
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                    setTimeout(() => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.frequency.value = freq;
+                        g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                        o.start(); o.stop(audioCtx.currentTime + 0.3);
+                    }, i * 150);
+                });
+            }
+        };
+
+        const initConfetti = () => {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particles = [];
+
+            const createParticles = () => {
+                for(let i=0; i<100; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height - canvas.height,
+                        r: Math.random() * 6 + 2,
+                        dx: Math.random() * 4 - 2,
+                        dy: Math.random() * 5 + 2,
+                        color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                        tilt: Math.floor(Math.random() * 10) - 10,
+                        tiltAngleInc: (Math.random() * 0.07) + 0.05,
+                        tiltAngle: 0
+                    });
+                }
+            };
+
+            let animationId;
+            const draw = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, i) => {
+                    p.tiltAngle += p.tiltAngleInc;
+                    p.y += (Math.cos(p.tiltAngle) + 1 + p.r / 2) / 2;
+                    p.x += Math.sin(p.tiltAngle) * 2;
+
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+                    ctx.stroke();
+
+                    if(p.y > canvas.height) particles.splice(i, 1);
+                });
+
+                if(particles.length > 0) animationId = requestAnimationFrame(draw);
+            };
+
+            createParticles();
+            draw();
+            setTimeout(() => cancelAnimationFrame(animationId), 5000);
+        };
+
+        // ============= DATA =============
+        const wireColorStyle = (name) => {
+            const map = {
+                'Putih Hijau': 'linear-gradient(90deg,#ffffff 50%,#16a34a 50%)',
+                'Hijau': '#16a34a',
+                'Putih Orange': 'linear-gradient(90deg,#ffffff 50%,#f97316 50%)',
+                'Biru': '#2563eb',
+                'Putih Biru': 'linear-gradient(90deg,#ffffff 50%,#2563eb 50%)',
+                'Orange': '#f97316',
+                'Putih Coklat': 'linear-gradient(90deg,#ffffff 50%,#92400e 50%)',
+                'Coklat': '#92400e'
+            };
+            return map[name] || '#666';
+        };
+        const wireTextClass = (name) => (name === 'Putih Hijau' || name === 'Putih Orange' || name === 'Putih Biru' || name === 'Putih Coklat') ? 'text-gray-800' : 'text-white';
+
+        const T568A = ['Putih Hijau','Hijau','Putih Orange','Biru','Putih Biru','Orange','Putih Coklat','Coklat'];
+        const T568B = ['Putih Orange','Orange','Putih Hijau','Biru','Putih Biru','Hijau','Putih Coklat','Coklat'];
+
+        const mediaData = {
+            utp: {
+                nama: 'UTP', kepanjangan: 'Unshielded Twisted Pair', icon: 'fa-ethernet', color: '#2563eb',
+                cara: 'Data dikirim sebagai sinyal listrik melalui 4 pasang kabel tembaga yang dipilin. Pilinan ini membantu meredam interferensi antar pasangan kabel.',
+                karakteristik: 'Tanpa lapisan pelindung logam (shielding), fleksibel, dan ringan.',
+                kelebihan: 'Murah, mudah dipasang, fleksibel, umum tersedia di pasaran.',
+                kekurangan: 'Lebih rentan terhadap interferensi elektromagnetik (EMI) dibanding STP.',
+                penggunaan: 'Jaringan LAN kantor, sekolah, dan rumah.',
+                konektor: 'RJ45',
+                jarak: 'Sekitar 100 meter per segmen.',
+                kecepatan: 'Tergantung kategori, umumnya 100 Mbps – 10 Gbps.'
+            },
+            stp: {
+                nama: 'STP', kepanjangan: 'Shielded Twisted Pair', icon: 'fa-shield-halved', color: '#7c3aed',
+                cara: 'Sama seperti UTP (data dikirim melalui pasangan kabel terpilin), namun setiap pasangan atau keseluruhan kabel dibungkus lapisan pelindung logam (shield) untuk menahan interferensi dari luar.',
+                karakteristik: 'Memiliki lapisan shielding logam/foil, sedikit lebih kaku dan tebal dari UTP.',
+                kelebihan: 'Lebih tahan terhadap interferensi elektromagnetik (EMI), cocok di lingkungan "berisik" secara elektrik.',
+                kekurangan: 'Lebih mahal, lebih kaku, instalasi lebih rumit karena shielding perlu di-grounding.',
+                penggunaan: 'Pabrik, ruang mesin, area dengan banyak peralatan listrik besar.',
+                konektor: 'RJ45 (shielded)',
+                jarak: 'Sekitar 100 meter per segmen.',
+                kecepatan: 'Setara UTP pada kategori yang sama.'
+            },
+            fiber: {
+                nama: 'Fiber Optic', kepanjangan: 'Serat Optik', icon: 'fa-lightbulb', color: '#f59e0b',
+                cara: 'Data diubah menjadi pulsa cahaya lalu dikirim melalui serat kaca/plastik yang sangat tipis. Cahaya memantul di dalam serat hingga sampai ke penerima.',
+                karakteristik: 'Terbuat dari serat kaca/plastik, sangat tipis, transmisi menggunakan cahaya bukan listrik.',
+                kelebihan: 'Sangat cepat, jarak jauh, tidak terpengaruh interferensi elektromagnetik.',
+                kekurangan: 'Harga lebih mahal, instalasi butuh keahlian khusus, serat mudah patah jika ditekuk tajam.',
+                penggunaan: 'Backbone jaringan, koneksi antar gedung/kota, internet fiber rumah.',
+                konektor: 'SC, LC, ST',
+                jarak: 'Bisa mencapai puluhan kilometer.',
+                kecepatan: 'Sangat tinggi, bisa mencapai skala Gbps hingga Tbps.'
+            },
+            wireless: {
+                nama: 'Wireless', kepanjangan: 'Transmisi Nirkabel', icon: 'fa-wifi', color: '#0ea5e9',
+                cara: 'Data dikirim melalui gelombang radio dari perangkat pengirim ke Access Point/router tanpa memerlukan kabel fisik antar perangkat client.',
+                karakteristik: 'Tidak memakai media fisik antar client, memakai frekuensi radio (2.4 GHz/5 GHz/6 GHz).',
+                kelebihan: 'Fleksibel, mendukung mobilitas, instalasi ke banyak client lebih cepat.',
+                kekurangan: 'Kecepatan dan jangkauan dipengaruhi jarak, penghalang (tembok), dan interferensi sinyal lain.',
+                penggunaan: 'Jaringan WiFi rumah, sekolah, kafe, ruang publik.',
+                konektor: 'Tidak menggunakan konektor kabel (antena internal/eksternal)',
+                jarak: 'Puluhan meter, tergantung kekuatan sinyal dan penghalang.',
+                kecepatan: 'Bervariasi tergantung standar WiFi (Wi-Fi 4/5/6) dan frekuensi.'
+            }
+        };
+
+        const connectorData = {
+            sc: { nama: 'SC (Subscriber Connector)', ciri: 'Berbentuk persegi, menggunakan sistem push-pull (dorong-tarik) tanpa ulir, ukuran relatif lebih besar.', penggunaan: 'Umum di jaringan backbone dan perangkat lama, mudah dipasang meski ukurannya besar.' },
+            lc: { nama: 'LC (Lucent Connector)', ciri: 'Bentuk kecil mirip RJ45 mini dengan pengunci klik (latch) kecil, hemat tempat pada panel.', penggunaan: 'Sangat umum di perangkat jaringan modern (switch, SFP module) karena ukurannya kompak.' },
+            st: { nama: 'ST (Straight Tip)', ciri: 'Berbentuk bulat dengan sistem pengunci berupa putaran/ulir seperti konektor BNC.', penggunaan: 'Banyak dipakai pada instalasi fiber optic generasi lama.' }
+        };
+
+        const glossaryData = [
+            { term: 'UTP', def: 'Unshielded Twisted Pair — kabel jaringan berpasangan terpilin tanpa lapisan pelindung logam.' },
+            { term: 'STP', def: 'Shielded Twisted Pair — kabel jaringan terpilin dengan lapisan pelindung logam (shield) dari interferensi.' },
+            { term: 'Fiber Optic', def: 'Media transmisi yang mengirim data berupa pulsa cahaya melalui serat kaca/plastik.' },
+            { term: 'Wireless', def: 'Media transmisi tanpa kabel yang menggunakan gelombang radio.' },
+            { term: 'RJ45', def: 'Konektor 8 pin yang digunakan pada ujung kabel UTP/STP untuk jaringan Ethernet.' },
+            { term: 'T568A', def: 'Standar urutan warna kabel UTP versi A, sering dipakai untuk jaringan rumah/pemerintahan.' },
+            { term: 'T568B', def: 'Standar urutan warna kabel UTP versi B, paling umum dipakai di Indonesia.' },
+            { term: 'Straight', def: 'Kabel dengan kedua ujung memakai standar warna yang sama (T568B–T568B).' },
+            { term: 'Crossover', def: 'Kabel dengan kedua ujung memakai standar warna berbeda (T568A–T568B).' },
+            { term: 'Core', def: 'Bagian inti fiber optic tempat cahaya merambat membawa data.' },
+            { term: 'Cladding', def: 'Lapisan pembungkus core yang memantulkan cahaya agar tetap berada di dalam core.' },
+            { term: 'Single Mode', def: 'Jenis fiber optic dengan core kecil, satu jalur cahaya, cocok jarak jauh.' },
+            { term: 'Multimode', def: 'Jenis fiber optic dengan core lebih besar, banyak jalur cahaya, cocok jarak lebih pendek.' },
+            { term: 'SC', def: 'Konektor fiber optic berbentuk persegi dengan sistem push-pull.' },
+            { term: 'LC', def: 'Konektor fiber optic berukuran kecil dengan pengunci latch, umum di perangkat modern.' },
+            { term: 'ST', def: 'Konektor fiber optic berbentuk bulat dengan sistem kunci putar.' },
+            { term: 'Access Point', def: 'Perangkat yang memancarkan sinyal WiFi agar perangkat nirkabel bisa terhubung ke jaringan.' },
+            { term: 'SSID', def: 'Nama dari sebuah jaringan WiFi yang muncul saat kita mencari jaringan di perangkat.' },
+            { term: 'Interferensi', def: 'Gangguan sinyal yang dapat menurunkan kualitas transmisi data.' },
+            { term: 'EMI', def: 'Electromagnetic Interference — gangguan elektromagnetik dari peralatan listrik di sekitar kabel.' }
+        ];
+
+        const quizData = [
+            { q: "Media transmisi dalam jaringan komputer berfungsi sebagai...", options: ["Penyimpan data", "Jalur pengiriman data dari pengirim ke penerima", "Pengatur alamat IP", "Aplikasi pengelola jaringan"], ans: 1, expl: "Media transmisi adalah jalur fisik maupun nirkabel yang dilalui data dari perangkat pengirim menuju perangkat penerima." },
+            { q: "UTP merupakan singkatan dari...", options: ["United Twisted Pair", "Unshielded Twisted Pair", "Universal Transfer Protocol", "Unified Twist Port"], ans: 1, expl: "UTP adalah Unshielded Twisted Pair, kabel berpasangan terpilin tanpa pelindung logam." },
+            { q: "Perbedaan utama STP dibanding UTP adalah...", options: ["STP lebih murah", "STP memiliki lapisan shielding pelindung interferensi", "STP tidak memakai kabel tembaga", "STP hanya dipakai untuk WiFi"], ans: 1, expl: "STP memiliki lapisan shielding logam/foil yang membuatnya lebih tahan terhadap interferensi elektromagnetik dibanding UTP." },
+            { q: "Kabel UTP terdiri dari berapa pasang kabel tembaga (pair)?", options: ["2 pair", "3 pair", "4 pair", "6 pair"], ans: 2, expl: "Kabel UTP memiliki 4 pair atau 8 konduktor tembaga di dalamnya." },
+            { q: "Urutan warna pin pertama pada standar T568B adalah...", options: ["Putih Hijau", "Putih Orange", "Biru", "Coklat"], ans: 1, expl: "Standar T568B dimulai dengan Putih Orange pada pin 1, berbeda dengan T568A yang dimulai Putih Hijau." },
+            { q: "Kabel straight dibuat dengan kombinasi standar...", options: ["T568A di kedua ujung atau T568B di kedua ujung", "T568A di satu ujung, T568B di ujung lain", "Tanpa standar apapun", "Hanya menggunakan 4 kabel"], ans: 0, expl: "Kabel straight menggunakan standar yang sama di kedua ujungnya, misalnya T568B–T568B." },
+            { q: "Kabel crossover umumnya digunakan untuk menghubungkan...", options: ["PC ke Switch", "Switch ke Router (perangkat sejenis)", "PC ke Access Point", "Fiber ke Router"], ans: 1, expl: "Crossover (T568A di satu ujung, T568B di ujung lain) umum dipakai untuk menghubungkan perangkat sejenis, misalnya PC ke PC atau Switch ke Switch." },
+            { q: "Konektor yang digunakan pada ujung kabel UTP untuk jaringan Ethernet adalah...", options: ["RJ11", "RJ45", "SC", "BNC"], ans: 1, expl: "RJ45 adalah konektor standar 8 pin yang dipasang pada ujung kabel UTP/STP." },
+            { q: "Jumlah pin pada konektor RJ45 yang umum digunakan untuk kabel Ethernet adalah...", options: ["4", "6", "8", "12"], ans: 2, expl: "Konektor RJ45 memiliki 8 pin sesuai dengan 8 konduktor pada kabel UTP/STP." },
+            { q: "Fiber optic mengirimkan data dalam bentuk...", options: ["Sinyal listrik", "Pulsa cahaya", "Gelombang radio", "Gelombang suara"], ans: 1, expl: "Fiber optic mengirim data menggunakan pulsa cahaya yang merambat di dalam serat kaca/plastik." },
+            { q: "Bagian fiber optic tempat cahaya merambat membawa data disebut...", options: ["Jacket", "Cladding", "Core", "Coating"], ans: 2, expl: "Core adalah bagian inti fiber optic yang menjadi jalur utama perambatan cahaya." },
+            { q: "Fungsi cladding pada fiber optic adalah...", options: ["Menguatkan sinyal listrik", "Memantulkan cahaya agar tetap berada dalam core", "Menyaring data yang masuk", "Menghubungkan ke Access Point"], ans: 1, expl: "Cladding membungkus core dan memantulkan cahaya kembali ke dalam core sehingga cahaya tidak keluar dari jalurnya." },
+            { q: "Fiber optic single mode memiliki ciri...", options: ["Core lebih besar dengan banyak jalur cahaya", "Core lebih kecil dengan satu jalur cahaya utama, cocok jarak jauh", "Tidak menggunakan core", "Hanya bisa dipakai untuk jarak sangat pendek"], ans: 1, expl: "Single mode fiber memiliki core kecil dengan satu jalur cahaya, sehingga cocok untuk transmisi jarak jauh." },
+            { q: "Fiber optic multimode lebih cocok digunakan untuk...", options: ["Jarak sangat jauh antar kota", "Jarak lebih pendek, misalnya dalam satu gedung", "Menggantikan wireless", "Menggantikan RJ45"], ans: 1, expl: "Multimode memiliki core lebih besar dengan banyak jalur cahaya, umum dipakai untuk jarak lebih pendek seperti di dalam gedung." },
+            { q: "Konektor fiber optic yang berukuran kecil dan umum dipakai pada perangkat jaringan modern adalah...", options: ["SC", "LC", "ST", "RJ45"], ans: 1, expl: "Konektor LC berukuran kecil dengan pengunci latch, sehingga banyak digunakan pada perangkat modern seperti switch dan SFP module." },
+            { q: "Wireless mengirimkan data melalui...", options: ["Kabel tembaga", "Serat kaca", "Gelombang radio", "Aliran listrik searah"], ans: 2, expl: "Wireless mengirim data melalui gelombang radio tanpa memerlukan media kabel fisik antar perangkat." },
+            { q: "Fungsi utama Access Point dalam jaringan wireless adalah...", options: ["Menyimpan data pengguna", "Memancarkan sinyal WiFi agar perangkat nirkabel dapat terhubung ke jaringan", "Mengganti fungsi kabel fiber", "Menghitung kecepatan internet"], ans: 1, expl: "Access Point bertugas memancarkan sinyal WiFi sehingga perangkat nirkabel dapat bergabung ke jaringan yang sudah ada." },
+            { q: "WiFi umumnya menggunakan frekuensi...", options: ["2.4 GHz dan 5 GHz", "100 MHz dan 200 MHz", "1 GHz dan 2 GHz", "10 GHz dan 20 GHz"], ans: 0, expl: "Frekuensi 2.4 GHz dan 5 GHz adalah yang paling umum dipakai WiFi, dengan 6 GHz mulai diperkenalkan pada standar terbaru." },
+            { q: "Media transmisi yang paling cocok untuk backbone antar gedung dengan jarak jauh dan bandwidth tinggi adalah...", options: ["UTP", "STP", "Fiber Optic", "Wireless"], ans: 2, expl: "Fiber optic unggul untuk jarak jauh dan bandwidth tinggi karena menggunakan cahaya dan sangat rendah gangguan EMI." },
+            { q: "Jika sebuah PC tidak dapat terhubung ke switch, kemungkinan penyebab yang paling relevan dengan media transmisi adalah...", options: ["Password WiFi salah", "Kabel tidak terpasang dengan baik atau konektor bermasalah", "RAM komputer penuh", "Antivirus aktif"], ans: 1, expl: "Masalah koneksi fisik seperti kabel tidak terpasang atau konektor RJ45 yang tidak ter-crimp dengan baik sering menjadi penyebab utama PC gagal terhubung ke switch." }
+        ];
+
+        const practikData = [
+            { icon: 'fa-ethernet', color:'#2563eb', desc: 'Kabel dengan 8 kabel tembaga warna-warni yang dipilin berpasangan, tanpa lapisan pelindung logam di dalamnya.', correct: 'UTP', options: ['UTP','STP','Fiber Optic','RJ45'] },
+            { icon: 'fa-shield-halved', color:'#7c3aed', desc: 'Kabel mirip UTP, namun dibungkus lapisan foil/logam tambahan sebagai pelindung dari interferensi.', correct: 'STP', options: ['UTP','STP','Access Point','SC'] },
+            { icon: 'fa-bolt', color:'#f59e0b', desc: 'Kabel bening berisi serat kaca sangat tipis yang membawa data dalam bentuk cahaya.', correct: 'Fiber Optic', options: ['UTP','Fiber Optic','STP','LC'] },
+            { icon: 'fa-plug', color:'#16a34a', desc: 'Konektor transparan berukuran kecil dengan 8 pin logam di ujungnya, dipasang di ujung kabel UTP/STP.', correct: 'RJ45', options: ['RJ45','SC','LC','ST'] },
+            { icon: 'fa-circle-dot', color:'#0ea5e9', desc: 'Konektor fiber optic berukuran kecil dengan pengunci klik (latch), umum dipakai pada switch modern.', correct: 'LC', options: ['SC','LC','ST','RJ45'] },
+            { icon: 'fa-circle', color:'#dc2626', desc: 'Konektor fiber optic berbentuk bulat dengan sistem kunci berupa putaran, mirip konektor BNC.', correct: 'ST', options: ['SC','LC','ST','RJ45'] },
+            { icon: 'fa-square', color:'#9333ea', desc: 'Konektor fiber optic berbentuk persegi, dipasang dengan cara didorong lalu ditarik (push-pull) tanpa ulir.', correct: 'SC', options: ['SC','LC','ST','RJ11'] },
+            { icon: 'fa-wifi', color:'#0284c7', desc: 'Perangkat berbentuk kotak dengan antena yang memancarkan sinyal WiFi ke sekitarnya.', correct: 'Access Point', options: ['Access Point','Router','Modem','NIC'] },
+            { icon: 'fa-hammer', color:'#78350f', desc: 'Alat tang khusus yang digunakan untuk memasang konektor RJ45 ke ujung kabel UTP/STP.', correct: 'Tang Crimping', options: ['Tang Crimping','Obeng','Cable Tester','Cutter'] },
+            { icon: 'fa-gauge', color:'#059669', desc: 'Alat kecil dengan lampu LED yang digunakan untuk menguji apakah urutan kabel dan konektor sudah benar.', correct: 'Cable Tester', options: ['Cable Tester','Access Point','Modem','Router'] }
+        ];
+
+        const kasusData = [
+            { kasus: 'Laboratorium komputer memiliki 30 PC yang berada dalam satu ruangan.', options: ['UTP','STP','Fiber Optic','Wireless'], ans: 0, alasan: 'UTP paling sesuai karena jarak antar perangkat dekat, biaya terjangkau, dan mudah dipasang untuk banyak titik dalam satu ruangan.' },
+            { kasus: 'Backbone jaringan antar gedung sekolah membutuhkan koneksi dengan jarak jauh dan bandwidth tinggi.', options: ['UTP','STP','Fiber Optic','Wireless'], ans: 2, alasan: 'Fiber optic unggul untuk jarak jauh dan bandwidth tinggi karena menggunakan cahaya dan minim gangguan EMI.' },
+            { kasus: 'Sekolah ingin menyediakan akses internet untuk laptop siswa tanpa memasang kabel ke setiap laptop.', options: ['UTP','STP','Fiber Optic','Wireless'], ans: 3, alasan: 'Wireless memungkinkan banyak laptop terhubung ke jaringan tanpa kabel fisik ke setiap perangkat.' },
+            { kasus: 'Jaringan dipasang di lingkungan yang memiliki banyak sumber interferensi elektromagnetik (misalnya dekat mesin industri).', options: ['UTP','STP','Fiber Optic','Wireless'], ans: 1, alasan: 'STP dipilih sebagai kabel tembaga yang lebih terlindungi dari interferensi berkat lapisan shielding-nya.' }
+        ];
+
+        const miniLabData = [
+            { pasangan: 'PC → ? → Switch', options: ['UTP','Fiber','Wireless'], ans: 0, alasan: 'PC ke Switch dalam satu ruangan cukup menggunakan kabel UTP dengan konektor RJ45.' },
+            { pasangan: 'Gedung A → ? → Gedung B', options: ['UTP','Fiber','Wireless'], ans: 1, alasan: 'Koneksi antar gedung dengan jarak jauh lebih tepat menggunakan Fiber Optic agar sinyal tetap stabil dan cepat.' },
+            { pasangan: 'Laptop Siswa → ? → Access Point', options: ['UTP','Fiber','Wireless'], ans: 2, alasan: 'Laptop siswa yang berpindah-pindah lebih cocok terhubung ke Access Point secara Wireless.' }
+        ];
+
+        const troubleshootData = [
+            { kasus: 'PC tidak dapat terhubung ke switch.', options: ['Kabel tidak terpasang dengan baik','Warna baju siswa salah','Ukuran monitor terlalu besar','Nama komputer terlalu panjang'], ans: 0, expl: 'Penyebab paling umum adalah kabel yang belum terpasang sempurna di port PC atau switch.' },
+            { kasus: 'Kabel UTP sudah terpasang namun koneksi tetap gagal, saat dicek urutan warnanya tertukar.', options: ['Kabel salah urutan warna (bukan straight/crossover yang sesuai)','RAM PC kurang','Browser belum diupdate','Baterai laptop lemah'], ans: 0, expl: 'Urutan warna yang salah membuat sinyal pada pin tidak sesuai standar, sehingga koneksi gagal terbentuk.' },
+            { kasus: 'RJ45 sudah dipasang, tetapi lampu indikator port tidak menyala sama sekali.', options: ['RJ45 tidak ter-crimp dengan baik ke kabel','Wallpaper desktop terlalu berat','Jam komputer salah','Volume speaker terlalu kecil'], ans: 0, expl: 'Crimping yang tidak sempurna membuat pin RJ45 tidak menempel kuat ke kabel tembaga, sehingga sinyal tidak terkirim.' },
+            { kasus: 'Access Point sudah menyala, namun tidak ada satupun perangkat yang bisa mendapatkan koneksi WiFi.', options: ['Access Point tidak mendapatkan koneksi dari sumber jaringan (misalnya kabel ke AP terputus)','Kabel keyboard longgar','Font di layar terlalu kecil','Mouse tidak terhubung'], ans: 0, expl: 'Jika AP sendiri tidak mendapat koneksi dari jaringan utama, maka tidak ada sinyal internet yang bisa dibagikan meski WiFi menyala.' },
+            { kasus: 'Sambungan fiber optic terpasang namun tidak ada sinyal yang terbaca oleh perangkat penerima.', options: ['Fiber optic menggunakan jenis konektor yang tidak sesuai dengan port perangkat','Ukuran font sistem terlalu besar','Baterai mouse habis','Warna kabel LAN tertukar'], ans: 0, expl: 'Ketidaksesuaian jenis konektor fiber (misalnya SC dipasang di port yang mendukung LC) membuat sambungan tidak dapat terhubung dengan baik.' }
+        ];
+
+        const designerCorrect = { pcSwitch: 'UTP', backbone: 'Fiber', laptop: 'Wireless', konektor: 'RJ45 & LC' };
+
+        // ============= APP =============
+        const app = {
+            state: {
+                page: 'home',
+                theme: 'light',
+                quizIndex: 0,
+                quizScore: 0,
+                quizAnswers: [],
+                gamesData: { matchSelected: null, matchCount: 0 },
+                colorGame: { seq: [], correct: T568B },
+                kasusIndex: 0,
+                kasusScore: 0,
+                labIndex: 0,
+                labScore: 0,
+                practikIndex: 0,
+                practikScore: 0,
+                badges: {}
+            },
+
+            init() {
+                if(localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)){
+                    this.toggleTheme(true);
+                }
+                try {
+                    this.state.badges = JSON.parse(localStorage.getItem('tlj_bab3_badges')) || {};
+                } catch(e) { this.state.badges = {}; }
+                this.navigate('home');
+            },
+
+            toggleTheme(forceDark = false) {
+                const isDark = document.documentElement.classList.contains('dark');
+                if(isDark && !forceDark) {
+                    document.documentElement.classList.remove('dark');
+                    document.getElementById('theme-icon').className = 'fas fa-moon';
+                    document.getElementById('theme-icon-mobile').className = 'fas fa-moon';
+                    document.getElementById('theme-text').innerText = 'Dark Mode';
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    document.getElementById('theme-icon').className = 'fas fa-sun';
+                    document.getElementById('theme-icon-mobile').className = 'fas fa-sun';
+                    document.getElementById('theme-text').innerText = 'Light Mode';
+                    localStorage.setItem('theme', 'dark');
+                }
+            },
+
+            saveBadges() { localStorage.setItem('tlj_bab3_badges', JSON.stringify(this.state.badges)); },
+
+            unlockBadge(key) {
+                if(!this.state.badges[key]) {
+                    this.state.badges[key] = true;
+                    this.saveBadges();
+                }
+            },
+
+            openModal(html) {
+                playSound('click');
+                document.getElementById('app-modal-content').innerHTML = html;
+                document.getElementById('app-modal').classList.remove('hidden');
+            },
+            closeModal() {
+                document.getElementById('app-modal').classList.add('hidden');
+            },
+
+            openMediaModal(key) {
+                const d = mediaData[key];
+                this.openModal(`
+                    <div class="text-center mb-4">
+                        <i class="fas ${d.icon} text-5xl mb-2" style="color:${d.color}"></i>
+                        <h3 class="text-2xl font-bold">${d.nama}</h3>
+                        <p class="text-gray-500 dark:text-gray-400">${d.kepanjangan}</p>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong><i class="fas fa-gears mr-1"></i> Cara Kerja:</strong> ${d.cara}</div>
+                        <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong><i class="fas fa-list mr-1"></i> Karakteristik:</strong> ${d.karakteristik}</div>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div class="bg-green-50 dark:bg-gray-800 p-3 rounded-xl"><strong class="text-green-600 dark:text-green-400"><i class="fas fa-thumbs-up mr-1"></i> Kelebihan:</strong> ${d.kelebihan}</div>
+                            <div class="bg-red-50 dark:bg-gray-800 p-3 rounded-xl"><strong class="text-red-600 dark:text-red-400"><i class="fas fa-thumbs-down mr-1"></i> Kekurangan:</strong> ${d.kekurangan}</div>
+                        </div>
+                        <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong><i class="fas fa-location-dot mr-1"></i> Penggunaan:</strong> ${d.penggunaan}</div>
+                        <div class="grid sm:grid-cols-3 gap-3 text-center">
+                            <div class="bg-gray-100 dark:bg-gray-800 p-3 rounded-xl"><p class="text-xs text-gray-500">Konektor</p><p class="font-bold">${d.konektor}</p></div>
+                            <div class="bg-gray-100 dark:bg-gray-800 p-3 rounded-xl"><p class="text-xs text-gray-500">Jarak</p><p class="font-bold">${d.jarak}</p></div>
+                            <div class="bg-gray-100 dark:bg-gray-800 p-3 rounded-xl"><p class="text-xs text-gray-500">Kecepatan</p><p class="font-bold text-sm">${d.kecepatan}</p></div>
+                        </div>
+                    </div>
+                `);
+            },
+
+            openConnectorModal(key) {
+                const d = connectorData[key];
+                this.openModal(`
+                    <div class="text-center mb-4">
+                        <i class="fas fa-circle-nodes text-5xl mb-2 text-primary"></i>
+                        <h3 class="text-2xl font-bold">${d.nama}</h3>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong><i class="fas fa-eye mr-1"></i> Ciri Umum:</strong> ${d.ciri}</div>
+                        <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><strong><i class="fas fa-location-dot mr-1"></i> Penggunaan:</strong> ${d.penggunaan}</div>
+                    </div>
+                `);
+            },
+
+            navigate(page) {
+                playSound('click');
+                this.state.page = page;
+
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('bg-blue-100', 'dark:bg-gray-800', 'font-bold', 'border-l-4', 'border-primary');
+                    btn.classList.add('opacity-70');
+                });
+                const activeBtn = document.getElementById(`nav-${page}`);
+                if(activeBtn) {
+                    activeBtn.classList.add('bg-blue-100', 'dark:bg-gray-800', 'font-bold', 'border-l-4', 'border-primary', 'opacity-100');
+                    activeBtn.classList.remove('opacity-70');
+                }
+
+                const pages = ['home', 'konsep', 'tembaga', 'fiber', 'wireless', 'simulasi', 'praktik', 'games', 'kuis', 'refleksi'];
+                const prog = ((pages.indexOf(page) + 1) / pages.length) * 100;
+                document.getElementById('progress-bar').style.width = `${prog}%`;
+
+                const container = document.getElementById('content-container');
+                container.innerHTML = '';
+
+                setTimeout(() => {
+                    switch(page) {
+                        case 'home': container.innerHTML = this.renderHome(); break;
+                        case 'konsep': container.innerHTML = this.renderKonsep(); break;
+                        case 'tembaga': container.innerHTML = this.renderTembaga(); this.initTembaga(); this.unlockBadge('cable'); break;
+                        case 'fiber': container.innerHTML = this.renderFiber(); this.unlockBadge('fiber'); break;
+                        case 'wireless': container.innerHTML = this.renderWireless(); this.unlockBadge('wireless'); break;
+                        case 'simulasi': container.innerHTML = this.renderSimulasi(); this.initSimulasi(); break;
+                        case 'praktik': container.innerHTML = this.renderPraktik(); this.initPraktik(); break;
+                        case 'games': container.innerHTML = this.renderGames(); this.initMiniGames(); break;
+                        case 'kuis': container.innerHTML = this.renderKuisIntro(); break;
+                        case 'refleksi': container.innerHTML = this.renderRefleksi(); this.initRefleksi(); break;
+                    }
+                    document.getElementById('main-scroll').scrollTop = 0;
+                }, 50);
+            },
+
+            // ============= HOME =============
+            renderHome() {
+                return `
+                <div class="fade-in space-y-8">
+                    <div class="flex flex-col items-center justify-center text-center">
+                        <div class="glass p-8 md:p-12 rounded-3xl max-w-3xl w-full shadow-2xl relative overflow-hidden">
+                            <div class="absolute -top-20 -right-20 w-64 h-64 bg-primary opacity-10 rounded-full blur-3xl"></div>
+                            <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-accent opacity-10 rounded-full blur-3xl"></div>
+
+                            <div class="text-5xl md:text-7xl text-primary dark:text-blue-400 mb-6 drop-shadow-md">
+                                <i class="fas fa-ethernet"></i>
+                            </div>
+                            <h2 class="text-xl md:text-2xl font-semibold text-gray-500 dark:text-gray-400 mb-2 tracking-wide uppercase">Bab 3</h2>
+                            <h1 class="text-3xl md:text-5xl font-extrabold text-gray-800 dark:text-white mb-4 leading-tight">
+                                Media Transmisi
+                            </h1>
+                            <p class="text-md md:text-lg text-gray-600 dark:text-gray-300 mb-2 max-w-xl mx-auto">
+                                Mengenal Media Transmisi Jaringan
+                            </p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-8 max-w-xl mx-auto">
+                                Kenali UTP, STP, Fiber Optic, dan Wireless — beserta karakteristik, konektor, dan cara memilih media yang tepat untuk kebutuhan jaringan.
+                            </p>
+                            <button onclick="app.navigate('konsep')" class="bg-primary hover:bg-primaryDark text-white font-bold py-4 px-10 rounded-full text-lg shadow-lg shadow-blue-500/30 transition-all hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-3 mx-auto">
+                                <i class="fas fa-play"></i> Mulai Belajar
+                            </button>
+                            <p class="text-xs text-gray-400 mt-6">Guru Pengampu: Khalid Nabawi, S.Kom. — SMK Bintang Raudloh</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl border-t-4 border-accent">
+                        <h3 class="font-bold text-xl mb-3 flex items-center gap-2"><i class="fas fa-graduation-cap text-accent"></i> Capaian Pembelajaran</h3>
+                        <p class="text-gray-700 dark:text-gray-300 leading-relaxed">Peserta didik mampu memahami berbagai media transmisi jaringan, mengenali karakteristik kabel dan konektor jaringan, serta memilih media transmisi yang sesuai dengan kebutuhan jaringan.</p>
+                    </div>
+
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl border-t-4 border-primary">
+                        <h3 class="font-bold text-xl mb-4 flex items-center gap-2"><i class="fas fa-bullseye text-primary"></i> Tujuan Pembelajaran</h3>
+                        <ol class="grid sm:grid-cols-2 gap-x-6 gap-y-2 list-decimal list-inside text-sm text-gray-700 dark:text-gray-300">
+                            <li>Menjelaskan pengertian media transmisi.</li>
+                            <li>Menjelaskan fungsi media transmisi dalam jaringan komputer.</li>
+                            <li>Mengenali kabel UTP.</li>
+                            <li>Mengenali kabel STP.</li>
+                            <li>Menjelaskan karakteristik fiber optic.</li>
+                            <li>Menjelaskan konsep transmisi wireless.</li>
+                            <li>Membedakan UTP, STP, fiber optic, dan wireless.</li>
+                            <li>Mengenali konektor pada masing-masing media.</li>
+                            <li>Menentukan media transmisi sesuai kebutuhan jaringan.</li>
+                            <li>Melakukan identifikasi kabel dan konektor melalui praktik.</li>
+                        </ol>
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-4 text-center"><i class="fas fa-map mr-2"></i> Navigasi Antar Bab</h3>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <a href="bab2.html" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white py-2 px-5 rounded-full shadow-sm hover:opacity-80 transition"><i class="fas fa-arrow-left mr-1"></i> Bab 2</a>
+                            <a href="index.html" class="bg-primary text-white py-2 px-5 rounded-full shadow-sm hover:opacity-90 transition"><i class="fas fa-route mr-1"></i> Roadmap</a>
+                            <a href="bab4.html" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white py-2 px-5 rounded-full shadow-sm hover:opacity-80 transition">Bab 4 <i class="fas fa-arrow-right ml-1"></i></a>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            // ============= KONSEP (Section 1 & 2) =============
+            renderKonsep() {
+                return `
+                <div class="fade-in space-y-8">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-diagram-project text-primary mr-2"></i> Apa Itu Media Transmisi?</h2>
+
+                    <div class="glass p-6 rounded-2xl">
+                        <p class="text-lg mb-3"><strong>Media transmisi</strong> adalah jalur yang dilalui data untuk berpindah dari satu perangkat ke perangkat lain dalam sebuah jaringan. Media ini bisa berupa kabel fisik (seperti UTP dan fiber optic) maupun tanpa kabel (wireless).</p>
+                        <p class="text-gray-600 dark:text-gray-300">Fungsinya sederhana: menjadi "jalan" agar data dari perangkat pengirim bisa sampai ke perangkat penerima dengan cepat dan akurat. Contoh dalam kehidupan sehari-hari, kabel UTP di lab komputer sekolah atau sinyal WiFi di rumah adalah media transmisi yang kita pakai setiap hari.</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-4 text-center">Ilustrasi Alur Transmisi Data</h3>
+                        <div class="flex items-center justify-center gap-2 md:gap-4 flex-wrap mb-4">
+                            <div class="glass p-4 rounded-xl text-center w-28"><i class="fas fa-desktop text-2xl text-primary mb-1"></i><p class="text-xs font-bold">Pengirim</p></div>
+                            <div class="conn-line w-10 md:w-16"></div>
+                            <div class="glass p-4 rounded-xl text-center w-28 border-2 border-accent"><i class="fas fa-ethernet text-2xl text-accent mb-1"></i><p class="text-xs font-bold">Media Transmisi</p></div>
+                            <div class="conn-line w-10 md:w-16"></div>
+                            <div class="glass p-4 rounded-xl text-center w-28"><i class="fas fa-server text-2xl text-primary mb-1"></i><p class="text-xs font-bold">Penerima</p></div>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-4 text-sm text-center mt-6">
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl font-semibold">PC → Kabel UTP → Switch</div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl font-semibold">Laptop → Wireless → Access Point</div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl text-center">
+                        <p class="font-semibold text-lg mb-4">🤔 Menurut kamu, bagaimana data dari komputer bisa sampai ke komputer lain?</p>
+                        <button onclick="document.getElementById('jawaban-konsep').classList.remove('hidden'); playSound('click')" class="bg-primary hover:bg-primaryDark text-white font-bold py-2 px-6 rounded-full shadow-md transition">Tampilkan Jawaban</button>
+                        <div id="jawaban-konsep" class="hidden fade-in mt-4 bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-4 rounded-r-xl text-left text-gray-700 dark:text-gray-200">
+                            Data diubah menjadi sinyal (listrik, cahaya, atau gelombang radio), lalu dikirim melalui media transmisi yang menghubungkan kedua perangkat, hingga akhirnya diterima dan diubah kembali menjadi data yang bisa dibaca oleh perangkat penerima.
+                        </div>
+                    </div>
+
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-layer-group text-primary mr-2"></i> Jenis-Jenis Media Transmisi</h2>
+                    <p class="text-lg">Klik salah satu kartu berikut untuk melihat penjelasan lengkap!</p>
+                    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        ${Object.keys(mediaData).map(key => {
+                            const d = mediaData[key];
+                            return `<div onclick="app.openMediaModal('${key}')" class="glass-panel p-5 rounded-2xl text-center cursor-pointer hover:shadow-xl hover:-translate-y-1 transition border-t-4" style="border-color:${d.color}">
+                                <i class="fas ${d.icon} text-4xl mb-3" style="color:${d.color}"></i>
+                                <p class="font-bold">${d.nama}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">${d.kepanjangan}</p>
+                                <p class="text-[11px] mt-2 text-primary dark:text-blue-400 font-semibold">Lihat Detail <i class="fas fa-arrow-right"></i></p>
+                            </div>`;
+                        }).join('')}
+                    </div>
+
+                    <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 p-4 rounded-r-xl flex gap-3 items-start">
+                        <i class="fas fa-lightbulb text-yellow-500 text-xl mt-1"></i>
+                        <p class="text-sm text-yellow-800 dark:text-yellow-200">💡 <strong>Tahu Kah Kamu?</strong> Wireless tidak berarti tidak menggunakan perangkat fisik sama sekali — Access Point dan router tetap dibutuhkan untuk memancarkan sinyalnya.</p>
+                    </div>
+                </div>`;
+            },
+
+            // ============= TEMBAGA (Sections 3-8) =============
+            renderTembaga() {
+                return `
+                <div class="fade-in space-y-8">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-ethernet text-primary mr-2"></i> Kabel UTP</h2>
+
+                    <div class="glass p-6 rounded-2xl">
+                        <p class="text-lg mb-3"><strong>UTP (Unshielded Twisted Pair)</strong> adalah kabel jaringan yang terdiri dari pasangan kabel tembaga yang dipilin untuk mengurangi gangguan/interferensi antar pasangan kabel.</p>
+                        <div class="grid sm:grid-cols-4 gap-3 text-center text-sm mt-4">
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><i class="fas fa-layer-group text-primary mb-1"></i><p class="font-semibold">Jacket</p><p class="text-xs text-gray-500">Pelindung luar kabel</p></div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><i class="fas fa-swatchbook text-primary mb-1"></i><p class="font-semibold">Pair</p><p class="text-xs text-gray-500">Pasangan kabel terpilin</p></div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><i class="fas fa-bolt text-primary mb-1"></i><p class="font-semibold">Copper Conductor</p><p class="text-xs text-gray-500">Inti kabel tembaga</p></div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-3 rounded-xl"><i class="fas fa-circle-notch text-primary mb-1"></i><p class="font-semibold">Insulation</p><p class="text-xs text-gray-500">Lapisan isolasi tiap kabel</p></div>
+                        </div>
+                        <p class="text-center mt-4 font-bold text-primary dark:text-blue-400">📌 Kabel UTP memiliki 4 pair = 8 konduktor</p>
+                    </div>
+
+                    <div class="glass p-4 md:p-6 rounded-2xl overflow-x-auto">
+                        <h3 class="text-xl font-bold mb-4 text-center">Kategori Kabel UTP</h3>
+                        <table class="w-full text-sm text-left border-collapse min-w-[500px]">
+                            <thead><tr class="border-b-2 border-primary"><th class="p-3">Kategori</th><th class="p-3">Karakteristik</th><th class="p-3">Penggunaan</th></tr></thead>
+                            <tbody class="divide-y dark:divide-gray-700">
+                                <tr><td class="p-3 font-semibold">Cat5</td><td class="p-3">Generasi lama</td><td class="p-3">Jaringan lama</td></tr>
+                                <tr><td class="p-3 font-semibold">Cat5e</td><td class="p-3">Umum digunakan</td><td class="p-3">LAN</td></tr>
+                                <tr><td class="p-3 font-semibold">Cat6</td><td class="p-3">Performa lebih baik</td><td class="p-3">LAN modern</td></tr>
+                                <tr><td class="p-3 font-semibold">Cat6A</td><td class="p-3">Bandwidth lebih tinggi</td><td class="p-3">Jaringan berkecepatan tinggi</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h2 class="text-2xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-palette text-primary mr-2"></i> Warna Kabel UTP</h2>
+                    <div class="glass p-6 rounded-2xl">
+                        <div class="flex gap-3 justify-center mb-6">
+                            <button onclick="app.showStandard('A')" id="btn-568a" class="tab-btn glass py-2 px-6 rounded-full font-semibold transition">Tampilkan T568A</button>
+                            <button onclick="app.showStandard('B')" id="btn-568b" class="tab-btn glass py-2 px-6 rounded-full font-semibold transition">Tampilkan T568B</button>
+                        </div>
+                        <div id="standard-display" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border-t-4 border-purple-500">
+                        <h3 class="font-bold text-lg mb-2 text-center">🎮 Mini Game: Susun Warna Kabel Sesuai T568B</h3>
+                        <p class="text-sm text-center text-gray-500 dark:text-gray-400 mb-4">Klik warna di bawah secara berurutan sesuai standar T568B (pin 1 sampai 8).</p>
+                        <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-4" id="color-slots"></div>
+                        <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-4" id="color-options"></div>
+                        <div class="flex justify-center gap-3">
+                            <button onclick="app.checkColorGame()" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full shadow-md">Cek Susunan</button>
+                            <button onclick="app.resetColorGame()" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white py-2 px-6 rounded-full shadow-md">Ulangi</button>
+                        </div>
+                        <div id="color-game-feedback" class="mt-4 text-center font-semibold"></div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-shuffle text-primary mr-2"></i> Straight vs Crossover</h2>
+                    <div class="glass p-6 rounded-2xl">
+                        <div class="grid sm:grid-cols-2 gap-4 mb-6 text-sm">
+                            <div class="bg-blue-50 dark:bg-gray-800 p-4 rounded-xl"><strong>Straight Through</strong>: kedua ujung kabel menggunakan standar yang sama. Contoh: T568B ↔ T568B.</div>
+                            <div class="bg-blue-50 dark:bg-gray-800 p-4 rounded-xl"><strong>Crossover</strong>: kedua ujung menggunakan standar berbeda. Contoh: T568A ↔ T568B.</div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                            <div class="text-center">
+                                <p class="font-bold mb-2">UJUNG A</p>
+                                <select id="ujungA" class="glass-panel p-2 rounded-xl"><option value="A">T568A</option><option value="B">T568B</option></select>
+                            </div>
+                            <i class="fas fa-arrows-left-right text-2xl text-primary"></i>
+                            <div class="text-center">
+                                <p class="font-bold mb-2">UJUNG B</p>
+                                <select id="ujungB" class="glass-panel p-2 rounded-xl"><option value="B">T568B</option><option value="A">T568A</option></select>
+                            </div>
+                        </div>
+                        <div class="text-center mt-6">
+                            <button onclick="app.checkCableType()" class="bg-primary hover:bg-primaryDark text-white font-bold py-2 px-8 rounded-full shadow-md">Cek Jenis Kabel</button>
+                        </div>
+                        <div id="cable-type-result" class="mt-4 text-center"></div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-plug text-primary mr-2"></i> Konektor RJ45</h2>
+                    <div class="glass p-6 rounded-2xl">
+                        <p class="mb-4"><strong>RJ45</strong> adalah konektor 8 pin yang dipasang pada ujung kabel UTP/STP untuk menghubungkannya ke perangkat jaringan seperti PC, switch, atau router. Klik salah satu pin di bawah untuk melihat nomor dan warna kabelnya (berdasarkan standar T568B).</p>
+                        <div class="flex justify-center gap-2 flex-wrap mb-4" id="pin-diagram"></div>
+                        <div id="pin-info" class="text-center bg-blue-50 dark:bg-gray-800 p-4 rounded-xl min-h-[60px] flex items-center justify-center text-sm">Klik salah satu pin di atas untuk melihat detailnya.</div>
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl text-center">
+                        <p class="font-semibold mb-4">❓ Berapa jumlah pin pada konektor RJ45 yang umum digunakan untuk kabel Ethernet?</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-lg mx-auto">
+                            ${['4','6','8','12'].map((opt,i) => `<button onclick="app.checkSimple(this,${i===2},'Benar! RJ45 memiliki 8 pin sesuai 8 konduktor pada kabel UTP/STP.','Belum tepat, coba lagi.')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">${opt}</button>`).join('')}
+                        </div>
+                        <div class="simple-feedback mt-4 text-sm font-semibold"></div>
+                    </div>
+
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-shield-halved text-primary mr-2"></i> Kabel STP</h2>
+                    <div class="glass p-6 rounded-2xl">
+                        <p class="mb-3"><strong>STP (Shielded Twisted Pair)</strong> pada dasarnya bekerja sama seperti UTP, hanya saja memiliki lapisan pelindung logam (shielding) yang membungkus pasangan kabel untuk menahan interferensi dari luar.</p>
+                        <div class="grid sm:grid-cols-2 gap-4 text-sm mt-4">
+                            <div class="glass-panel p-4 rounded-xl text-center"><i class="fas fa-ethernet text-3xl text-primary mb-2"></i><p class="font-bold">UTP</p><p class="text-gray-500">Tanpa shielding</p></div>
+                            <div class="glass-panel p-4 rounded-xl text-center border-2 border-purple-400"><i class="fas fa-shield-halved text-3xl text-purple-500 mb-2"></i><p class="font-bold">STP</p><p class="text-gray-500">Memiliki shielding</p></div>
+                        </div>
+                        <div class="grid sm:grid-cols-3 gap-3 mt-4 text-sm">
+                            <div class="bg-purple-50 dark:bg-gray-800 p-3 rounded-xl"><strong>Fungsi Shielding:</strong> Menahan gangguan elektromagnetik dari luar kabel.</div>
+                            <div class="bg-purple-50 dark:bg-gray-800 p-3 rounded-xl"><strong>Kelebihan:</strong> Lebih tahan interferensi, cocok di area "berisik" elektrik.</div>
+                            <div class="bg-purple-50 dark:bg-gray-800 p-3 rounded-xl"><strong>Kekurangan:</strong> Lebih mahal dan instalasinya lebih kompleks.</div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-4 md:p-6 rounded-2xl overflow-x-auto">
+                        <h3 class="text-xl font-bold mb-4 text-center">UTP vs STP</h3>
+                        <table class="w-full text-sm text-left border-collapse min-w-[600px]">
+                            <thead><tr class="border-b-2 border-primary"><th class="p-3">Aspek</th><th class="p-3">UTP</th><th class="p-3">STP</th></tr></thead>
+                            <tbody class="divide-y dark:divide-gray-700">
+                                <tr><td class="p-3 font-semibold">Shielding</td><td class="p-3">Tidak ada</td><td class="p-3">Ada</td></tr>
+                                <tr><td class="p-3 font-semibold">Perlindungan Interferensi</td><td class="p-3">Lebih rendah</td><td class="p-3">Lebih baik</td></tr>
+                                <tr><td class="p-3 font-semibold">Fleksibilitas</td><td class="p-3">Lebih fleksibel</td><td class="p-3">Lebih kaku</td></tr>
+                                <tr><td class="p-3 font-semibold">Instalasi</td><td class="p-3">Lebih mudah</td><td class="p-3">Lebih kompleks</td></tr>
+                                <tr><td class="p-3 font-semibold">Biaya</td><td class="p-3">Umumnya lebih murah</td><td class="p-3">Umumnya lebih mahal</td></tr>
+                                <tr><td class="p-3 font-semibold">Penggunaan</td><td class="p-3">LAN umum</td><td class="p-3">Lingkungan interferensi tinggi</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl text-center">
+                        <p class="font-semibold mb-4">❓ Jika jaringan berada dekat mesin industri yang menghasilkan banyak gangguan elektromagnetik, kabel mana yang lebih cocok?</p>
+                        <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto">
+                            <button onclick="app.checkSimple(this,false,'','STP lebih tepat karena memiliki shielding pelindung interferensi.')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">UTP</button>
+                            <button onclick="app.checkSimple(this,true,'Tepat! STP memiliki shielding yang melindungi dari interferensi elektromagnetik.','')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">STP</button>
+                        </div>
+                        <div class="simple-feedback mt-4 text-sm font-semibold"></div>
+                    </div>
+                </div>`;
+            },
+
+            initTembaga() {
+                this.showStandard('B');
+                this.resetColorGame();
+                document.getElementById('pin-diagram').innerHTML = T568B.map((c,i) => `
+                    <div class="pin-box" style="background:${wireColorStyle(c)}" onclick="app.showPin(this, ${i+1}, '${c}')">${i+1}</div>
+                `).join('');
+            },
+
+            showStandard(std) {
+                playSound('click');
+                const seq = std === 'A' ? T568A : T568B;
+                document.getElementById('btn-568a').classList.toggle('active-tab', std==='A');
+                document.getElementById('btn-568b').classList.toggle('active-tab', std==='B');
+                document.getElementById('standard-display').innerHTML = seq.map((c,i) => `
+                    <div class="wire-chip ${wireTextClass(c)}" style="background:${wireColorStyle(c)}">${i+1}. ${c}</div>
+                `).join('');
+            },
+
+            resetColorGame() {
+                this.state.colorGame.seq = [];
+                document.getElementById('color-slots').innerHTML = Array(8).fill(0).map((_,i) => `<div class="wire-slot text-gray-400" id="slot-${i}">${i+1}</div>`).join('');
+                const shuffled = [...T568B].sort(() => Math.random()-0.5);
+                document.getElementById('color-options').innerHTML = shuffled.map(c => `<div class="wire-chip ${wireTextClass(c)}" style="background:${wireColorStyle(c)}" onclick="app.pickColor(this,'${c}')">${c}</div>`).join('');
+                document.getElementById('color-game-feedback').innerHTML = '';
+            },
+
+            pickColor(el, color) {
+                if(this.state.colorGame.seq.length >= 8) return;
+                playSound('click');
+                this.state.colorGame.seq.push(color);
+                el.classList.add('used');
+                const idx = this.state.colorGame.seq.length - 1;
+                const slot = document.getElementById(`slot-${idx}`);
+                slot.innerText = (idx+1) + '. ' + color;
+                slot.style.background = wireColorStyle(color);
+                slot.className = 'wire-slot ' + wireTextClass(color);
+            },
+
+            checkColorGame() {
+                const fb = document.getElementById('color-game-feedback');
+                if(this.state.colorGame.seq.length < 8) {
+                    fb.innerHTML = '<span class="text-yellow-600">Susun dulu ke-8 warnanya ya!</span>';
+                    return;
+                }
+                const correct = JSON.stringify(this.state.colorGame.seq) === JSON.stringify(T568B);
+                if(correct) {
+                    playSound('win'); initConfetti();
+                    fb.innerHTML = '<span class="text-green-600">🎉 Berhasil! Urutan warna sudah sesuai standar T568B.</span>';
+                    this.unlockBadge('cable');
+                } else {
+                    playSound('wrong');
+                    fb.innerHTML = '<span class="text-red-500">Belum tepat. Petunjuk: pin 1 dan 2 dimulai dari Putih Orange dan Orange pada T568B.</span>';
+                }
+            },
+
+            checkCableType() {
+                playSound('click');
+                const a = document.getElementById('ujungA').value;
+                const b = document.getElementById('ujungB').value;
+                const result = document.getElementById('cable-type-result');
+                if(a === b) {
+                    result.innerHTML = `<div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-4 rounded-r-xl inline-block text-left"><strong>Jenis kabel: STRAIGHT</strong><br><span class="text-sm">Kedua ujung memakai standar yang sama (T568${a} ↔ T568${b}), cocok untuk menghubungkan perangkat berbeda jenis, misalnya PC ke Switch.</span></div>`;
+                } else {
+                    result.innerHTML = `<div class="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-primary p-4 rounded-r-xl inline-block text-left"><strong>Jenis kabel: CROSSOVER</strong><br><span class="text-sm">Kedua ujung memakai standar berbeda (T568${a} ↔ T568${b}), cocok untuk menghubungkan perangkat sejenis, misalnya PC ke PC atau Switch ke Switch.</span></div>`;
+                }
+            },
+
+            showPin(el, num, color) {
+                playSound('click');
+                document.querySelectorAll('#pin-diagram .pin-box').forEach(p => p.classList.remove('active'));
+                el.classList.add('active');
+                const fungsi = { 1:'TX+ (Transmit Data +)', 2:'TX- (Transmit Data -)', 3:'RX+ (Receive Data +)', 6:'RX- (Receive Data -)' }[num] || 'Dipakai untuk Gigabit Ethernet / cadangan';
+                document.getElementById('pin-info').innerHTML = `<span><strong>Pin ${num}</strong> — Warna: <strong>${color}</strong> — Fungsi umum: ${fungsi}</span>`;
+            },
+
+            checkSimple(el, isCorrect, correctMsg, wrongMsg) {
+                const wrap = el.closest('div').parentElement.querySelector('.simple-feedback') || el.parentElement.parentElement.querySelector('.simple-feedback');
+                if(isCorrect) {
+                    playSound('correct');
+                    wrap.innerHTML = `<span class="text-green-600"><i class="fas fa-circle-check"></i> ${correctMsg}</span>`;
+                } else {
+                    playSound('wrong');
+                    wrap.innerHTML = `<span class="text-red-500"><i class="fas fa-circle-xmark"></i> Belum tepat. ${wrongMsg}</span>`;
+                }
+            },
+
+            // ============= FIBER (Sections 9-11) =============
+            renderFiber() {
+                return `
+                <div class="fade-in space-y-8">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-lightbulb text-primary mr-2"></i> Fiber Optic</h2>
+                    <div class="glass p-6 rounded-2xl">
+                        <p class="text-lg mb-2"><strong>Fiber optic</strong> adalah media transmisi yang mengirim data menggunakan pulsa cahaya melalui serat kaca atau plastik yang sangat tipis. Karena menggunakan cahaya, fiber optic sangat cepat dan hampir tidak terganggu oleh interferensi elektromagnetik.</p>
+                        <p class="text-center font-bold text-primary dark:text-blue-400 mt-3">💡 Data dikirim menggunakan pulsa cahaya melalui serat optik.</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-6 text-center">Struktur Fiber Optic</h3>
+                        <div class="core-wrap">
+                            <div class="core-ring" style="width:180px;height:180px;background:#94a3b8;">Jacket</div>
+                            <div class="core-ring" style="width:135px;height:135px;background:#facc15;color:#000;">Coating</div>
+                            <div class="core-ring" style="width:90px;height:90px;background:#38bdf8;">Cladding</div>
+                            <div class="core-ring" style="width:40px;height:40px;background:#f97316;">Core</div>
+                        </div>
+                        <p class="text-center text-sm mt-6 text-gray-500 dark:text-gray-400">Core → Cladding → Coating → Jacket (dari dalam ke luar)</p>
+                    </div>
+
+                    <h2 class="text-2xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-arrows-left-right-to-line text-primary mr-2"></i> Single Mode vs Multimode</h2>
+                    <div class="glass p-6 rounded-2xl text-center">
+                        <button onclick="app.compareSMF()" class="bg-primary hover:bg-primaryDark text-white font-bold py-2 px-8 rounded-full shadow-md mb-4">Bandingkan SMF vs MMF</button>
+                        <div id="smf-mmf-result" class="grid sm:grid-cols-2 gap-4 text-left text-sm hidden">
+                            <div class="bg-blue-50 dark:bg-gray-800 p-4 rounded-xl">
+                                <p class="font-bold mb-2"><i class="fas fa-circle-notch text-primary"></i> Single Mode Fiber</p>
+                                <ul class="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-300">
+                                    <li>Core lebih kecil</li>
+                                    <li>Cahaya menggunakan satu jalur utama</li>
+                                    <li>Cocok untuk jarak jauh</li>
+                                </ul>
+                            </div>
+                            <div class="bg-yellow-50 dark:bg-gray-800 p-4 rounded-xl">
+                                <p class="font-bold mb-2"><i class="fas fa-braille text-yellow-600"></i> Multimode Fiber</p>
+                                <ul class="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-300">
+                                    <li>Core lebih besar</li>
+                                    <li>Banyak jalur cahaya</li>
+                                    <li>Cocok untuk jarak lebih pendek</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-circle-nodes text-primary mr-2"></i> Konektor Fiber Optic</h2>
+                    <p class="text-lg">Klik kartu konektor untuk melihat detailnya!</p>
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        ${Object.keys(connectorData).map(key => `
+                            <div onclick="app.openConnectorModal('${key}')" class="glass-panel p-5 rounded-2xl text-center cursor-pointer hover:shadow-xl hover:-translate-y-1 transition">
+                                <i class="fas fa-circle-nodes text-4xl text-primary mb-3"></i>
+                                <p class="font-bold">${connectorData[key].nama}</p>
+                                <p class="text-[11px] mt-2 text-primary dark:text-blue-400 font-semibold">Lihat Detail <i class="fas fa-arrow-right"></i></p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl text-center">
+                        <p class="font-semibold mb-4">❓ Konektor fiber optic mana yang memiliki ukuran relatif kecil dan umum digunakan pada perangkat jaringan modern?</p>
+                        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                            <button onclick="app.checkSimple(this,false,'','LC lah yang berukuran kecil dan umum di perangkat modern.')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">SC</button>
+                            <button onclick="app.checkSimple(this,true,'Tepat! LC berukuran kecil dan banyak dipakai pada perangkat modern seperti switch/SFP.','')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">LC</button>
+                            <button onclick="app.checkSimple(this,false,'','ST berbentuk bulat dengan kunci putar, bukan yang paling kecil.')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">ST</button>
+                        </div>
+                        <div class="simple-feedback mt-4 text-sm font-semibold"></div>
+                    </div>
+                </div>`;
+            },
+
+            compareSMF() {
+                playSound('click');
+                document.getElementById('smf-mmf-result').classList.remove('hidden');
+            },
+
+            // ============= WIRELESS (Sections 12-13) =============
+            renderWireless() {
+                return `
+                <div class="fade-in space-y-8">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-wifi text-primary mr-2"></i> Wireless</h2>
+                    <div class="glass p-6 rounded-2xl">
+                        <p class="text-lg mb-4"><strong>Wireless</strong> adalah media transmisi yang mengirim data melalui gelombang radio, tanpa memerlukan kabel fisik antar perangkat pengguna (client).</p>
+                        <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                            <div class="bg-blue-50 dark:bg-gray-800 p-4 rounded-xl text-center"><i class="fas fa-ethernet text-3xl text-primary mb-2"></i><p class="font-bold">Wired</p><p class="text-gray-500">Data melalui media fisik (kabel)</p></div>
+                            <div class="bg-sky-50 dark:bg-gray-800 p-4 rounded-xl text-center"><i class="fas fa-wifi text-3xl text-sky-500 mb-2"></i><p class="font-bold">Wireless</p><p class="text-gray-500">Data dikirim melalui gelombang radio</p></div>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div class="glass-panel p-5 rounded-2xl"><i class="fas fa-wifi text-primary text-xl mb-2"></i><p class="font-bold mb-1">Access Point</p><p class="text-sm text-gray-600 dark:text-gray-300">Perangkat pemancar sinyal WiFi agar client dapat terhubung ke jaringan.</p></div>
+                        <div class="glass-panel p-5 rounded-2xl"><i class="fas fa-signature text-primary text-xl mb-2"></i><p class="font-bold mb-1">SSID</p><p class="text-sm text-gray-600 dark:text-gray-300">Nama dari sebuah jaringan WiFi yang muncul saat kita mencari jaringan.</p></div>
+                        <div class="glass-panel p-5 rounded-2xl"><i class="fas fa-satellite-dish text-primary text-xl mb-2"></i><p class="font-bold mb-1">Channel</p><p class="text-sm text-gray-600 dark:text-gray-300">Jalur frekuensi tertentu yang digunakan AP untuk mengurangi tabrakan sinyal antar WiFi.</p></div>
+                        <div class="glass-panel p-5 rounded-2xl"><i class="fas fa-tower-broadcast text-primary text-xl mb-2"></i><p class="font-bold mb-1">Frekuensi 2.4/5/6 GHz</p><p class="text-sm text-gray-600 dark:text-gray-300">2.4 GHz jangkauan lebih luas; 5 GHz lebih cepat tapi jangkauan lebih pendek; 6 GHz mulai diperkenalkan pada standar terbaru.</p></div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-scale-balanced text-primary mr-2"></i> Kelebihan &amp; Kekurangan Wireless</h2>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div class="glass-panel p-5 rounded-2xl border-t-4 border-green-500">
+                            <p class="font-bold text-green-600 mb-2"><i class="fas fa-thumbs-up"></i> Kelebihan</p>
+                            <ul class="list-disc list-inside text-sm space-y-1 text-gray-600 dark:text-gray-300">
+                                <li>Mobilitas tinggi</li>
+                                <li>Instalasi relatif mudah</li>
+                                <li>Tidak butuh kabel ke setiap client</li>
+                            </ul>
+                        </div>
+                        <div class="glass-panel p-5 rounded-2xl border-t-4 border-red-500">
+                            <p class="font-bold text-red-600 mb-2"><i class="fas fa-thumbs-down"></i> Kekurangan</p>
+                            <ul class="list-disc list-inside text-sm space-y-1 text-gray-600 dark:text-gray-300">
+                                <li>Dipengaruhi jarak</li>
+                                <li>Dipengaruhi penghalang (tembok, dsb)</li>
+                                <li>Dapat mengalami interferensi</li>
+                                <li>Keamanan harus diperhatikan</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl">
+                        <h3 class="font-bold text-lg mb-6 text-center">Simulasi: Klik Perangkat untuk Melihat Fungsinya</h3>
+                        <div class="flex flex-wrap items-center justify-center gap-2 md:gap-4">
+                            <div class="device-node glass p-4 rounded-xl text-center w-28" onclick="app.showDeviceFn(this,'Laptop','Bertindak sebagai perangkat client yang mengirim/menerima data secara nirkabel.')"><i class="fas fa-laptop text-2xl text-primary mb-1"></i><p class="text-xs font-bold">Laptop</p></div>
+                            <div class="conn-line w-8 md:w-12"></div>
+                            <div class="device-node glass p-4 rounded-xl text-center w-28" onclick="app.showDeviceFn(this,'Wi-Fi','Gelombang radio yang membawa data antara laptop dan Access Point.')"><i class="fas fa-wifi text-2xl text-sky-500 mb-1"></i><p class="text-xs font-bold">Wi-Fi</p></div>
+                            <div class="conn-line w-8 md:w-12"></div>
+                            <div class="device-node glass p-4 rounded-xl text-center w-28" onclick="app.showDeviceFn(this,'Access Point','Menerima sinyal WiFi dari client dan meneruskannya ke jaringan kabel.')"><i class="fas fa-tower-cell text-2xl text-primary mb-1"></i><p class="text-xs font-bold">Access Point</p></div>
+                            <div class="conn-line w-8 md:w-12"></div>
+                            <div class="device-node glass p-4 rounded-xl text-center w-28" onclick="app.showDeviceFn(this,'Router','Mengatur jalur data dan menghubungkan jaringan lokal ke internet.')"><i class="fas fa-route text-2xl text-primary mb-1"></i><p class="text-xs font-bold">Router</p></div>
+                        </div>
+                        <div id="device-fn-info" class="mt-6 text-center bg-blue-50 dark:bg-gray-800 p-4 rounded-xl min-h-[50px] flex items-center justify-center text-sm">Klik salah satu perangkat di atas.</div>
+                    </div>
+
+                    <div class="glass p-6 rounded-2xl text-center">
+                        <p class="font-semibold mb-4">❓ Kabel apa yang paling umum digunakan untuk menghubungkan PC dengan switch?</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-lg mx-auto">
+                            <button onclick="app.checkSimple(this,true,'Benar! UTP adalah kabel paling umum untuk menghubungkan PC ke switch.','')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">UTP</button>
+                            <button onclick="app.checkSimple(this,false,'','STP lebih jarang dipakai kecuali ada gangguan interferensi tinggi.')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">STP</button>
+                            <button onclick="app.checkSimple(this,false,'','Fiber lebih umum untuk backbone, bukan koneksi PC ke switch.')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">Fiber</button>
+                            <button onclick="app.checkSimple(this,false,'','Wireless tidak memakai kabel sama sekali.')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">Wireless</button>
+                        </div>
+                        <div class="simple-feedback mt-4 text-sm font-semibold"></div>
+                    </div>
+                </div>`;
+            },
+
+            showDeviceFn(el, name, fn) {
+                playSound('click');
+                document.getElementById('device-fn-info').innerHTML = `<span><strong>${name}:</strong> ${fn}</span>`;
+            },
+
+            // ============= SIMULASI (Sections 14,15,17,18,22) =============
+            renderSimulasi() {
+                return `
+                <div class="fade-in space-y-6">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-map-signs text-primary mr-2"></i> Simulasi &amp; Studi Kasus</h2>
+
+                    <div class="glass p-4 md:p-6 rounded-2xl overflow-x-auto">
+                        <h3 class="text-xl font-bold mb-4 text-center">Perbandingan 4 Media Transmisi</h3>
+                        <table class="w-full text-sm text-left border-collapse min-w-[650px]">
+                            <thead><tr class="border-b-2 border-primary"><th class="p-3">Media</th><th class="p-3">Media Fisik</th><th class="p-3">Gangguan</th><th class="p-3">Jarak</th><th class="p-3">Instalasi</th><th class="p-3">Contoh</th></tr></thead>
+                            <tbody class="divide-y dark:divide-gray-700">
+                                <tr><td class="p-3 font-semibold">UTP</td><td class="p-3">Ya</td><td class="p-3">Sedang</td><td class="p-3">Pendek–menengah</td><td class="p-3">Mudah</td><td class="p-3">LAN</td></tr>
+                                <tr><td class="p-3 font-semibold">STP</td><td class="p-3">Ya</td><td class="p-3">Lebih tahan interferensi</td><td class="p-3">Pendek–menengah</td><td class="p-3">Sedang</td><td class="p-3">Industri</td></tr>
+                                <tr><td class="p-3 font-semibold">Fiber Optic</td><td class="p-3">Ya</td><td class="p-3">Sangat rendah EMI</td><td class="p-3">Jauh</td><td class="p-3">Lebih kompleks</td><td class="p-3">Backbone</td></tr>
+                                <tr><td class="p-3 font-semibold">Wireless</td><td class="p-3">Tidak</td><td class="p-3">Dipengaruhi lingkungan</td><td class="p-3">Bergantung kondisi</td><td class="p-3">Mudah</td><td class="p-3">Wi-Fi</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="app.switchSimTab('kasus')" class="sim-tab-btn flex-1 bg-primary text-white py-2 px-4 rounded-xl shadow-md font-bold">Pilih Kabel yang Tepat!</button>
+                        <button onclick="app.switchSimTab('lab')" class="sim-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition">Mini Lab</button>
+                        <button onclick="app.switchSimTab('trouble')" class="sim-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition">Troubleshooting</button>
+                        <button onclick="app.switchSimTab('challenge')" class="sim-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition">Challenge Akhir</button>
+                    </div>
+
+                    <div id="sim-kasus" class="sim-container block"></div>
+                    <div id="sim-lab" class="sim-container hidden"></div>
+                    <div id="sim-trouble" class="sim-container hidden"></div>
+                    <div id="sim-challenge" class="sim-container hidden"></div>
+                </div>`;
+            },
+
+            initSimulasi() {
+                this.state.kasusIndex = 0; this.state.kasusScore = 0;
+                this.state.labIndex = 0; this.state.labScore = 0;
+                this.renderKasus();
+                this.renderLab();
+                this.renderTrouble();
+                this.renderChallenge();
+            },
+
+            switchSimTab(tab) {
+                playSound('click');
+                document.querySelectorAll('.sim-container').forEach(el => el.classList.add('hidden'));
+                document.getElementById(`sim-${tab}`).classList.remove('hidden');
+                document.querySelectorAll('.sim-tab-btn').forEach(btn => {
+                    btn.className = 'sim-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition';
+                });
+                event.currentTarget.className = 'sim-tab-btn flex-1 bg-primary text-white py-2 px-4 rounded-xl shadow-md font-bold';
+            },
+
+            renderKasus() {
+                const container = document.getElementById('sim-kasus');
+                if(this.state.kasusIndex >= kasusData.length) {
+                    container.innerHTML = `<div class="glass p-8 rounded-2xl text-center"><i class="fas fa-trophy text-5xl text-yellow-500 mb-3"></i><h3 class="text-2xl font-bold mb-2">Skor: ${this.state.kasusScore} / ${kasusData.length}</h3><p class="mb-4">Kamu telah menyelesaikan semua studi kasus pemilihan media transmisi!</p><button onclick="app.state.kasusIndex=0;app.state.kasusScore=0;app.renderKasus()" class="bg-primary text-white py-2 px-6 rounded-full shadow-md">Ulangi</button></div>`;
+                    return;
+                }
+                const k = kasusData[this.state.kasusIndex];
+                container.innerHTML = `
+                <div class="glass p-6 rounded-2xl">
+                    <p class="text-xs text-gray-500 mb-2">Kasus ${this.state.kasusIndex+1} / ${kasusData.length} · Skor: ${this.state.kasusScore}</p>
+                    <p class="text-lg font-semibold mb-5">📌 ${k.kasus}</p>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        ${k.options.map((opt,i) => `<button onclick="app.answerKasus(${i})" class="glass-panel p-4 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition text-left">${opt}</button>`).join('')}
+                    </div>
+                    <div id="kasus-feedback" class="mt-4 text-sm"></div>
+                </div>`;
+            },
+
+            answerKasus(i) {
+                const k = kasusData[this.state.kasusIndex];
+                const fb = document.getElementById('kasus-feedback');
+                if(i === k.ans) {
+                    playSound('correct'); this.state.kasusScore++;
+                    fb.innerHTML = `<div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-3 rounded-r-xl">✅ Tepat! ${k.alasan}</div>`;
+                } else {
+                    playSound('wrong');
+                    fb.innerHTML = `<div class="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 p-3 rounded-r-xl">❌ Kurang tepat. Jawaban yang lebih sesuai: <strong>${k.options[k.ans]}</strong>. ${k.alasan}</div>`;
+                }
+                setTimeout(() => { this.state.kasusIndex++; this.renderKasus(); }, 1800);
+            },
+
+            renderLab() {
+                const container = document.getElementById('sim-lab');
+                if(this.state.labIndex >= miniLabData.length) {
+                    container.innerHTML = `<div class="glass p-8 rounded-2xl text-center"><i class="fas fa-network-wired text-5xl text-primary mb-3"></i><h3 class="text-2xl font-bold mb-2">Skor: ${this.state.labScore} / ${miniLabData.length}</h3><p class="mb-4">Koneksi jaringan berhasil dibangun!</p><button onclick="app.state.labIndex=0;app.state.labScore=0;app.renderLab()" class="bg-primary text-white py-2 px-6 rounded-full shadow-md">Ulangi</button></div>`;
+                    return;
+                }
+                const l = miniLabData[this.state.labIndex];
+                container.innerHTML = `
+                <div class="glass p-6 rounded-2xl text-center">
+                    <h3 class="font-bold text-lg mb-2">🔧 Bangun Koneksi Jaringan</h3>
+                    <p class="text-xs text-gray-500 mb-4">Langkah ${this.state.labIndex+1} / ${miniLabData.length}</p>
+                    <p class="text-xl font-bold mb-5">${l.pasangan}</p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        ${l.options.map((opt,i) => `<button onclick="app.answerLab(${i})" class="glass-panel py-2 px-6 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">${opt}</button>`).join('')}
+                    </div>
+                    <div id="lab-feedback" class="mt-4 text-sm"></div>
+                </div>`;
+            },
+
+            answerLab(i) {
+                const l = miniLabData[this.state.labIndex];
+                const fb = document.getElementById('lab-feedback');
+                if(i === l.ans) {
+                    playSound('correct'); this.state.labScore++;
+                    fb.innerHTML = `<div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-3 rounded-r-xl inline-block">✅ Koneksi berhasil! ${l.alasan}</div>`;
+                } else {
+                    playSound('wrong');
+                    fb.innerHTML = `<div class="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 p-3 rounded-r-xl inline-block">❌ Belum tepat. ${l.alasan}</div>`;
+                }
+                setTimeout(() => { this.state.labIndex++; this.renderLab(); }, 1800);
+            },
+
+            renderTrouble() {
+                const container = document.getElementById('sim-trouble');
+                container.innerHTML = `<h3 class="font-bold text-lg mb-4 text-center">🛠️ Troubleshooting Challenge</h3>` + troubleshootData.map((t,idx) => `
+                    <div class="glass p-5 rounded-2xl mb-4">
+                        <p class="font-semibold mb-3">Kasus ${idx+1}: ${t.kasus}</p>
+                        <div class="grid sm:grid-cols-2 gap-2">
+                            ${t.options.map((opt,i) => `<button onclick="app.answerTrouble(this,${i===t.ans},'${t.expl.replace(/'/g, "\\'")}')" class="glass-panel p-3 rounded-xl text-left text-sm hover:bg-blue-50 dark:hover:bg-gray-700 transition">${opt}</button>`).join('')}
+                        </div>
+                        <div class="trouble-feedback-${idx} mt-3 text-sm"></div>
+                    </div>
+                `).join('');
+                // attach index-specific feedback targets
+                container.querySelectorAll('.glass.p-5').forEach((box, idx) => {
+                    box.querySelectorAll('button').forEach(btn => {
+                        const original = btn.getAttribute('onclick');
+                        btn.setAttribute('onclick', original.replace('app.answerTrouble(this,', `app.answerTrouble(this,${idx},`));
+                    });
+                });
+            },
+
+            answerTrouble(el, idx, isCorrect, expl) {
+                const box = el.closest('.glass.p-5');
+                const fb = box.querySelector(`.trouble-feedback-${idx}`);
+                if(isCorrect) {
+                    playSound('correct');
+                    fb.innerHTML = `<div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-3 rounded-r-xl">✅ Tepat! ${expl}</div>`;
+                } else {
+                    playSound('wrong');
+                    fb.innerHTML = `<div class="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 p-3 rounded-r-xl">❌ Bukan itu penyebab utamanya. ${expl}</div>`;
+                }
+            },
+
+            renderChallenge() {
+                const container = document.getElementById('sim-challenge');
+                container.innerHTML = `
+                <div class="glass p-6 rounded-2xl">
+                    <h3 class="font-bold text-lg mb-2 text-center">🏆 Network Designer Challenge</h3>
+                    <p class="text-sm text-center text-gray-600 dark:text-gray-300 mb-6">SMK Bintang Raudloh ingin membangun jaringan untuk: 30 komputer laboratorium, 5 komputer ruang guru, 2 Access Point, koneksi antar gedung, dan koneksi internet. Tentukan media yang tepat!</p>
+                    <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <label class="font-semibold block mb-1">1. Media untuk PC ke Switch</label>
+                            <select id="dsPcSwitch" class="glass-panel p-2 rounded-xl w-full"><option>UTP</option><option>Fiber</option><option>Wireless</option></select>
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1">2. Media untuk backbone antar gedung</label>
+                            <select id="dsBackbone" class="glass-panel p-2 rounded-xl w-full"><option>UTP</option><option>Fiber</option><option>Wireless</option></select>
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1">3. Media untuk laptop guru berpindah-pindah</label>
+                            <select id="dsLaptop" class="glass-panel p-2 rounded-xl w-full"><option>UTP</option><option>Fiber</option><option>Wireless</option></select>
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1">4. Konektor yang sesuai (kabel tembaga &amp; fiber modern)</label>
+                            <select id="dsKonektor" class="glass-panel p-2 rounded-xl w-full"><option>RJ45 &amp; LC</option><option>RJ11 &amp; ST</option><option>BNC &amp; SC</option></select>
+                        </div>
+                    </div>
+                    <div class="text-center mt-6">
+                        <button onclick="app.checkChallenge()" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-8 rounded-full shadow-md">Apakah Desainmu Sudah Tepat?</button>
+                    </div>
+                    <div id="challenge-result" class="mt-4 text-center"></div>
+                </div>`;
+            },
+
+            checkChallenge() {
+                const pcSwitch = document.getElementById('dsPcSwitch').value;
+                const backbone = document.getElementById('dsBackbone').value;
+                const laptop = document.getElementById('dsLaptop').value;
+                const konektor = document.getElementById('dsKonektor').value.replace(/&amp;/g,'&');
+                let score = 0;
+                if(pcSwitch === 'UTP') score++;
+                if(backbone === 'Fiber') score++;
+                if(laptop === 'Wireless') score++;
+                if(konektor === 'RJ45 & LC') score++;
+                const result = document.getElementById('challenge-result');
+                if(score === 4) {
+                    playSound('win'); initConfetti();
+                    this.unlockBadge('designer');
+                    result.innerHTML = `<div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-accent p-4 rounded-r-xl inline-block text-left">🏆 <strong>Desainmu sudah tepat (${score}/4)!</strong> Kamu berhasil memilih media transmisi yang paling sesuai untuk setiap kebutuhan jaringan sekolah.</div>`;
+                } else {
+                    playSound('wrong');
+                    result.innerHTML = `<div class="bg-yellow-50 dark:bg-yellow-900/30 border-l-4 border-yellow-500 p-4 rounded-r-xl inline-block text-left">Skor kamu: <strong>${score}/4</strong>. Coba tinjau kembali: PC-Switch cocok dengan UTP, backbone antar gedung dengan Fiber, laptop guru dengan Wireless, dan konektor RJ45 &amp; LC untuk kombinasi tembaga-fiber modern.</div>`;
+                }
+            },
+
+            // ============= PRAKTIK (Section 16) =============
+            renderPraktik() {
+                return `
+                <div class="fade-in space-y-6">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-flask text-primary mr-2"></i> Praktik Virtual: Mengenali Kabel &amp; Konektor</h2>
+                    <p class="text-lg">Amati ilustrasi objek berikut, lalu tentukan nama benda tersebut dengan tepat!</p>
+                    <div id="praktik-area"></div>
+                </div>`;
+            },
+
+            initPraktik() {
+                this.state.practikIndex = 0;
+                this.state.practikScore = 0;
+                this.renderPraktikSoal();
+            },
+
+            renderPraktikSoal() {
+                const area = document.getElementById('praktik-area');
+                if(this.state.practikIndex >= practikData.length) {
+                    const score = this.state.practikScore;
+                    area.innerHTML = `<div class="glass p-8 rounded-2xl text-center"><i class="fas fa-award text-5xl text-yellow-500 mb-3"></i><h3 class="text-2xl font-bold mb-2">Skor: ${score} / ${practikData.length}</h3><p class="mb-4">Kerja bagus mengenali objek jaringan!</p><button onclick="app.initPraktik()" class="bg-primary text-white py-2 px-6 rounded-full shadow-md">Ulangi Praktik</button></div>`;
+                    return;
+                }
+                const p = practikData[this.state.practikIndex];
+                area.innerHTML = `
+                <div class="glass p-6 rounded-2xl text-center max-w-xl mx-auto">
+                    <p class="text-xs text-gray-500 mb-2">Objek ${this.state.practikIndex+1} / ${practikData.length} · Skor: ${this.state.practikScore}</p>
+                    <div class="w-24 h-24 mx-auto rounded-2xl flex items-center justify-center mb-4 shadow-lg" style="background:${p.color}22">
+                        <i class="fas ${p.icon} text-5xl" style="color:${p.color}"></i>
+                    </div>
+                    <p class="mb-5 text-gray-600 dark:text-gray-300">${p.desc}</p>
+                    <p class="font-semibold mb-3">Apakah benda ini?</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        ${p.options.map(opt => `<button onclick="app.answerPraktik(this,'${opt}','${p.correct}')" class="glass-panel p-3 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-gray-700 transition">${opt}</button>`).join('')}
+                    </div>
+                    <div id="praktik-feedback" class="mt-4 text-sm font-semibold"></div>
+                </div>`;
+            },
+
+            answerPraktik(el, chosen, correct) {
+                const fb = document.getElementById('praktik-feedback');
+                if(chosen === correct) {
+                    playSound('correct'); this.state.practikScore++;
+                    fb.innerHTML = `<span class="text-green-600">🎉 Benar! Ini adalah ${correct}.</span>`;
+                } else {
+                    playSound('wrong');
+                    fb.innerHTML = `<span class="text-red-500">Belum tepat. Perhatikan bentuk dan penggunaannya. (Jawaban: ${correct})</span>`;
+                }
+                setTimeout(() => { this.state.practikIndex++; this.renderPraktikSoal(); }, 1500);
+            },
+
+            // ============= GAMES =============
+            renderGames() {
+                return `
+                <div class="fade-in space-y-6">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-gamepad text-purple-500 mr-2"></i> Zona Interaktif</h2>
+                    <p class="text-lg mb-4">Mari bermain sambil belajar untuk menguji ingatanmu tentang media transmisi!</p>
+
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <button onclick="app.switchGame('match')" class="game-tab-btn flex-1 bg-primary text-white py-2 px-4 rounded-xl shadow-md font-bold">Cocokkan Media</button>
+                        <button onclick="app.switchGame('flash')" class="game-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition">Kamus Istilah (Glosarium)</button>
+                        <button onclick="app.switchGame('tf')" class="game-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition">Benar/Salah</button>
+                    </div>
+
+                    <div id="game-match" class="game-container block glass p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4 text-center">Pasangkan Media dengan Karakteristiknya</h3>
+                        <p class="text-center text-sm mb-6">Klik satu kartu Media di kiri, lalu klik kartu Karakteristik yang sesuai di kanan.</p>
+                        <div class="flex flex-col md:flex-row gap-8 justify-center">
+                            <div class="flex flex-col gap-3 w-full md:w-1/2" id="match-left"></div>
+                            <div class="flex flex-col gap-3 w-full md:w-1/2" id="match-right"></div>
+                        </div>
+                    </div>
+
+                    <div id="game-flash" class="game-container hidden glass p-6 rounded-2xl text-center">
+                        <h3 class="text-xl font-bold mb-4">Glosarium Interaktif</h3>
+                        <p class="text-sm mb-6">Klik kartu untuk melihat pengertian istilahnya!</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="flash-grid"></div>
+                    </div>
+
+                    <div id="game-tf" class="game-container hidden glass p-6 rounded-2xl text-center max-w-2xl mx-auto">
+                        <h3 class="text-xl font-bold mb-4">Benar atau Salah?</h3>
+                        <div id="tf-question" class="text-lg p-6 bg-white dark:bg-gray-800 rounded-xl shadow-inner mb-6 font-semibold"></div>
+                        <div class="flex gap-4 justify-center">
+                            <button onclick="app.handleTF(true)" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg flex items-center gap-2"><i class="fas fa-check"></i> BENAR</button>
+                            <button onclick="app.handleTF(false)" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg flex items-center gap-2"><i class="fas fa-times"></i> SALAH</button>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            switchGame(gameId) {
+                playSound('click');
+                document.querySelectorAll('.game-container').forEach(el => el.classList.add('hidden'));
+                document.getElementById(`game-${gameId}`).classList.remove('hidden');
+                document.querySelectorAll('.game-tab-btn').forEach(btn => {
+                    btn.className = 'game-tab-btn flex-1 glass py-2 px-4 rounded-xl shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition';
+                });
+                event.currentTarget.className = 'game-tab-btn flex-1 bg-primary text-white py-2 px-4 rounded-xl shadow-md font-bold';
+            },
+
+            initMiniGames() {
+                const pairs = [
+                    { id: 1, prof: 'UTP', task: 'Kabel terpilin tanpa shielding, murah dan mudah dipasang' },
+                    { id: 2, prof: 'STP', task: 'Kabel terpilin dengan shielding, tahan interferensi' },
+                    { id: 3, prof: 'Fiber Optic', task: 'Mengirim data berupa cahaya, cocok untuk jarak jauh' },
+                    { id: 4, prof: 'Wireless', task: 'Mengirim data lewat gelombang radio, tanpa kabel ke client' },
+                    { id: 5, prof: 'RJ45', task: 'Konektor 8 pin untuk ujung kabel UTP/STP' },
+                    { id: 6, prof: 'LC', task: 'Konektor fiber kecil dengan pengunci latch' }
+                ];
+                let left = pairs.map(p => ({id: p.id, text: p.prof})).sort(() => Math.random() - 0.5);
+                let right = pairs.map(p => ({id: p.id, text: p.task})).sort(() => Math.random() - 0.5);
+
+                document.getElementById('match-left').innerHTML = left.map(l => `<div onclick="app.selectMatch(this, ${l.id}, 'left')" class="match-item glass-panel p-4 rounded-xl text-center font-bold" data-side="left" data-id="${l.id}">${l.text}</div>`).join('');
+                document.getElementById('match-right').innerHTML = right.map(r => `<div onclick="app.selectMatch(this, ${r.id}, 'right')" class="match-item glass-panel p-4 rounded-xl text-center" data-side="right" data-id="${r.id}">${r.text}</div>`).join('');
+                this.state.gamesData.matchSelected = null;
+                this.state.gamesData.matchCount = 0;
+                this.state.gamesData.matchTotal = pairs.length;
+
+                document.getElementById('flash-grid').innerHTML = glossaryData.slice(0,8).map((g,i) => `
+                    <div class="flashcard cursor-pointer w-full aspect-square perspective-1000" onclick="this.classList.toggle('flipped'); playSound('click')">
+                        <div class="flashcard-inner relative w-full h-full rounded-2xl shadow-lg transition-transform duration-500">
+                            <div class="flashcard-front glass flex items-center justify-center rounded-2xl bg-blue-50 dark:bg-gray-700 p-2 text-center">
+                                <span class="font-bold text-primary dark:text-blue-400">${g.term}</span>
+                            </div>
+                            <div class="flashcard-back bg-accent text-white flex items-center justify-center rounded-2xl p-2 text-center text-xs">
+                                ${g.def}
+                            </div>
+                        </div>
+                    </div>`).join('');
+
+                this.tfData = [
+                    { q: `"UTP memiliki 4 pasang kabel atau 8 konduktor." Pernyataan ini benar.`, ans: true },
+                    { q: `"STP tidak memiliki lapisan pelindung sama sekali, sama seperti UTP." Pernyataan ini benar.`, ans: false },
+                    { q: `"Fiber optic mengirimkan data menggunakan pulsa cahaya." Pernyataan ini benar.`, ans: true },
+                    { q: `"Kabel straight menggunakan standar T568A di satu ujung dan T568B di ujung lainnya." Pernyataan ini benar.`, ans: false },
+                    { q: `"Wireless tidak membutuhkan Access Point sama sekali untuk membangun jaringan WiFi." Pernyataan ini benar.`, ans: false }
+                ];
+                this.tfIndex = 0;
+                this.loadTF();
+            },
+
+            selectMatch(el, id, side) {
+                if(el.classList.contains('matched')) return;
+                playSound('click');
+                document.querySelectorAll(`.match-item[data-side="${side}"]`).forEach(n => n.classList.remove('selected'));
+                el.classList.add('selected');
+
+                if(!this.state.gamesData.matchSelected) {
+                    this.state.gamesData.matchSelected = { id, side, el };
+                } else {
+                    if(this.state.gamesData.matchSelected.side !== side) {
+                        if(this.state.gamesData.matchSelected.id === id) {
+                            playSound('correct');
+                            el.classList.replace('selected', 'matched');
+                            this.state.gamesData.matchSelected.el.classList.replace('selected', 'matched');
+                            this.state.gamesData.matchCount++;
+                            if(this.state.gamesData.matchCount === this.state.gamesData.matchTotal) {
+                                setTimeout(() => { initConfetti(); playSound('win'); }, 500);
+                            }
+                        } else {
+                            playSound('wrong');
+                            el.classList.remove('selected');
+                            this.state.gamesData.matchSelected.el.classList.remove('selected');
+                        }
+                        this.state.gamesData.matchSelected = null;
+                    } else {
+                        this.state.gamesData.matchSelected = { id, side, el };
+                    }
+                }
+            },
+
+            loadTF() {
+                if(this.tfIndex < this.tfData.length) {
+                    document.getElementById('tf-question').innerText = this.tfData[this.tfIndex].q;
+                } else {
+                    document.getElementById('game-tf').innerHTML = `<h3 class="text-2xl font-bold text-accent mb-4">Luar Biasa!</h3><p>Kamu sudah menyelesaikan semua studi kasus benar/salah tentang media transmisi.</p><button onclick="app.initMiniGames()" class="mt-4 bg-primary text-white py-2 px-4 rounded-xl">Main Lagi</button>`;
+                }
+            },
+
+            handleTF(answer) {
+                if(answer === this.tfData[this.tfIndex].ans) {
+                    playSound('correct');
+                    alert("Benar Sekali!");
+                } else {
+                    playSound('wrong');
+                    alert("Kurang Tepat. Mari pahami lagi materinya.");
+                }
+                this.tfIndex++;
+                this.loadTF();
+            },
+
+            // ============= KUIS (Section 21) =============
+            renderKuisIntro() {
+                return `
+                <div class="fade-in text-center h-full flex flex-col items-center justify-center">
+                    <div class="glass p-8 md:p-12 rounded-3xl max-w-2xl w-full shadow-2xl relative">
+                        <i class="fas fa-clipboard-check text-6xl text-accent mb-6"></i>
+                        <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Evaluasi Akhir BAB 3</h2>
+                        <ul class="text-left max-w-md mx-auto space-y-3 mb-8 bg-white/50 dark:bg-black/20 p-6 rounded-xl">
+                            <li><i class="fas fa-info-circle text-primary w-6"></i> Terdiri dari 20 pertanyaan seputar Media Transmisi.</li>
+                            <li><i class="fas fa-bullseye text-primary w-6"></i> Pilih jawaban yang paling tepat.</li>
+                            <li><i class="fas fa-check-double text-primary w-6"></i> Skor akan otomatis dihitung.</li>
+                        </ul>
+                        <button onclick="app.startKuis()" class="bg-accent hover:bg-green-600 text-white font-bold py-3 px-10 rounded-full text-lg shadow-lg shadow-green-500/30 transition-all hover:scale-105">
+                            Mulai Kuis Sekarang
+                        </button>
+                    </div>
+                </div>`;
+            },
+
+            startKuis() {
+                playSound('click');
+                this.activeQuiz = [...quizData].sort(() => Math.random() - 0.5).slice(0, 20);
+                this.state.quizIndex = 0;
+                this.state.quizScore = 0;
+                this.state.quizAnswers = [];
+                this.renderKuisSoal();
+            },
+
+            renderKuisSoal() {
+                const total = this.activeQuiz.length;
+                const q = this.activeQuiz[this.state.quizIndex];
+                const progress = ((this.state.quizIndex) / total) * 100;
+
+                const optionsHtml = q.options.map((opt, i) => `
+                    <button onclick="app.jawabKuis(${i})" class="w-full text-left p-4 rounded-xl glass-panel hover:bg-blue-50 dark:hover:bg-gray-700 transition border border-transparent hover:border-primary shadow-sm text-lg">
+                        <span class="inline-block w-8 font-bold text-primary">${String.fromCharCode(65+i)}.</span> ${opt}
+                    </button>
+                `).join('');
+
+                const container = document.getElementById('content-container');
+                container.innerHTML = `
+                <div class="fade-in max-w-3xl mx-auto w-full slide-in-right">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="font-bold text-gray-500">Soal ${this.state.quizIndex + 1} / ${total}</span>
+                        <div class="w-1/2 bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                            <div class="bg-accent h-2.5 rounded-full transition-all" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+                    <div class="glass p-8 rounded-3xl shadow-xl mb-6">
+                        <h3 class="text-2xl font-bold mb-8 leading-relaxed">${q.q}</h3>
+                        <div class="space-y-4">${optionsHtml}</div>
+                    </div>
+                </div>`;
+            },
+
+            jawabKuis(ansIndex) {
+                const q = this.activeQuiz[this.state.quizIndex];
+                const isCorrect = (ansIndex === q.ans);
+                const total = this.activeQuiz.length;
+
+                if(isCorrect) { playSound('correct'); this.state.quizScore += Math.round(100 / total); }
+                else { playSound('wrong'); }
+
+                this.state.quizAnswers.push({ q: q.q, userAns: q.options[ansIndex], correctAns: q.options[q.ans], isCorrect, expl: q.expl });
+                this.state.quizIndex++;
+
+                if(this.state.quizIndex < total) this.renderKuisSoal();
+                else this.renderKuisHasil();
+            },
+
+            renderKuisHasil() {
+                const score = Math.min(this.state.quizScore, 100);
+                let title, icon, colorClass, msg;
+
+                if(score >= 90) {
+                    title = "🏆 Network Expert"; icon = "fa-trophy"; colorClass = "text-yellow-500"; msg = "Luar biasa! Pemahamanmu tentang media transmisi sangat kuat.";
+                    setTimeout(() => { initConfetti(); playSound('win'); }, 300);
+                    this.unlockBadge('master');
+                } else if(score >= 80) {
+                    title = "🚀 Network Explorer"; icon = "fa-rocket"; colorClass = "text-blue-500"; msg = "Bagus sekali, sedikit lagi sempurna.";
+                    setTimeout(() => { initConfetti(); playSound('win'); }, 300);
+                    this.unlockBadge('master');
+                } else if(score >= 70) {
+                    title = "👍 Good Job"; icon = "fa-thumbs-up"; colorClass = "text-purple-500"; msg = "Cukup baik, pertahankan dan terus berlatih mengenali media transmisi.";
+                    playSound('correct');
+                } else {
+                    title = "💪 Keep Learning"; icon = "fa-book-reader"; colorClass = "text-red-500"; msg = "Jangan menyerah, baca kembali materi media transmisinya ya.";
+                    playSound('wrong');
+                }
+
+                let reviewHtml = this.state.quizAnswers.map((item, i) => `
+                    <div class="p-4 border-b dark:border-gray-700">
+                        <p class="font-bold mb-2">${i+1}. ${item.q}</p>
+                        <p class="text-sm ${item.isCorrect ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">
+                            <i class="fas ${item.isCorrect ? 'fa-check-circle' : 'fa-times-circle'}"></i> Jawabanmu: ${item.userAns}
+                        </p>
+                        ${!item.isCorrect ? `<p class="text-sm text-blue-600 dark:text-blue-400"><i class="fas fa-check"></i> Jawaban Benar: ${item.correctAns}</p>` : ''}
+                        <p class="text-xs text-gray-500 mt-2 bg-gray-100 dark:bg-gray-800 p-2 rounded">💡 Pembahasan: ${item.expl}</p>
+                    </div>
+                `).join('');
+
+                const container = document.getElementById('content-container');
+                container.innerHTML = `
+                <div class="fade-in max-w-4xl mx-auto w-full">
+                    <div class="glass p-10 rounded-3xl shadow-2xl text-center mb-8 relative overflow-hidden">
+                        <i class="fas ${icon} ${colorClass} text-8xl mb-4 drop-shadow-lg"></i>
+                        <h2 class="text-4xl font-black mb-2">${score} / 100</h2>
+                        <h3 class="text-2xl font-bold ${colorClass} mb-2">${title}</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-lg">${msg}</p>
+                        <div class="mt-8 flex justify-center gap-4">
+                            <button onclick="app.startKuis()" class="bg-primary hover:bg-primaryDark text-white py-2 px-6 rounded-full shadow-md"><i class="fas fa-redo"></i> Coba Lagi</button>
+                            <button onclick="document.getElementById('review-box').classList.toggle('hidden')" class="bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-white py-2 px-6 rounded-full shadow-md"><i class="fas fa-list"></i> Lihat Pembahasan</button>
+                        </div>
+                    </div>
+                    <div id="review-box" class="hidden glass-panel rounded-2xl p-2 md:p-6 shadow-lg mb-10 text-left">
+                        <h3 class="text-xl font-bold mb-4 p-4 border-b">Detail Jawaban &amp; Pembahasan</h3>
+                        <div class="max-h-96 overflow-y-auto pr-2">${reviewHtml}</div>
+                    </div>
+                </div>`;
+            },
+
+            // ============= REFLEKSI (Section 19, 20, Badges) =============
+            renderRefleksi() {
+                const badgeList = [
+                    { key:'cable', icon:'fa-ethernet', name:'Cable Explorer', desc:'Menyelesaikan materi UTP/STP' },
+                    { key:'fiber', icon:'fa-lightbulb', name:'Fiber Specialist', desc:'Menyelesaikan materi Fiber Optic' },
+                    { key:'wireless', icon:'fa-wifi', name:'Wireless Explorer', desc:'Menyelesaikan materi Wireless' },
+                    { key:'designer', icon:'fa-trophy', name:'Network Designer', desc:'Menyelesaikan Network Designer Challenge' },
+                    { key:'master', icon:'fa-graduation-cap', name:'Transmission Master', desc:'Meraih skor kuis minimal 80' }
+                ];
+                const badgeHtml = badgeList.map(b => {
+                    const unlocked = !!this.state.badges[b.key];
+                    return `<div class="badge-card ${unlocked ? '' : 'locked'} glass-panel p-4 rounded-2xl text-center">
+                        <i class="fas ${b.icon} text-3xl mb-2 ${unlocked ? 'text-yellow-500' : 'text-gray-400'}"></i>
+                        <p class="font-bold text-sm">${b.name}</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">${b.desc}</p>
+                        ${unlocked ? '<p class="text-[11px] text-green-600 font-bold mt-1">✓ Diperoleh</p>' : '<p class="text-[11px] text-gray-400 mt-1">Terkunci</p>'}
+                    </div>`;
+                }).join('');
+
+                return `
+                <div class="fade-in space-y-8">
+                    <h2 class="text-3xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-book-open text-primary mr-2"></i> Rangkuman</h2>
+                    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="glass-panel p-5 rounded-2xl text-center border-t-4 border-blue-500"><i class="fas fa-ethernet text-3xl text-blue-500 mb-2"></i><p class="font-bold">UTP</p><p class="text-xs text-gray-500 dark:text-gray-400">Murah + mudah + umum digunakan</p></div>
+                        <div class="glass-panel p-5 rounded-2xl text-center border-t-4 border-purple-500"><i class="fas fa-shield-halved text-3xl text-purple-500 mb-2"></i><p class="font-bold">STP</p><p class="text-xs text-gray-500 dark:text-gray-400">Lebih terlindungi dari interferensi</p></div>
+                        <div class="glass-panel p-5 rounded-2xl text-center border-t-4 border-yellow-500"><i class="fas fa-lightbulb text-3xl text-yellow-500 mb-2"></i><p class="font-bold">Fiber Optic</p><p class="text-xs text-gray-500 dark:text-gray-400">Cepat + jarak jauh + memakai cahaya</p></div>
+                        <div class="glass-panel p-5 rounded-2xl text-center border-t-4 border-sky-500"><i class="fas fa-wifi text-3xl text-sky-500 mb-2"></i><p class="font-bold">Wireless</p><p class="text-xs text-gray-500 dark:text-gray-400">Tanpa kabel + fleksibel + mobilitas tinggi</p></div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-medal text-primary mr-2"></i> Badge Pencapaian</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">${badgeHtml}</div>
+
+                    <h2 class="text-2xl font-bold border-b-4 border-accent inline-block pb-2"><i class="fas fa-pen-to-square text-primary mr-2"></i> Refleksi Pembelajaran</h2>
+                    <div class="glass p-6 rounded-2xl space-y-4">
+                        <div>
+                            <label class="font-semibold block mb-1 text-sm">1. Apa hal baru yang kamu pelajari?</label>
+                            <textarea id="ref1" rows="2" class="w-full p-3 rounded-xl glass-panel text-sm" placeholder="Tulis jawabanmu di sini..."></textarea>
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1 text-sm">2. Media transmisi apa yang paling kamu pahami?</label>
+                            <textarea id="ref2" rows="2" class="w-full p-3 rounded-xl glass-panel text-sm" placeholder="Tulis jawabanmu di sini..."></textarea>
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1 text-sm">3. Apa yang masih membingungkan?</label>
+                            <textarea id="ref3" rows="2" class="w-full p-3 rounded-xl glass-panel text-sm" placeholder="Tulis jawabanmu di sini..."></textarea>
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1 text-sm">4. Menurutmu, media transmisi apa yang paling cocok untuk jaringan sekolah?</label>
+                            <textarea id="ref4" rows="2" class="w-full p-3 rounded-xl glass-panel text-sm" placeholder="Tulis jawabanmu di sini..."></textarea>
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1 text-sm">5. Mengapa pemilihan media transmisi penting?</label>
+                            <textarea id="ref5" rows="2" class="w-full p-3 rounded-xl glass-panel text-sm" placeholder="Tulis jawabanmu di sini..."></textarea>
+                        </div>
+                        <div class="text-center">
+                            <button onclick="app.saveRefleksi()" class="bg-accent hover:bg-green-600 text-white font-bold py-2 px-8 rounded-full shadow-md"><i class="fas fa-save mr-1"></i> Simpan Refleksi</button>
+                            <p id="ref-saved-msg" class="text-sm text-green-600 mt-2 hidden">✓ Refleksi tersimpan di perangkatmu.</p>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            initRefleksi() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('tlj_bab3_refleksi')) || {};
+                    ['ref1','ref2','ref3','ref4','ref5'].forEach(id => {
+                        if(saved[id] && document.getElementById(id)) document.getElementById(id).value = saved[id];
+                    });
+                } catch(e) {}
+            },
+
+            saveRefleksi() {
+                playSound('click');
+                const data = {};
+                ['ref1','ref2','ref3','ref4','ref5'].forEach(id => { data[id] = document.getElementById(id).value; });
+                try {
+                    localStorage.setItem('tlj_bab3_refleksi', JSON.stringify(data));
+                    document.getElementById('ref-saved-msg').classList.remove('hidden');
+                    playSound('correct');
+                } catch(e) {
+                    alert('Gagal menyimpan refleksi. Pastikan browser mengizinkan penyimpanan lokal.');
+                }
+            }
+        };
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+<script src="../../assets/js/master.js"></script>
+</body>
+</html>
