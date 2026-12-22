@@ -176,6 +176,7 @@ html.dark .kb-umum li { background: #3b2f12; color: #fbe5ae; }
 .kb-dialog :is(input, textarea, select) { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 9px 12px; border: 1px solid var(--kb-garis); border-radius: 10px; background: var(--kb-kartu2); color: var(--kb-teks); font-size: 16px; }
 .kb-dialog :focus-visible, .kb-bilah :focus-visible { outline: 3px solid var(--kb-kuning); outline-offset: 1px; }
 .kb-siswa { display: grid; grid-template-columns: 110px 1fr; gap: 12px; } .kb-siswa[hidden] { display: none; }
+@media (max-width: 480px) { .kb-siswa { grid-template-columns: 1fr; } }
 .kb-ringkas b { font-size: 26px; color: var(--kb-teks); margin-right: 6px; }
 .kb-status:empty { display: none; } .kb-dialog .kb-berhasil { color: var(--kb-hijau); font-weight: 600; } .kb-dialog .kb-gagal { color: var(--kb-merah); font-weight: 600; }
 .kb-tombol:disabled { opacity: .55; cursor: wait; }
