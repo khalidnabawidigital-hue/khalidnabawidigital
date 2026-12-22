@@ -207,3 +207,4 @@ html.dark .kb-umum li { background: #3b2f12; color: #fbe5ae; }
 .kb-alat :focus-visible, .kb-cek :focus-visible { outline: 3px solid var(--kb-kuning); outline-offset: 2px; }
 @media (max-width: 560px) { .kb-materi .kb-alur { flex-direction: column; gap: 26px; } .kb-materi .kb-alur li { flex: none; } .kb-alur li:not(:last-child)::after { content: "↓"; right: auto; left: 22px; top: auto; bottom: -25px; transform: none; } .kb-bit { gap: 3px; } .kb-tuts { gap: 3px; } .kb-tuts button { font-size: 13px; } }
 .kb-materi .kb-grid { margin: 20px 0; } .kb-materi .kb-kartu > :last-child { margin-bottom: 0; }
+@media (max-width: 560px) { .kb-tabel table { font-size: .87rem; } .kb-tabel :is(th, td) { padding: 9px 9px; line-height: 1.5; overflow-wrap: break-word; } }
