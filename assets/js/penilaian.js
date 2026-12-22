@@ -41,7 +41,7 @@ window.kbPenilaian = function (kelas, bab, ikon, esc) {
         return kirim(Object.assign({ id: id, kelas: kelas.nama }, isian, data));
       }).then(function (r) {
         if (!r.ok) { var g = new Error(r.pesan); g.jelas = true; throw g; }
-        status.className = "kb-status kb-berhasil"; status.textContent = "Terkirim ke " + IDENTITAS.guru + ". Terima kasih!";
+        status.className = "kb-status kb-berhasil"; status.textContent = "Terkirim. Terima kasih!";
         b.type = "button"; b.disabled = false; b.textContent = "Tutup"; b.onclick = function () { d.close(); };
         d.dispatchEvent(new Event("terkirim"));
       }).catch(function (g) {
