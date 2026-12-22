@@ -775,6 +775,7 @@
             },
 
             renderKuisHasil() {
+                window.kbNilai?.(this.state.quizAnswers.filter(x => x.isCorrect).length, this.state.quizAnswers.length);
                 const score = this.state.quizScore;
                 let title, icon, colorClass, msg;
 

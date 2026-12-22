@@ -16,3 +16,7 @@ var KELAS = [
   { id: "asj11", nama: "ASJ Kelas XI",           mapel: "Administrasi Sistem Jaringan", jenjang: "SMK", ikon: "fa-server" },
   { id: "tlj12", nama: "TLJ Kelas XII",          mapel: "Teknik Layanan Jaringan",      jenjang: "SMK", ikon: "fa-route" }
 ];
+
+/* Alamat Aplikasi Web Google Apps Script penerima nilai dan tugas (berakhiran /exec).
+   Kosong = tombol "Kirim ke guru" dan "Kumpulkan tugas" disembunyikan. Cara memasang: PANDUAN.md */
+var LAYANAN = { url: "" };

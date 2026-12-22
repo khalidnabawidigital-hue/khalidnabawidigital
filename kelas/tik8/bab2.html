@@ -849,6 +849,7 @@
       if (quizAnswers[qi] === item.correct) score++;
     });
 
+    window.kbNilai?.(score, QUIZ.length);
     const percent = Math.round((score / QUIZ.length) * 100);
     let msg = "Terus berlatih, ya! 💪";
     if (percent >= 80) msg = "Luar biasa! Kamu sudah sangat memahami Bab 2. 🎉";

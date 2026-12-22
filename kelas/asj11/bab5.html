@@ -271,6 +271,7 @@ const LETTERS = ['a', 'b', 'c', 'd'];
 
             const score = Math.round((correctCount / total) * 100);
 
+            window.kbNilai?.(correctCount, total, { nama: namaInput });
             document.getElementById('result-nama').textContent = namaInput;
             document.getElementById('result-score').textContent = score;
             document.getElementById('result-fraction').textContent = correctCount + '/' + total;

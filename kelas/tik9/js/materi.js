@@ -180,6 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
 
+      window.kbNilai?.(score, QUIZ_DATA.length);
       if (scoreEl) scoreEl.textContent = `${score} / ${QUIZ_DATA.length}`;
       if (scoreBanner) {
         scoreBanner.classList.remove('is-pass', 'is-fail');

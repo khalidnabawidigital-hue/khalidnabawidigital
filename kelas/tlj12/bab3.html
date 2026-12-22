@@ -1235,6 +1235,7 @@ function finishQuiz(){
   document.getElementById('quizBody').style.display='none';
   document.getElementById('quizResult').style.display='block';
   document.getElementById('quizProgressFill').style.width='100%';
+  window.kbNilai?.(quizScore, quizActive.length);
   const pct=Math.round(quizScore/quizActive.length*100);
   document.getElementById('quizFinalScore').textContent=quizScore+' / '+quizActive.length+' ('+pct+'%)';
   let cat='Perlu Belajar Lagi';

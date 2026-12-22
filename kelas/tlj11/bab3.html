@@ -1530,6 +1530,7 @@
             },
 
             renderKuisHasil() {
+                window.kbNilai?.(this.state.quizAnswers.filter(x => x.isCorrect).length, this.state.quizAnswers.length);
                 const score = Math.min(this.state.quizScore, 100);
                 let title, icon, colorClass, msg;
 

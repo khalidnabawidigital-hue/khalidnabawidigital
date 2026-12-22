@@ -792,7 +792,7 @@ const QZ=[
       card.querySelectorAll('.quiz-option').forEach(x=>{ x.disabled=true; if(+x.dataset.j===q[2]) x.classList.add('correct'); });
       card.querySelector('.fb').textContent=(ok?'Benar. ':'Kurang tepat. ')+q[3];
       ans++; if(ok) sc++; $('qRes').textContent='Skor: '+sc+'/'+QZ.length+' ('+ans+' terjawab)';
-      if(ans===QZ.length){ const o=store.get(KEYS.quiz,null); store.set(KEYS.quiz,{done:true,total:QZ.length,best:Math.max(sc,o?o.best:0)}); markDone('quiz'); }
+      if(ans===QZ.length){ window.kbNilai?.(sc, QZ.length); const o=store.get(KEYS.quiz,null); store.set(KEYS.quiz,{done:true,total:QZ.length,best:Math.max(sc,o?o.best:0)}); markDone('quiz'); }
     }));
   });
 })();

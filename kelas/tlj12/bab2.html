@@ -1263,6 +1263,7 @@ document.getElementById('quizSubmit').addEventListener('click', ()=>{
 
   const pct = Math.round((result.correct/result.total)*100);
   document.getElementById('quizProgressBar').style.width = pct+'%';
+  window.kbNilai?.(result.correct, result.total, { kuis: { mc: 'Pilihan Ganda', tf: 'Benar-Salah', dd: 'Seret', match: 'Mencocokkan', case: 'Studi Kasus' }[currentQuizType] });
   const badge = document.getElementById('quizScoreBadge');
   badge.textContent = `Skor: ${result.correct}/${result.total} (${pct}%)`;
   badge.classList.remove('hidden');

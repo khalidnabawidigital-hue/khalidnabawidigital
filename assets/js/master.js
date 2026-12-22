@@ -152,7 +152,7 @@
       '<p class="kb-lead">' + esc(d.deskripsi) + '</p><p class="kb-guru">' + ikon("fa-chalkboard-user") + " " + esc(IDENTITAS.guru) + "</p>" +
       '<div class="kb-aksi">' + (pertama ? '<a class="kb-tombol" href="' + urlBab(kelas.id, pertama) + '">' + (n ? "Lanjutkan" : "Mulai") + ": Bab " + esc(pertama.no) + "</a>" : "") + '<a class="kb-tombol kb-tombol-garis" href="#roadmap">Lihat semua bab</a></div>' +
       (d.statistik ? '<ul class="kb-stat">' + d.statistik.map(function (s) { return "<li><b>" + esc(s[0]) + "</b> " + esc(s[1]) + "</li>"; }).join("") + "</ul>" : "") +
-      '</div></section><div class="kb-wadah">' + bagianAtas.map(bagian).join("") +
+      '</div></section><div class="kb-wadah">' + pengumuman(kelas.id) + bagianAtas.map(bagian).join("") +
       '<div id="roadmap" class="kb-progres"><span>Progres kamu: <b>' + n + " dari " + ada.length + ' bab</b> yang tersedia</span><i style="--p:' + persen + '%"></i></div>' +
       d.semester.map(function (s, i) {
         return '<section class="kb-bagian"><h2>' + esc(s.judul) + "</h2>" + (s.tema ? '<p class="kb-sub">' + esc(s.tema) + "</p>" : "") + '<ol class="kb-jalur">' +
@@ -176,6 +176,27 @@
       '<div class="kb-wadah"><section class="kb-bagian"><h2>Yang akan dipelajari</h2>' + (bab.deskripsi ? '<p class="kb-sub">' + esc(bab.deskripsi) + "</p>" : "") + rincian(bab) + "</section></div>";
   }
 
+  /* ---------- Pengumuman (data/pengumuman.js) ---------- */
+  function hari(t) { var p = String(t).split("-"); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function pengumuman(id) {
+    var kini = new Date(); kini.setHours(0, 0, 0, 0);
+    var isi = (window.PENGUMUMAN || []).filter(function (x) {
+      var untuk = daftar(x.kelas || "semua"), batas = x.tampilSampai || x.tenggat;
+      return (untuk.indexOf("semua") >= 0 || (id && untuk.indexOf(id) >= 0)) && !(batas && hari(batas) < kini);
+    }).sort(function (a, b) { return String(a.tenggat || "9").localeCompare(String(b.tenggat || "9")); });
+    if (!isi.length) return "";
+    return '<ul class="kb-umum" aria-label="Pengumuman">' + isi.map(function (x) {
+      var t = "";
+      if (x.tenggat) {
+        var sisa = Math.round((hari(x.tenggat) - kini) / 864e5);
+        t = '<p class="kb-tenggat">Tenggat: ' + hari(x.tenggat).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
+          (sisa < 0 ? " (sudah lewat)" : sisa === 0 ? " (hari ini)" : sisa === 1 ? " (besok)" : " (" + sisa + " hari lagi)") + "</p>";
+      }
+      var l = x.tautan && (/^https?:/.test(x.tautan) ? x.tautan : ROOT + x.tautan);
+      return "<li><div><h2>" + ikon("fa-bullhorn") + " " + esc(x.judul) + "</h2><p>" + esc(x.isi) + "</p>" + t + "</div>" + (l ? '<a class="kb-tombol" href="' + esc(l) + '">Buka</a>' : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+
   /* ---------- Portal semua kelas ---------- */
   function portal() {
     document.title = IDENTITAS.situs + " | " + IDENTITAS.sekolah;
@@ -183,7 +204,7 @@
     KELAS.forEach(function (k) { if (jenjang.indexOf(k.jenjang) < 0) jenjang.push(k.jenjang); });
     document.getElementById("kb-isi").innerHTML =
       '<section class="kb-hero"><div class="kb-wadah"><p class="kb-label">' + esc(IDENTITAS.sekolah) + " · Tahun Ajaran " + esc(IDENTITAS.tahunAjaran) + "</p><h1>Pilih kelasmu</h1><p class=\"kb-lead\">" + esc(IDENTITAS.deskripsi) + '</p><p class="kb-guru">' + ikon("fa-chalkboard-user") + " " + esc(IDENTITAS.guru) + "</p></div></section>" +
-      '<div class="kb-wadah">' + jenjang.map(function (j) {
+      '<div class="kb-wadah">' + pengumuman() + jenjang.map(function (j) {
         return '<section class="kb-bagian"><h2>' + esc(j) + '</h2><div class="kb-grid">' + KELAS.filter(function (k) { return k.jenjang === j; }).map(function (k) {
           var d = DATA_KELAS[k.id], ada = d.bab.filter(function (b) { return b.tersedia; }).length, n = selesai(k.id, d);
           return '<a class="kb-kartu kb-kelas" href="' + urlKelas(k.id) + '"><span class="kb-bulat">' + ikon(k.ikon) + "</span><h3>" + esc(k.nama) + "</h3><p>" + esc(k.mapel) + '</p><div class="kb-progres"><span>' + ada + " dari " + d.bab.length + " bab siap" + (n ? " · " + n + " selesai" : "") + '</span><i style="--p:' + (ada ? n / ada * 100 : 0) + '%"></i></div></a>';
@@ -209,6 +230,7 @@
       if (b && !b.tersedia) a.href = urlBab(kelas.id, b);
     }, true);
   }
+  function LAYANAN_AKTIF() { return !!(window.LAYANAN && LAYANAN.url); }
   function kuis(kelas, bab) {
     var soal = Array.prototype.slice.call(document.querySelectorAll(".kb-soal"));
     if (!soal.length) return;
@@ -246,13 +268,18 @@
         });
       });
       var nilai = Math.round(benar / soal.length * 100);
-      pesan.innerHTML = "Nilai: <b>" + nilai + "</b> (" + benar + " dari " + soal.length + " benar). Tunjukkan atau screenshot hasil ini untuk guru.";
+      pesan.innerHTML = "Nilai: <b>" + nilai + "</b> (" + benar + " dari " + soal.length + " benar)." + (LAYANAN_AKTIF() ? "" : " Tunjukkan atau screenshot hasil ini untuk guru.");
+      if (window.kbNilai) window.kbNilai(benar, soal.length);
       tombol.dataset.selesai = "1"; tombol.textContent = "Ulangi kuis";
     };
   }
 
   /* ---------- Jalankan ---------- */
   muat("data/kelas.js").then(function () {
+    // Pengumuman yang salah ketik tidak boleh membuat seluruh halaman gagal.
+    if (halaman === "portal" || halaman === "roadmap") return muat("data/pengumuman.js").catch(console.error);
+    if (halaman === "bab" && LAYANAN_AKTIF()) return muat("assets/js/penilaian.js").catch(console.error);
+  }).then(function () {
     if (halaman === "portal") return Promise.all(KELAS.map(function (k) { return muat("data/" + k.id + ".js"); }));
     if (!KELAS.some(function (k) { return k.id === idKelas; })) throw new Error("Kelas '" + idKelas + "' belum terdaftar di data/kelas.js");
     return muat("data/" + idKelas + ".js");
@@ -270,6 +297,7 @@
       heroOtomatis(kelas, bab); kuis(kelas, bab); jagaTautan(kelas, d);
     }
     navigasi(kelas, d, bab); kaki(kelas, d, bab);
+    if (halaman === "bab" && window.kbPenilaian) window.kbPenilaian(kelas, bab, ikon, esc);
   }).catch(function (e) {
     console.error(e);
     var p = document.createElement("p");

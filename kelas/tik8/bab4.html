@@ -1514,6 +1514,7 @@
       fb.textContent = (ok ? "✅ Benar. " : "❌ Salah. ") + item.e;
     });
     const total = QUIZ.length;
+    window.kbNilai?.(score, total);
     const percent = Math.round((score / total) * 100);
     let cat = "Perlu Belajar Lagi";
     if (percent >= 90) cat = "Sangat Baik"; else if (percent >= 80) cat = "Baik"; else if (percent >= 70) cat = "Cukup";

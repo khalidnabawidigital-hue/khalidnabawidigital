@@ -165,6 +165,7 @@
   });
   bNext.addEventListener('click', () => { if (qi < Q.length - 1) { qi++; showQ(); } else finish(); });
   function finish() {
+    window.kbNilai?.(score, Q.length);
     const msg = score === Q.length ? 'Luar biasa! Kamu menguasai materi bab ini.' : score >= 5 ? 'Bagus! Baca lagi bagian yang masih keliru.' : 'Ayo baca ulang materinya, lalu coba lagi.';
     main.innerHTML = '<div class="b4-qn">Hasil Akhir</div><p class="qz-text" style="font-size:1.4rem"><i class="fa-solid fa-trophy"></i> Skor: ' + score + ' / ' + Q.length + '</p><p>' + msg + '</p><div id="b4-qres">' +
       Q.map((x, i) => '<div class="rv">' + (answers[i].ok ? '✅' : '❌') + ' <strong>' + (i + 1) + '.</strong> ' + esc(x.q) + '<br><span style="opacity:.85">Jawaban benar: ' + esc(x.o[x.a]) + '. ' + esc(x.e) + '</span></div>').join('') + '</div>';

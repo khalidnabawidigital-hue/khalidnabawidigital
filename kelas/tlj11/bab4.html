@@ -1640,6 +1640,7 @@
                 if (this.state.quizIndex < this.activeQuiz.length) this.renderKuisSoal(); else this.renderKuisHasil();
             },
             renderKuisHasil() {
+                window.kbNilai?.(this.state.quizAnswers.filter(x => x.isCorrect).length, this.state.quizAnswers.length);
                 const score = Math.round(this.state.quizScore / this.activeQuiz.length * 100);
                 let title, icon, colorClass, msg;
                 if (score >= 90) { title = '🏆 Network Expert'; icon = 'fa-trophy'; colorClass = 'text-yellow-500'; msg = 'Luar biasa! Pemahaman pengkabelanmu sangat kuat.'; setTimeout(() => { initConfetti(); playSound('win'); }, 300); }

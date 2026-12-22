@@ -1947,6 +1947,7 @@ function nextQuestion() {
 }
 
 function finishQuiz() {
+  window.kbNilai?.(quizScore, QUIZ_DATA.length);
   const finalScore = Math.round((quizScore / QUIZ_DATA.length) * 100);
   let category = "";
   if (finalScore >= 90) category = "🏆 Master Digital";

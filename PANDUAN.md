@@ -40,6 +40,44 @@ Klik **Commit changes** untuk menyimpan.
 
 Selesai. Dalam 1–2 menit tombol "Segera hadir" di roadmap berubah menjadi "Buka materi".
 
+## Memasang pengumuman
+
+Buka `data/pengumuman.js`, klik ikon pensil, lalu isi di antara `[` dan `]`:
+
+```js
+  {
+    kelas: "tlj11",
+    judul: "Praktik crimping kabel",
+    isi: "Kumpulkan foto hasil crimping lewat tombol Kumpulkan tugas di Bab 4.",
+    tenggat: "2027-01-15",
+    tautan: "kelas/tlj11/bab4.html"
+  },
+```
+
+- `kelas` berisi id kelas, beberapa kelas (`["tlj11", "asj11"]`), atau `"semua"`. Pengumuman untuk semua kelas juga tampil di halaman depan.
+- `tenggat` dan `tautan` boleh dihapus. Setelah tenggat lewat, pengumuman hilang sendiri.
+- Repo ini publik. Jangan menulis nama atau nilai siswa di pengumuman.
+
+## Menerima nilai kuis dan tugas
+
+Setelah kuis selesai, siswa menekan **Kirim ke guru** dan nilainya masuk ke Google Sheets. Tombol **Kumpulkan tugas** di tiap bab mengirim foto, dokumen, atau tautan ke Google Drive. Kedua tombol baru muncul setelah pemasangan ini:
+
+1. Buka <https://script.google.com>, klik **New project**, hapus isi editor, lalu tempel kode dari `layanan/Kode.gs`.
+2. Isi `ID_SHEET` dan `ID_FOLDER_TUGAS` di baris atas (ID adalah deretan huruf acak pada alamat spreadsheet dan folder), lalu simpan.
+3. Pilih fungsi `siapkan`, klik **Run**, dan beri izin. Jika muncul "Google hasn't verified this app", klik **Advanced → Go to ...**. Peringatan itu muncul karena skripnya buatan sendiri.
+4. Klik **Deploy → New deployment → Web app**. Isi **Execute as: Me** dan **Who has access: Anyone**, lalu klik **Deploy**.
+5. Salin **Web app URL** (berakhiran `/exec`) ke `LAYANAN` di `data/kelas.js`:
+
+```js
+var LAYANAN = { url: "https://script.google.com/macros/s/.../exec" };
+```
+
+Spreadsheet memerlukan tab `Nilai`, `Tugas`, dan `Pengaturan`. Sel `B1` di tab `Pengaturan` berisi **kode kelas** yang harus diketik siswa. Ganti kode itu kalau tersebar ke luar kelas.
+
+- **Instruksi tugas:** teks di jendela tugas diambil dari `praktik` di `data/<kelas>.js`. Untuk instruksi khusus, tambahkan `tugas: "..."` pada bab itu.
+- **Mengubah `Kode.gs`:** simpan, lalu **Deploy → Manage deployments → Edit → New version**. Alamatnya tetap sama.
+- **Nilai ini untuk latihan.** Siswa yang paham kode bisa melihat kunci jawaban atau mengirim nilai palsu. Pakai Google Form atau CBT untuk ulangan resmi.
+
 ## Mengubah roadmap
 
 Semua teks roadmap satu kelas ada di file datanya, misalnya `data/tlj11.js`. Untuk menambah bab yang belum ada di daftar, salin satu blok bab lalu ganti isinya:

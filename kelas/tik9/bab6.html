@@ -509,6 +509,7 @@ function checkQ(){
 }
 function finishQ(){
   qMain.textContent='';qCheck.hidden=true;qNext.hidden=true;qReset.hidden=false;
+  window.kbNilai?.(qScore, quiz.length);
   var pct=Math.round(qScore/quiz.length*100);
   qMain.appendChild(el('div','b6-qn','HASIL KUIS'));
   qMain.appendChild(el('p','qz-text','Skor akhir: '+qScore+' / '+quiz.length+' ('+pct+'%)'));

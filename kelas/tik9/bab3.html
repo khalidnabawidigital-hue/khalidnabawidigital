@@ -691,6 +691,7 @@
       if (explain) explain.classList.add('show');
     });
     checked = true;
+    window.kbNilai?.(score, total);
     scoreEl.textContent = score + ' / ' + total;
     if (score >= 13) msgEl.textContent = 'Luar biasa! Pemahamanmu tentang integrasi konten, blog, dan vlog sudah sangat baik.';
     else if (score >= 10) msgEl.textContent = 'Bagus! Sedikit lagi untuk menguasai materi Bab 3 sepenuhnya.';

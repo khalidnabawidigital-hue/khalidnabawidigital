@@ -2154,6 +2154,7 @@ function nextQuizQuestion(){
 function finishQuiz(){
   $('quizBody').style.display='none'; $('quizResult').style.display='block';
   $('quizProgressFill').style.width='100%';
+  window.kbNilai?.(quizScore, quizActive.length);
   const total=quizActive.length, pct=Math.round(quizScore/total*100);
   $('quizFinalScore').textContent=quizScore+' / '+total+' ('+pct+'%)';
   let cat='Perlu Belajar Lagi — ulangi materi dan praktik';

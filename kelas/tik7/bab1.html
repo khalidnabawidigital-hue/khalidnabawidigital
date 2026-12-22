@@ -929,6 +929,7 @@ function nextQuestion() {
   if (currentQ < QUIZ_DATA.length) {
     loadQuestion();
   } else {
+    window.kbNilai?.(score / 10, QUIZ_DATA.length);
     const container = document.getElementById("quizContainer");
     container.innerHTML = `
       <div class="text-center py-4">

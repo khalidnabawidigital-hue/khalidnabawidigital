@@ -1095,6 +1095,7 @@ document.getElementById('evalSubmitBtn').addEventListener('click', ()=>{
   const nama = document.getElementById('evalNama').value.trim() || '(nama belum diisi)';
   const kelas = document.getElementById('evalKelas').value.trim() || '(kelas belum diisi)';
 
+  window.kbNilai?.(score, total, { nama: document.getElementById('evalNama').value.trim() });
   document.getElementById('evalScoreBig').textContent = `${score} / ${total}`;
   document.getElementById('evalScorePercent').textContent = `Nilai: ${percent}`;
   document.getElementById('evalStudentSummary').textContent = `Nama: ${nama} · Kelas: ${kelas}`;
