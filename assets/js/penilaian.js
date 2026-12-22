@@ -18,23 +18,54 @@ window.kbPenilaian = function (kelas, bab, ikon, esc) {
       .then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
   }
 
-  function dialog(judul, atas, tombol, siapkanData) {
+  function dialog(judul, atas, tombol, siapkanData, namaAwal) {
     var s = siswa(), id = idBaru(), d = document.createElement("dialog");
     d.className = "kb-dialog"; d.setAttribute("aria-label", judul);
     d.innerHTML = '<form><div class="kb-dialog-atas"><h2>' + esc(judul) + '</h2><button type="button" class="kb-ikon" data-tutup aria-label="Tutup">' + ikon("fa-xmark") + "</button></div>" + atas +
-      '<label>Nama lengkap<input name="nama" required minlength="3" maxlength="60" autocomplete="name"></label>' +
-      '<div class="kb-dua"><label>Rombel <small>(contoh: A)</small><input name="rombel" maxlength="10"></label><label>No. absen<input name="absen" type="number" min="1" max="99" required></label></div>' +
       '<label>Kode kelas <small>(dari guru)</small><input name="kode" maxlength="30" autocomplete="off"></label>' +
+      '<div class="kb-siswa" hidden><label>Kelas<select name="tingkat"></select></label><label>Nama<select name="nama"></select></label></div>' +
       '<p class="kb-status" role="status"></p><button class="kb-tombol">' + esc(tombol) + "</button></form>";
     document.body.appendChild(d);
     var f = d.firstChild, status = f.querySelector(".kb-status"), b = f.querySelector(".kb-tombol");
-    ["nama", "rombel", "absen", "kode"].forEach(function (n) { f.elements[n].value = s[n] || ""; });
+    var kotak = f.querySelector(".kb-siswa"), kode = f.elements.kode, tingkat = f.elements.tingkat, nama = f.elements.nama, roster = null;
+    kode.value = s.kode || "";
+    // Daftar nama hanya diberikan server setelah kode kelas benar.
+    function tampilkan(on) { kotak.hidden = !on; tingkat.required = nama.required = on; b.textContent = on ? tombol : "Lanjut"; }
+    function isiNama() {
+      var grup = {};
+      roster.forEach(function (x, i) { if (x.kelas === tingkat.value) (grup[x.rombel] = grup[x.rombel] || []).push('<option value="' + i + '">' + esc(x.nama) + "</option>"); });
+      var k = Object.keys(grup);
+      nama.innerHTML = '<option value="">Pilih namamu</option>' + k.map(function (g) { return k.length > 1 ? '<optgroup label="' + esc(g) + '">' + grup[g].join("") + "</optgroup>" : grup[g].join(""); }).join("");
+    }
+    function pilihNama(n) {
+      var i = roster.findIndex(function (x) { return x.kelas === tingkat.value && x.nama.toLowerCase() === String(n || "").trim().toLowerCase(); });
+      if (i >= 0) nama.value = i;
+    }
+    function muatDaftar() {
+      b.disabled = true; status.className = "kb-status"; status.textContent = "Memuat daftar nama…";
+      return kirim({ aksi: "daftar", id: id, kode: kode.value.trim() }).then(function (r) {
+        if (!r.ok || !r.siswa) throw galat(r.pesan || "Daftar nama belum tersedia.");
+        roster = r.siswa;
+        var ada = roster.map(function (x) { return x.kelas; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(function (a, c) { return a - c; });
+        tingkat.innerHTML = '<option value="">Pilih kelas</option>' + ada.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("");
+        var bawaan = s.kode && s.tingkat || (kelas.id.match(/\d+$/) || [""])[0];
+        if (ada.indexOf(bawaan) >= 0) tingkat.value = bawaan;
+        isiNama(); pilihNama(s.nama || namaAwal);
+        tampilkan(true); b.disabled = false; status.textContent = "";
+      }).catch(function (g) {
+        b.disabled = false; status.className = "kb-status kb-gagal"; status.textContent = g.jelas ? g.message : "Gagal memuat nama. Periksa internet, lalu tekan Lanjut.";
+      });
+    }
+    tampilkan(false);
+    tingkat.onchange = isiNama;
+    kode.oninput = function () { roster = null; tampilkan(false); };
+    if (s.kode) muatDaftar();
     f.querySelector("[data-tutup]").onclick = function () { d.close(); };
     d.addEventListener("close", function () { d.remove(); });
     f.onsubmit = function (e) {
       e.preventDefault();
-      var isian = {};
-      ["nama", "rombel", "absen", "kode"].forEach(function (n) { isian[n] = f.elements[n].value.trim(); });
+      if (!roster) { muatDaftar(); return; }
+      var saya = roster[nama.value], isian = { tingkat: tingkat.value, nama: saya.nama, rombel: saya.rombel, kode: kode.value.trim() };
       b.disabled = true; status.className = "kb-status"; status.textContent = "Mengirim… jangan tutup halaman ini.";
       Promise.resolve().then(function () { return siapkanData(f); }).then(function (data) {
         try { localStorage.setItem("master_siswa", JSON.stringify(isian)); } catch (x) {}
@@ -66,8 +97,7 @@ window.kbPenilaian = function (kelas, bab, ikon, esc) {
     saya.querySelector(".kb-tombol").onclick = function () {
       var d = dialog("Kirim nilai kuis", '<p class="kb-ringkas"><b>' + nilai + "</b> " + benar + " dari " + total + " benar · " + esc(kelas.nama) + " · " + esc(labelBab) + (opsi.kuis ? " · " + esc(opsi.kuis) : "") + "</p>", "Kirim nilai", function () {
         return { id: id, aksi: "nilai", benar: benar, total: total, bab: labelBab + (opsi.kuis ? " " + opsi.kuis : "") };
-      });
-      if (opsi.nama && !d.querySelector("[name=nama]").value) d.querySelector("[name=nama]").value = opsi.nama;
+      }, opsi.nama);
       d.addEventListener("terkirim", function () { saya.remove(); });
     };
     document.body.appendChild(saya);

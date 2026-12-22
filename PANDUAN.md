@@ -72,8 +72,9 @@ Setelah kuis selesai, siswa menekan **Kirim ke guru** dan nilainya masuk ke Goog
 var LAYANAN = { url: "https://script.google.com/macros/s/.../exec" };
 ```
 
-Spreadsheet memerlukan tab `Nilai`, `Tugas`, dan `Pengaturan`. Sel `B1` di tab `Pengaturan` berisi **kode kelas** yang harus diketik siswa. Ganti kode itu kalau tersebar ke luar kelas.
+Spreadsheet memerlukan tab `Nilai`, `Tugas`, `Siswa`, dan `Pengaturan`. Sel `B1` di tab `Pengaturan` berisi **kode kelas** yang harus diketik siswa. Ganti kode itu kalau tersebar ke luar kelas.
 
+- **Daftar nama siswa:** ada di tab `Siswa` (kolom Kelas, Rombel, No, Nama). Tambah, hapus, atau perbaiki nama di sana dan pilihan di website langsung ikut berubah. Jangan menaruh daftar nama di repo ini, karena repo ini publik.
 - **Instruksi tugas:** teks di jendela tugas diambil dari `praktik` di `data/<kelas>.js`. Untuk instruksi khusus, tambahkan `tugas: "..."` pada bab itu.
 - **Mengubah `Kode.gs`:** simpan, lalu **Deploy → Manage deployments → Edit → New version**. Alamatnya tetap sama.
 - **Nilai ini untuk latihan.** Siswa yang paham kode bisa melihat kunci jawaban atau mengirim nilai palsu. Pakai Google Form atau CBT untuk ulangan resmi.

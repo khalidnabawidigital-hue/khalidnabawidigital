@@ -18,7 +18,7 @@ const JENIS_BERKAS = {
 /** Jalankan SEKALI dari editor (tombol Run) untuk memberi izin dan memeriksa sambungan. */
 function siapkan() {
   const buku = SpreadsheetApp.openById(ID_SHEET);
-  ['Nilai', 'Tugas', 'Pengaturan'].forEach(n => { if (!buku.getSheetByName(n)) throw new Error('Tab "' + n + '" tidak ada di spreadsheet'); });
+  ['Nilai', 'Tugas', 'Siswa', 'Pengaturan'].forEach(n => { if (!buku.getSheetByName(n)) throw new Error('Tab "' + n + '" tidak ada di spreadsheet'); });
   // Membuat lalu membuang satu berkas uji, supaya izin menulis ke Drive ikut diminta sekarang.
   DriveApp.getFolderById(ID_FOLDER_TUGAS).createFile('uji-sambungan.txt', 'ok').setTrashed(true);
   Logger.log('Siap. Lanjutkan ke Deploy > New deployment > Web app.');
@@ -35,12 +35,16 @@ function doPost(e) {
     const kode = String(buku.getSheetByName('Pengaturan').getRange('B1').getValue()).trim().toLowerCase();
     if (kode && String(d.kode || '').trim().toLowerCase() !== kode) return balas({ ok: false, salahKode: true, pesan: 'Kode kelas salah. Tanyakan kode yang benar kepada guru.' });
 
+    const daftar = daftarSiswa(buku);
+    if (d.aksi === 'daftar') return balas({ ok: true, siswa: daftar });
+
+    // Nama, rombel, dan nomor absen selalu diambil dari tab Siswa, bukan dari ketikan.
+    const siswa = daftar.find(x => kunciNama(x.nama) === kunciNama(d.nama) && (!d.rombel || x.rombel === d.rombel));
+    if (!siswa) return balas({ ok: false, pesan: 'Nama tidak ada di daftar siswa. Muat ulang halaman, lalu pilih namamu.' });
     const s = {
-      id: String(d.id || ''), kelas: rapi(d.kelas, 40), rombel: rapi(d.rombel, 10).toUpperCase(),
-      absen: bulat(d.absen, 1, 99), nama: namaRapi(d.nama), bab: rapi(d.bab, 60)
+      id: String(d.id || ''), kelas: rapi(d.kelas, 40), rombel: siswa.rombel, absen: siswa.no, nama: siswa.nama, bab: rapi(d.bab, 60)
     };
     if (!/^[a-z0-9-]{8,60}$/i.test(s.id) || !s.kelas || !s.bab) throw new Error('Data tidak lengkap.');
-    if (s.nama.length < 3) return balas({ ok: false, pesan: 'Nama lengkap wajib diisi.' });
 
     // Kiriman ulang yang sama (misalnya karena sinyal putus) tidak dicatat dua kali.
     const cache = CacheService.getScriptCache();
@@ -55,6 +59,13 @@ function doPost(e) {
     console.error(err);
     return balas({ ok: false, pesan: err.message || 'Gagal menyimpan.' });
   }
+}
+
+/** Isi tab Siswa: Kelas | Rombel | No | Nama. Edit di spreadsheet langsung berlaku di website. */
+function daftarSiswa(buku) {
+  return buku.getSheetByName('Siswa').getDataRange().getValues().slice(1)
+    .map(r => ({ kelas: rapi(r[0], 5), rombel: rapi(r[1], 20), no: bulat(r[2], 1, 99), nama: rapi(r[3], 80) }))
+    .filter(x => x.kelas && x.nama);
 }
 
 function simpanNilai(buku, s, d) {
@@ -107,7 +118,7 @@ function siapkanRekap(buku, kelas) {
 
 /* ---- Bantuan ---- */
 function rapi(v, maks) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maks); }
-function namaRapi(v) { return rapi(v, 60).toLowerCase().replace(/(^|[\s.'-])([a-z\u00e0-\u00ff])/g, (m, a, b) => a + b.toUpperCase()); }
+function kunciNama(v) { return rapi(v, 80).toLowerCase(); }
 function bulat(v, min, maks) { const n = Number(v); return v !== '' && v != null && Number.isInteger(n) && n >= min && n <= maks ? n : ''; }
 // Tanda petik membuat sel selalu dibaca sebagai teks, bukan rumus atau tanggal.
 function teks(v) { return v === '' ? '' : "'" + v; }
